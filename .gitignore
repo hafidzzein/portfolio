@@ -1,0 +1,5 @@
+.superpowers/
+__pycache__/
+.pytest_cache/
+# Reference reels (other people's content): keep local, never publish
+*.mp4
