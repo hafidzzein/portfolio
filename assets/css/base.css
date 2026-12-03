@@ -112,5 +112,22 @@ img { max-width: 100%; display: block; }
 .ph::after { content: attr(data-ph-label); }
 .ph-inline { display: inline-flex; min-height: 0; padding: 2px 10px; border-radius: 6px; }
 
+/* ---------- Lamp cord (theme switch) ---------- */
+.lamp-cord {
+  position: fixed; top: var(--nav-h); right: clamp(16px, 3vw, 36px); z-index: 60;
+  width: 28px; height: 150px; padding: 0; border: 0; background: none; cursor: grab;
+  display: flex; flex-direction: column; align-items: center;
+}
+.lamp-cord:active { cursor: grabbing; }
+.cord-line { width: 2px; flex: 1; background: linear-gradient(var(--gold-2), var(--gold)); border-radius: 2px; }
+.cord-knob {
+  width: 13px; height: 20px; border-radius: 7px; margin-top: -1px;
+  background: linear-gradient(160deg, var(--gold-2), var(--gold) 60%, #7a6427);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent);
+  transition: transform .2s var(--ease);
+}
+.lamp-cord:hover .cord-knob { transform: translateY(4px); }
+@media (max-width: 767px) { .lamp-cord { height: 96px; right: 14px; } }
+
 /* ---------- Footer ---------- */
 .site-footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 40px; }
