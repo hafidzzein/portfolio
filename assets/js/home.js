@@ -20,7 +20,8 @@
           '<p class="hero-iam" data-hero-in>I am a</p>' +
           '<div class="role-wrap" data-hero-in>' +
             '<span class="role-rings" aria-hidden="true"></span>' +
-            '<p class="role-card" aria-live="polite">' + lib.esc(p.roles[0]) + "</p>" +
+            '<p class="role-card" aria-hidden="true">' + lib.esc(p.roles[0]) + "</p>" +
+            '<span class="visually-hidden">' + lib.esc(p.roles.join(", ")) + "</span>" +
           "</div>" +
           '<div class="hero-ctas" data-hero-in>' +
             '<a class="btn-gold" href="#contact">Let\'s talk <span aria-hidden="true">→</span></a>' +
@@ -75,8 +76,24 @@
     "</div>";
   }
 
+  PF.navigate = function (href) { window.location.href = href; };
+
+  var zoomState = null;
+  // Back button restores this page from the bfcache with the zoom frozen at full scale: undo it.
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted || !zoomState) return;
+    zoomState.tl.kill();
+    window.gsap.set(zoomState.door, { clearProps: "transformOrigin" });
+    window.gsap.set(zoomState.door, zoomState.restore);
+    zoomState.veil.remove();
+    zoomState.door.classList.remove("zooming");
+    zoomState = null;
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  });
+
   function zoomInto(door, href) {
     var gsap = window.gsap;
+    var restore = { scale: gsap.getProperty(door, "scale") };
     var handle = door.querySelector(".door-handle");
     var dr = door.getBoundingClientRect(), hr = handle.getBoundingClientRect();
     var ox = ((hr.left + hr.width / 2 - dr.left) / dr.width) * 100;
@@ -86,9 +103,10 @@
     veil.style.background = getComputedStyle(door).getPropertyValue("--door");
     document.body.appendChild(veil);
     door.classList.add("zooming");
-    gsap.timeline({ onComplete: function () { window.location.href = href; } })
+    var tl = gsap.timeline({ onComplete: function () { PF.navigate(href); } })
       .to(door, { scale: "*=6", transformOrigin: ox + "% " + oy + "%", duration: 0.7, ease: "power2.in" }, 0)
       .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 0.3);
+    zoomState = { tl: tl, door: door, veil: veil, restore: restore };
   }
 
   PF.initDoors = function (data) {
@@ -130,7 +148,17 @@
     var mm = gsap.matchMedia();
     mm.add("(min-width: 768px)", function () {
       host.classList.add("sequenced");
-      gsap.set(slots.slice(1), { autoAlpha: 0, y: 70 });
+      // opacity (not autoAlpha): hidden doors must stay focusable and readable by screen readers.
+      gsap.set(slots.slice(1), { opacity: 0, y: 70 });
+
+      function syncState() {
+        var t = tl.time();
+        var idx = t >= 2.7 ? 3 : t >= 1.7 ? 2 : t >= 0.7 ? 1 : 0;
+        var lineup = t >= 4.1;
+        host.dataset.active = fields[idx].id;
+        host.classList.toggle("lineup", lineup);
+        slots.forEach(function (s, i) { s.classList.toggle("is-active", lineup || i === idx); });
+      }
 
       // Lineup geometry, measured from untransformed layout (offset* ignore transforms).
       function geo(i) {
@@ -144,25 +172,20 @@
 
       var tl = gsap.timeline({
         defaults: { ease: "power2.inOut" },
+        onUpdate: syncState, // on the timeline, so state follows the scrub catch-up, not just scroll events
         scrollTrigger: {
           trigger: host, start: "top top", end: "+=450%", pin: true, scrub: 0.6,
-          invalidateOnRefresh: true,
-          onUpdate: function () {
-            var t = tl.time();
-            var idx = t >= 2.7 ? 3 : t >= 1.7 ? 2 : t >= 0.7 ? 1 : 0;
-            host.dataset.active = fields[idx].id;
-            host.classList.toggle("lineup", t >= 4.1);
-          }
+          invalidateOnRefresh: true
         }
       });
 
       for (var i = 1; i < n; i++) {
-        tl.to(slots[i - 1], { autoAlpha: 0, y: -70, duration: 0.6 }, i - 0.6)
-          .to(slots[i], { autoAlpha: 1, y: 0, duration: 0.6 }, i - 0.6);
+        tl.to(slots[i - 1], { opacity: 0, y: -70, duration: 0.6 }, i - 0.6)
+          .to(slots[i], { opacity: 1, y: 0, duration: 0.6 }, i - 0.6);
       }
-      tl.to(sums[n - 1], { autoAlpha: 0, y: 30, duration: 0.35 }, 3.5) // y, not x: x pushed past the viewport edge
-        .set(slots, { autoAlpha: 1, y: 0 }, 3.6)
-        .set(sums.slice(0, n - 1), { autoAlpha: 0 }, 3.6);
+      tl.to(sums[n - 1], { opacity: 0, y: 30, duration: 0.35 }, 3.5) // y, not x: x pushed past the viewport edge
+        .set(slots, { opacity: 1, y: 0 }, 3.6)
+        .set(sums.slice(0, n - 1), { opacity: 0 }, 3.6);
       doors.forEach(function (d, i) {
         tl.to(d, {
           x: function () { return geo(i).x; }, y: function () { return geo(i).y; },
@@ -170,8 +193,25 @@
         }, 3.6 + i * 0.07);
       });
       tl.to({}, { duration: 1.0 }); // hold the lineup so visitors can pick a door
+      syncState();
 
-      return function () { host.classList.remove("sequenced", "lineup"); };
+      // Keyboard: focusing a door scrolls the pin to that door's moment so it is visible.
+      var onFocus = doors.map(function (d, i) {
+        var fn = function () {
+          var st = tl.scrollTrigger;
+          if (!st || host.classList.contains("lineup")) return;
+          var target = st.start + (i / tl.duration()) * (st.end - st.start) + 2;
+          window.scrollTo({ top: target, behavior: "auto" });
+        };
+        d.addEventListener("focus", fn);
+        return fn;
+      });
+
+      return function () {
+        doors.forEach(function (d, i) { d.removeEventListener("focus", onFocus[i]); });
+        slots.forEach(function (s) { s.classList.remove("is-active"); });
+        host.classList.remove("sequenced", "lineup");
+      };
     });
 
     window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
