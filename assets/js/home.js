@@ -147,7 +147,7 @@
       '<div class="doors-inner">' +
         '<div class="container doors-head">' +
           '<p class="eyebrow">What I do</p>' +
-          '<h2 class="section-title">Magic happens behind the doors</h2>' +
+          '<h2 class="section-title">Four doors, four sides of me</h2>' +
           '<p class="doors-hint">Four rooms, four sides of my work. Pick a door.</p>' +
         "</div>" +
         '<div class="container doors-stage">' +
@@ -274,7 +274,7 @@
       '<div class="container story-grid">' +
         '<div class="story-side">' +
           '<p class="eyebrow">My story</p>' +
-          "<h2 class=\"section-title\">Let's go back in time.</h2>" +
+          "<h2 class=\"section-title\">How I got here.</h2>" +
           '<p class="story-year" aria-hidden="true">' + yearText(groups[0]) + "</p>" +
         "</div>" +
         '<div class="story-rail">' +

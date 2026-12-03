@@ -24,7 +24,7 @@ def test_four_doors_in_order(page, site):
     assert [doors.nth(i).get_attribute("data-field") for i in range(4)] == IDS
     assert [doors.nth(i).get_attribute("href") for i in range(4)] == PAGES
     assert doors.nth(0).get_attribute("aria-label") == "Finance: open"
-    assert page.locator("#doors h2").inner_text().strip() == "Magic happens behind the doors"
+    assert page.locator("#doors h2").inner_text().strip() == "Four doors, four sides of me"
 
 
 def test_desktop_scroll_sequence(page, site):

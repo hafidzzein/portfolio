@@ -3,4 +3,8 @@ __pycache__/
 .pytest_cache/
 # Reference reels (other people's content): keep local, never publish
 *.mp4
+*.mpeg
 .claude/
+
+# Video promo (berkas besar, tidak ikut website)
+promo-video/

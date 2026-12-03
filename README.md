@@ -1,6 +1,6 @@
 # Portfolio · Ahmad Hafidz Zein
 
-Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "pintu" (Finance, Data, Audit & AI, Leadership), tali lampu buat ganti tema gelap/terang dengan efek tinta, dan timeline "Let's go back in time".
+Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "pintu" (Finance, Data, Audit & AI, Leadership), tali lampu buat ganti tema gelap/terang dengan efek tinta, dan timeline "How I got here".
 
 Dibuat pakai HTML, CSS, dan JavaScript biasa, plus [GSAP](https://gsap.com) untuk animasi dan [Lenis](https://lenis.darkroom.engineering) untuk scroll halus di desktop. Tidak perlu install apa pun untuk menjalankannya.
 

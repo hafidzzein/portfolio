@@ -1,9 +1,9 @@
-"""Timeline "Let's go back in time": grouping, scroll-linked year, no-anim fallback."""
+"""Timeline "How I got here": grouping, scroll-linked year, no-anim fallback."""
 
 
 def test_year_groups_order(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#story h2").inner_text().strip() == "Let's go back in time."
+    assert page.locator("#story h2").inner_text().strip() == "How I got here."
     groups = page.locator("#story .year-group")
     years = [groups.nth(i).get_attribute("data-year") for i in range(groups.count())]
     assert years == ["2026", "2025", "ph"]
