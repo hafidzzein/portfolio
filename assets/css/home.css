@@ -170,6 +170,3 @@ span.hero-photo { min-height: 320px; }
 }
 a.contact-link:hover { border-color: var(--gold); transform: translateY(-2px); }
 .contact-link.ph { border-radius: 999px; padding: 12px 20px; }
-
-/* ================= Footer ================= */
-.footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }

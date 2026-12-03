@@ -1,8 +1,4 @@
 """Doors: order, scroll-driven sequence + lineup, click/tap navigation, mobile stack, no-GSAP fallback."""
-import pytest
-from playwright.sync_api import Error as PWError
-
-PAGES_PENDING = pytest.mark.xfail(strict=True, raises=PWError, reason="field pages land in Task 8 (ERR_FILE_NOT_FOUND)")
 
 IDS = ["finance", "data", "audit-ai", "leadership"]
 PAGES = [i + ".html" for i in IDS]
@@ -40,7 +36,6 @@ def test_desktop_scroll_sequence(page, site):
     assert order == IDS, order
 
 
-@PAGES_PENDING
 def test_door_click_navigates(page, site):
     page.goto(site("index.html"))
     page.wait_for_function("document.documentElement.classList.contains('anim')")
@@ -49,7 +44,6 @@ def test_door_click_navigates(page, site):
     page.wait_for_url("**/data.html", timeout=3000)
 
 
-@PAGES_PENDING
 def test_mobile_doors_stack_and_tap(mobile_page, site):
     p = mobile_page
     p.goto(site("index.html"))

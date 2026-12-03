@@ -1,0 +1,73 @@
+.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------- Header band ---------- */
+.field-hero {
+  position: relative; padding: 40px 0 64px; overflow: hidden;
+  background:
+    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 55%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--door) 22%, transparent), transparent);
+  border-bottom: 1px solid var(--line);
+}
+.back-to-doors {
+  display: inline-flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none;
+  color: var(--muted); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; margin-bottom: 40px;
+  transition: color .2s, border-color .2s;
+}
+.back-to-doors:hover { color: var(--text); border-color: var(--gold); }
+.field-hero h1 { font-size: clamp(48px, 8vw, 104px); font-weight: 800; letter-spacing: -0.03em; margin: 12px 0 18px; }
+.field-summary { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); max-width: 680px; margin-bottom: 26px; }
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips li { font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 75%, transparent); }
+.chips.small li { font-size: 12px; padding: 3px 10px; }
+
+/* ---------- Sections ---------- */
+.field-section { padding-top: clamp(48px, 7vw, 88px); }
+.field-section > h2 { font-size: clamp(26px, 3vw, 36px); font-weight: 800; margin-bottom: 24px; }
+.kind { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+.meta { color: var(--muted); font-size: 14px; }
+.date { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+.desc { font-size: 15px; }
+
+/* ---------- Project card with monitor mockup ---------- */
+.project-card {
+  display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(24px, 4vw, 56px); align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: clamp(22px, 3.4vw, 44px);
+  margin-bottom: 24px;
+}
+.project-card h3 { font-size: clamp(24px, 2.6vw, 34px); font-weight: 800; margin-bottom: 6px; }
+.project-card .meta { margin-bottom: 14px; }
+.project-card .desc { margin-bottom: 16px; color: color-mix(in srgb, var(--text) 85%, var(--muted)); }
+.project-card .details { margin-bottom: 16px; }
+.project-card .chips { margin-bottom: 20px; }
+.project-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.monitor { display: flex; flex-direction: column; align-items: center; }
+.monitor-screen {
+  width: 100%; aspect-ratio: 16 / 10; border-radius: 12px; padding: 10px; background: #0a0a0b;
+  border: 1px solid #2b2a27; box-shadow: 0 24px 60px rgba(0,0,0,.4);
+}
+.monitor-screen > * { width: 100%; height: 100%; border-radius: 6px; object-fit: cover; }
+.monitor-neck { width: 16%; height: 34px; background: linear-gradient(90deg, #cfcac0, #f2efe8, #bdb7ab); }
+.monitor-base { width: 34%; height: 8px; border-radius: 6px 6px 2px 2px; background: linear-gradient(90deg, #cfcac0, #f2efe8, #bdb7ab); }
+
+/* ---------- Certificate / role cards ---------- */
+.item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+.item-card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  display: flex; flex-direction: column; gap: 2px; transition: border-color .2s, transform .2s var(--ease);
+}
+.item-card:hover { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); transform: translateY(-3px); }
+.item-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; line-height: 1.25; }
+.item-card .chips { margin-top: 12px; }
+.item-img { aspect-ratio: 16 / 10; width: 100%; border-radius: 10px; margin-bottom: 14px; object-fit: cover; }
+span.item-img { min-height: 0; }
+
+/* ---------- Foot ---------- */
+.field-foot { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; padding-top: 64px; }
+.field-foot .back-to-doors { margin-bottom: 0; }
+.next-door { font-weight: 700; text-decoration: none; color: var(--gold); }
+.next-door:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 767px) {
+  .project-card { grid-template-columns: 1fr; }
+  .monitor { order: -1; }
+}

@@ -1,0 +1,104 @@
+/* PF.initFieldPage(data, fieldId) — the room behind a door. */
+(function () {
+  var PF = (window.PF = window.PF || {});
+
+  function imageHTML(img, cls) {
+    var lib = PF.lib;
+    if (!img) return "";
+    return lib.isPlaceholder(img.src)
+      ? lib.ph(img.src.label, cls)
+      : '<img class="' + cls + '" src="' + lib.esc(img.src) + '" alt="' + lib.esc(img.alt) + '" loading="lazy">';
+  }
+
+  function tagsHTML(tags) {
+    if (!tags || !tags.length) return "";
+    return '<ul class="chips small">' + tags.map(function (t) { return "<li>" + PF.lib.esc(t) + "</li>"; }).join("") + "</ul>";
+  }
+
+  function linkHTML(link, text) {
+    var lib = PF.lib;
+    if (!link) return "";
+    if (lib.isPlaceholder(link)) return lib.ph(link.label, "ph-inline");
+    return '<a class="btn-gold" href="' + lib.esc(link) + '" target="_blank" rel="noopener">' + text + ' <span aria-hidden="true">↗</span></a>';
+  }
+
+  function projectCard(it) {
+    var lib = PF.lib;
+    return '<article class="project-card" data-kind="project">' +
+      '<div class="project-info">' +
+        '<p class="kind">Project</p>' +
+        "<h3>" + lib.textOrPh(it.title) + "</h3>" +
+        '<p class="meta">' + lib.textOrPh(it.org) + " · " + lib.textOrPh(it.date) + "</p>" +
+        '<p class="desc">' + lib.textOrPh(it.desc) + "</p>" +
+        (it.details ? '<div class="details">' + (lib.isPlaceholder(it.details) ? lib.ph(it.details.label) : "<p>" + lib.esc(it.details) + "</p>") + "</div>" : "") +
+        tagsHTML(it.tags) +
+        '<div class="project-actions">' + linkHTML(it.link, "View project") + "</div>" +
+      "</div>" +
+      '<div class="monitor" aria-hidden="' + (it.image && !lib.isPlaceholder(it.image.src) ? "false" : "true") + '">' +
+        '<div class="monitor-screen">' + imageHTML(it.image, "monitor-img") + "</div>" +
+        '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
+      "</div>" +
+    "</article>";
+  }
+
+  function itemCard(it) {
+    var lib = PF.lib;
+    return '<article class="item-card" data-kind="' + it.kind + '">' +
+      (it.kind === "cert" ? imageHTML(it.image, "item-img") : "") +
+      '<p class="kind">' + (it.kind === "cert" ? "Certificate" : "Experience") + "</p>" +
+      "<h3>" + lib.textOrPh(it.title) + "</h3>" +
+      '<p class="meta">' + lib.textOrPh(it.org) + "</p>" +
+      '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
+      '<p class="desc">' + lib.textOrPh(it.desc) + "</p>" +
+      tagsHTML(it.tags) +
+    "</article>";
+  }
+
+  PF.initFieldPage = function (data, fieldId) {
+    var lib = PF.lib;
+    var host = document.getElementById("field");
+    var f = lib.fieldById(data, fieldId);
+    if (!host || !f) return;
+    var idx = data.fields.indexOf(f), n = data.fields.length;
+    var next = data.fields[(idx + 1) % n];
+    var projects = f.items.filter(function (i) { return i.kind === "project"; });
+    var certs = f.items.filter(function (i) { return i.kind === "cert"; });
+    var roles = f.items.filter(function (i) { return i.kind === "role"; });
+    var back = '<a class="back-to-doors" href="index.html#doors"><span aria-hidden="true">←</span> Back to the doors</a>';
+    var grid = function (title, items) {
+      return items.length ? '<section class="container field-section"><h2>' + title + '</h2><div class="item-grid">' +
+        items.map(itemCard).join("") + "</div></section>" : "";
+    };
+
+    host.innerHTML =
+      '<section class="field-hero" style="--door:' + lib.esc(f.doorColor) + '">' +
+        '<div class="container">' + back +
+          '<p class="eyebrow">Behind door 0' + (idx + 1) + " / 0" + n + "</p>" +
+          "<h1>" + lib.esc(f.label) + "</h1>" +
+          '<p class="field-summary">' + lib.esc(f.summary) + "</p>" +
+          '<ul class="chips">' + f.highlights.map(function (h) { return "<li>" + lib.esc(h) + "</li>"; }).join("") + "</ul>" +
+        "</div>" +
+      "</section>" +
+      (projects.length ? '<section class="container field-section"><h2>Projects</h2>' + projects.map(projectCard).join("") + "</section>" : "") +
+      grid("Certificates", certs) +
+      grid("Experience", roles) +
+      '<div class="container field-foot">' + back +
+        '<a class="next-door" href="' + lib.esc(next.page) + '">Next door: ' + lib.esc(next.label) + ' <span aria-hidden="true">→</span></a>' +
+      "</div>";
+
+    document.title = f.label + " · Ahmad Hafidz Zein";
+
+    if (PF.animEnabled && PF.animEnabled()) {
+      var gsap = window.gsap;
+      gsap.from(host.querySelectorAll(".field-hero .container > *"), {
+        y: 24, opacity: 0, duration: 0.7, ease: "power3.out", stagger: 0.06, clearProps: "transform,opacity"
+      });
+      if (window.ScrollTrigger) {
+        host.querySelectorAll(".project-card, .item-card").forEach(function (c) {
+          gsap.from(c, { y: 30, opacity: 0, duration: 0.6, ease: "power2.out", clearProps: "transform,opacity",
+            scrollTrigger: { trigger: c, start: "top 90%", once: true } });
+        });
+      }
+    }
+  };
+})();
