@@ -66,7 +66,6 @@ def test_mobile_doors_stack_and_tap(mobile_page, site):
     p.wait_for_url("**/finance.html", timeout=3000)
 
 
-@pytest.mark.xfail(strict=True, reason="timeline (.year-group) lands in Task 7")
 def test_no_gsap_content_visible(offline_page, site):
     p = offline_page
     p.goto(site("index.html"))

@@ -177,6 +177,72 @@
     window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
   };
 
+  /* ---------- Timeline ---------- */
+  PF.initTimeline = function (data) {
+    var host = document.getElementById("story");
+    if (!host) return;
+    var lib = L();
+    var groups = lib.groupTimelineByYear(data.timeline);
+    var yearText = function (g) { return lib.isPlaceholder(g.year) ? "20??" : String(g.year); };
+    var colorOf = function (id) { var f = id && lib.fieldById(data, id); return f ? f.doorColor : "var(--gold)"; };
+
+    host.innerHTML =
+      '<div class="container story-grid">' +
+        '<div class="story-side">' +
+          '<p class="eyebrow">My story</p>' +
+          "<h2 class=\"section-title\">Let's go back in time.</h2>" +
+          '<p class="story-year" aria-hidden="true">' + yearText(groups[0]) + "</p>" +
+        "</div>" +
+        '<div class="story-rail">' +
+          '<span class="story-line" aria-hidden="true"><span class="story-progress"></span></span>' +
+          groups.map(function (g) {
+            var ph = lib.isPlaceholder(g.year);
+            return '<div class="year-group" data-year="' + (ph ? "ph" : g.year) + '">' +
+              '<h3 class="group-year">' + (ph ? lib.ph(g.year.label, "ph-inline") : g.year) + "</h3>" +
+              g.entries.map(function (e) {
+                return '<article class="story-item" style="--dot:' + colorOf(e.fieldId) + '">' +
+                  '<p class="story-when">' + (e.month ? lib.esc(e.month) + " " : "") + (ph ? lib.ph(g.year.label, "ph-inline") : g.year) + "</p>" +
+                  "<h4>" + lib.textOrPh(e.title) + "</h4>" +
+                  '<p class="story-org">' + lib.textOrPh(e.org) + "</p>" +
+                "</article>";
+              }).join("") +
+            "</div>";
+          }).join("") +
+        "</div>" +
+      "</div>";
+
+    if (!(PF.animEnabled && PF.animEnabled() && window.ScrollTrigger)) return;
+    var gsap = window.gsap;
+    var yearEl = host.querySelector(".story-year");
+    var current = yearEl.textContent;
+
+    function setYear(txt) {
+      if (txt === current) return;
+      current = txt;
+      gsap.killTweensOf(yearEl);
+      gsap.timeline()
+        .to(yearEl, { yPercent: -40, opacity: 0, duration: 0.18, ease: "power2.in" })
+        .add(function () { yearEl.textContent = txt; })
+        .fromTo(yearEl, { yPercent: 40, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.32, ease: "power3.out" });
+    }
+
+    host.querySelectorAll(".year-group").forEach(function (el, i) {
+      window.ScrollTrigger.create({
+        trigger: el, start: "top center", end: "bottom center",
+        onToggle: function (self) { if (self.isActive) setYear(yearText(groups[i])); }
+      });
+      gsap.from(el.querySelectorAll(".story-item"), {
+        y: 24, opacity: 0, duration: 0.6, ease: "power2.out", stagger: 0.06, clearProps: "transform,opacity",
+        scrollTrigger: { trigger: el, start: "top 85%", once: true }
+      });
+    });
+
+    gsap.fromTo(host.querySelector(".story-progress"), { scaleY: 0 }, {
+      scaleY: 1, ease: "none", transformOrigin: "50% 0%",
+      scrollTrigger: { trigger: host.querySelector(".story-rail"), start: "top center", end: "bottom center", scrub: true }
+    });
+  };
+
   /* ---------- Contact ---------- */
   PF.initContact = function (data) {
     var host = document.getElementById("contact");
