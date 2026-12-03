@@ -30,6 +30,12 @@
     tick();
     setInterval(tick, 30000);
 
+    var footer = document.querySelector(".site-footer");
+    if (footer) {
+      footer.innerHTML = '<div class="container footer-inner"><span>© 2026 ' + PF.lib.esc(data.person.name) +
+        '</span><span>Built with HTML, CSS & GSAP · Semarang, Indonesia</span></div>';
+    }
+
     var toggle = host.querySelector(".nav-toggle");
     var nav = host.querySelector(".nav-links");
     toggle.addEventListener("click", function () {

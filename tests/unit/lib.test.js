@@ -16,6 +16,16 @@ test("formatClock uses WIB", () => {
   assertEqual(PF.lib.formatClock(new Date("2026-12-03T07:02:00Z")), "14:02");
 });
 test("nextIndex wraps", () => { assertEqual(PF.lib.nextIndex(3, 4), 0); assertEqual(PF.lib.nextIndex(1, 4), 2); });
+test("esc escapes HTML", () => {
+  assertEqual(PF.lib.esc(`<a href="x">&'</a>`), "&lt;a href=&quot;x&quot;&gt;&amp;&#39;&lt;/a&gt;");
+});
+test("ph renders a labelled placeholder span", () => {
+  assertEqual(PF.lib.ph("Photo <1>", "hero-photo"), '<span class="ph hero-photo" data-ph-label="Photo &lt;1&gt;"></span>');
+});
+test("textOrPh passes text through escaped, renders placeholders inline", () => {
+  assertEqual(PF.lib.textOrPh("A & B"), "A &amp; B");
+  assertEqual(PF.lib.textOrPh(PF.lib.PH("Date")), '<span class="ph ph-inline" data-ph-label="Date"></span>');
+});
 test("fieldById finds and misses", () => {
   const d = {fields: [{id: "finance"}, {id: "data"}]};
   assertEqual(PF.lib.fieldById(d, "data"), {id: "data"});

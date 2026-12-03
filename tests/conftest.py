@@ -29,6 +29,7 @@ def _make_page(browser, block_cdn=False, **ctx_opts):
     if block_cdn:
         ctx.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
     page = ctx.new_page()
+    page.set_default_timeout(5000)
     page.console_errors = []
     page.on("console", lambda m: m.type == "error" and page.console_errors.append(m.text))
     page.on("pageerror", lambda e: page.console_errors.append(str(e)))

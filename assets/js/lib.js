@@ -52,7 +52,20 @@
     return data.fields.find(function (f) { return f.id === id; });
   }
 
+  function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+  }
+
+  function ph(label, cls, attrs) {
+    return '<span class="ph' + (cls ? " " + cls : "") + '" data-ph-label="' + esc(label) + '"' +
+      (attrs ? " " + attrs : "") + "></span>";
+  }
+
+  function textOrPh(v) { return isPlaceholder(v) ? ph(v.label, "ph-inline") : esc(v); }
+
   PF.lib = {
+    esc: esc, ph: ph, textOrPh: textOrPh,
     PH: PH, isPlaceholder: isPlaceholder, listPlaceholders: listPlaceholders,
     groupTimelineByYear: groupTimelineByYear, formatClock: formatClock,
     nextIndex: nextIndex, fieldById: fieldById
