@@ -52,6 +52,131 @@
     }
   };
 
+  /* ---------- Doors ---------- */
+  function doorHTML(f) {
+    var lib = L();
+    return '<a class="door" href="' + lib.esc(f.page) + '" data-field="' + lib.esc(f.id) + '" aria-label="' + lib.esc(f.label) + ': open" style="--door:' + lib.esc(f.doorColor) + '">' +
+      '<span class="door-panel" aria-hidden="true">' +
+        '<span class="door-plaque">' + lib.esc(f.plaque) + "</span>" +
+        '<span class="door-handle"></span>' +
+        '<span class="door-keyhole"></span>' +
+      "</span>" +
+    "</a>";
+  }
+
+  function summaryHTML(f, i, n) {
+    var lib = L();
+    return '<div class="door-summary" data-field="' + lib.esc(f.id) + '">' +
+      '<p class="door-count">0' + (i + 1) + " / 0" + n + "</p>" +
+      "<h3>" + lib.esc(f.label) + "</h3>" +
+      '<p class="door-text">' + lib.esc(f.summary) + "</p>" +
+      '<ul class="door-highlights">' + f.highlights.map(function (h) { return "<li>" + lib.esc(h) + "</li>"; }).join("") + "</ul>" +
+      '<a class="door-open" href="' + lib.esc(f.page) + '" tabindex="-1">Open the door <span aria-hidden="true">→</span></a>' +
+    "</div>";
+  }
+
+  function zoomInto(door, href) {
+    var gsap = window.gsap;
+    var handle = door.querySelector(".door-handle");
+    var dr = door.getBoundingClientRect(), hr = handle.getBoundingClientRect();
+    var ox = ((hr.left + hr.width / 2 - dr.left) / dr.width) * 100;
+    var oy = ((hr.top + hr.height / 2 - dr.top) / dr.height) * 100;
+    var veil = document.createElement("div");
+    veil.className = "door-veil";
+    veil.style.background = getComputedStyle(door).getPropertyValue("--door");
+    document.body.appendChild(veil);
+    door.classList.add("zooming");
+    gsap.timeline({ onComplete: function () { window.location.href = href; } })
+      .to(door, { scale: "*=6", transformOrigin: ox + "% " + oy + "%", duration: 0.7, ease: "power2.in" }, 0)
+      .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 0.3);
+  }
+
+  PF.initDoors = function (data) {
+    var host = document.getElementById("doors");
+    if (!host) return;
+    var fields = data.fields, n = fields.length;
+    host.dataset.active = fields[0].id;
+    host.innerHTML =
+      '<div class="doors-inner">' +
+        '<div class="container doors-head">' +
+          '<p class="eyebrow">What I do</p>' +
+          '<h2 class="section-title">Magic happens behind the doors</h2>' +
+          '<p class="doors-hint">Four rooms, four sides of my work. Pick a door.</p>' +
+        "</div>" +
+        '<div class="container doors-stage">' +
+          fields.map(function (f, i) {
+            return '<div class="door-slot" data-field="' + L().esc(f.id) + '">' + doorHTML(f) + summaryHTML(f, i, n) + "</div>";
+          }).join("") +
+        "</div>" +
+      "</div>";
+
+    var anim = PF.animEnabled && PF.animEnabled();
+
+    host.querySelectorAll("a.door").forEach(function (door) {
+      door.addEventListener("click", function (e) {
+        if (!anim || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        e.preventDefault();
+        zoomInto(door, door.getAttribute("href"));
+      });
+    });
+
+    if (!anim || !window.ScrollTrigger) return;
+    var gsap = window.gsap;
+    var slots = gsap.utils.toArray(host.querySelectorAll(".door-slot"));
+    var doors = slots.map(function (s) { return s.querySelector("a.door"); });
+    var sums = slots.map(function (s) { return s.querySelector(".door-summary"); });
+    var stage = host.querySelector(".doors-stage");
+
+    var mm = gsap.matchMedia();
+    mm.add("(min-width: 768px)", function () {
+      host.classList.add("sequenced");
+      gsap.set(slots.slice(1), { autoAlpha: 0, y: 70 });
+
+      // Lineup geometry, measured from untransformed layout (offset* ignore transforms).
+      function geo(i) {
+        var d = doors[i];
+        var colW = stage.clientWidth / n;
+        var targetH = Math.min(stage.clientHeight * 0.78, (colW - 28) * (d.offsetHeight / d.offsetWidth));
+        var s = targetH / d.offsetHeight;
+        var cx = colW * (i + 0.5), cy = stage.clientHeight - targetH / 2;
+        return { x: cx - (d.offsetLeft + d.offsetWidth / 2), y: cy - (d.offsetTop + d.offsetHeight / 2), s: s };
+      }
+
+      var tl = gsap.timeline({
+        defaults: { ease: "power2.inOut" },
+        scrollTrigger: {
+          trigger: host, start: "top top", end: "+=450%", pin: true, scrub: 0.6,
+          invalidateOnRefresh: true,
+          onUpdate: function () {
+            var t = tl.time();
+            var idx = t >= 2.7 ? 3 : t >= 1.7 ? 2 : t >= 0.7 ? 1 : 0;
+            host.dataset.active = fields[idx].id;
+            host.classList.toggle("lineup", t >= 4.1);
+          }
+        }
+      });
+
+      for (var i = 1; i < n; i++) {
+        tl.to(slots[i - 1], { autoAlpha: 0, y: -70, duration: 0.6 }, i - 0.6)
+          .to(slots[i], { autoAlpha: 1, y: 0, duration: 0.6 }, i - 0.6);
+      }
+      tl.to(sums[n - 1], { autoAlpha: 0, x: 40, duration: 0.35 }, 3.5)
+        .set(slots, { autoAlpha: 1, y: 0 }, 3.6)
+        .set(sums.slice(0, n - 1), { autoAlpha: 0 }, 3.6);
+      doors.forEach(function (d, i) {
+        tl.to(d, {
+          x: function () { return geo(i).x; }, y: function () { return geo(i).y; },
+          scale: function () { return geo(i).s; }, transformOrigin: "50% 50%", duration: 0.8
+        }, 3.6 + i * 0.07);
+      });
+      tl.to({}, { duration: 1.0 }); // hold the lineup so visitors can pick a door
+
+      return function () { host.classList.remove("sequenced", "lineup"); };
+    });
+
+    window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
+  };
+
   /* ---------- Contact ---------- */
   PF.initContact = function (data) {
     var host = document.getElementById("contact");
