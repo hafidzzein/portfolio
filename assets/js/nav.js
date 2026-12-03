@@ -18,7 +18,8 @@
         '<a class="nav-logo" href="index.html">Hafidz Zein</a>' +
         '<nav class="nav-links" id="nav-links" aria-label="Main">' +
           links.map(function (l) {
-            return '<a href="' + l.href + '"' + (l.id === current ? ' aria-current="page"' : "") + ">" + l.label + "</a>";
+            return '<a href="' + PF.lib.esc(l.href) + '"' + (l.id === current ? ' aria-current="page"' : "") + ">" +
+              PF.lib.esc(l.label) + "</a>";
           }).join("") +
         "</nav>" +
         '<span class="nav-clock" aria-label="Local time in Semarang"></span>' +

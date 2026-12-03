@@ -81,7 +81,9 @@
   var zoomState = null;
   // Back button restores this page from the bfcache with the zoom frozen at full scale: undo it.
   window.addEventListener("pageshow", function (e) {
-    if (!e.persisted || !zoomState) return;
+    if (!e.persisted) return;
+    document.body.classList.remove("leaving");
+    if (!zoomState) return;
     zoomState.tl.kill();
     window.gsap.set(zoomState.door, { clearProps: "transformOrigin" });
     window.gsap.set(zoomState.door, zoomState.restore);
@@ -132,9 +134,13 @@
 
     host.querySelectorAll("a.door").forEach(function (door) {
       door.addEventListener("click", function (e) {
-        if (!anim || e.metaKey || e.ctrlKey || e.shiftKey) return;
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        zoomInto(door, door.getAttribute("href"));
+        var href = door.getAttribute("href");
+        if (anim) { zoomInto(door, href); return; }
+        // Reduced motion / no GSAP: a short fade instead of the zoom (spec §6).
+        document.body.classList.add("leaving");
+        setTimeout(function () { PF.navigate(href); }, 200);
       });
     });
 
@@ -214,7 +220,9 @@
       };
     });
 
-    window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
+    // boot may run after "load" already fired (it waits for GSAP), so refresh now in that case.
+    if (document.readyState === "complete") window.ScrollTrigger.refresh();
+    else window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
   };
 
   /* ---------- Timeline ---------- */
@@ -224,7 +232,7 @@
     var lib = L();
     var groups = lib.groupTimelineByYear(data.timeline);
     var yearText = function (g) { return lib.isPlaceholder(g.year) ? "20??" : String(g.year); };
-    var colorOf = function (id) { var f = id && lib.fieldById(data, id); return f ? f.doorColor : "var(--gold)"; };
+    var colorOf = function (id) { var f = id && lib.fieldById(data, id); return f ? lib.esc(f.doorColor) : "var(--gold)"; };
 
     host.innerHTML =
       '<div class="container story-grid">' +

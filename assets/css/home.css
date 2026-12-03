@@ -69,7 +69,9 @@ span.hero-photo { min-height: 320px; }
               inset 0 -18px 30px rgba(0,0,0,.35), 0 30px 60px rgba(0,0,0,.45);
   transform-origin: 0% 50%; transition: transform .5s var(--ease), box-shadow .5s;
 }
-.door:hover .door-panel, .door:focus-visible .door-panel { transform: perspective(900px) rotateY(-10deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .door:hover .door-panel, .door:focus-visible .door-panel { transform: perspective(900px) rotateY(-10deg); }
+}
 .door-plaque {
   position: absolute; top: 24%; left: 50%; transform: translateX(-50%); white-space: nowrap;
   font-family: var(--font-head); font-size: clamp(8px, .9vw, 12px); font-weight: 800; letter-spacing: .12em;
