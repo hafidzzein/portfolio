@@ -23,7 +23,7 @@
   window.PORTFOLIO = {
     person: {
       name: "Ahmad Hafidz Zein",
-      shortName: "Hafidz",
+      shortName: "Zein",
       headline: "Accounting Student @ UNDIP · Aspiring Financial & Business Analyst",
       location: "Semarang, Indonesia",
       timeZone: "Asia/Jakarta",

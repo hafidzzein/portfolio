@@ -15,7 +15,7 @@
 
     host.innerHTML =
       '<div class="container nav-inner">' +
-        '<a class="nav-logo" href="index.html">Hafidz Zein</a>' +
+        '<a class="nav-logo" href="index.html">' + PF.lib.esc(data.person.shortName) + "</a>" +
         '<nav class="nav-links" id="nav-links" aria-label="Main">' +
           links.map(function (l) {
             return '<a href="' + PF.lib.esc(l.href) + '"' + (l.id === current ? ' aria-current="page"' : "") + ">" +

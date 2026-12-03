@@ -13,6 +13,7 @@
       : '<img class="hero-photo" src="' + lib.esc(p.photo.src) + '" alt="' + lib.esc(p.photo.alt) + '">';
 
     host.innerHTML =
+      '<span class="hero-mark" aria-hidden="true">' + lib.esc(p.shortName) + "</span>" +
       '<div class="container hero-grid">' +
         '<div class="hero-copy">' +
           '<p class="hero-tag" data-hero-in>Accounting student @ UNDIP</p>' +
@@ -50,17 +51,40 @@
       window.gsap.from(host.querySelectorAll("[data-hero-in]"), {
         y: 28, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity"
       });
+      if (window.ScrollTrigger) heroScroll(host);
     }
   };
+
+  /* Leaving the hero: layers travel at different speeds, so the page reads as having depth.
+     Targets are wrappers or children the entrance tween above never touches. */
+  function heroScroll(host) {
+    var gsap = window.gsap;
+    var q = function (s) { return host.querySelector(s); };
+    gsap.matchMedia().add("(min-width: 768px)", function () {
+      gsap.timeline({
+        defaults: { ease: "none", duration: 1 },
+        scrollTrigger: { trigger: host, start: 0, end: "bottom top", scrub: 0.5 }
+      })
+        .to(q(".hero-copy"), { y: -140 }, 0)
+        .to(q(".hero-copy"), { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.05)
+        .to(q(".hero-photo"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
+        .to(q(".hero-badge"), { y: -60 }, 0)
+        .to(q(".hero-mark"), { x: -220, y: 150 }, 0)
+        .to(q(".hero-foot span"), { opacity: 0, duration: 0.2 }, 0);
+    });
+  }
 
   /* ---------- Doors ---------- */
   function doorHTML(f) {
     var lib = L();
     return '<a class="door" href="' + lib.esc(f.page) + '" data-field="' + lib.esc(f.id) + '" aria-label="' + lib.esc(f.label) + ': open" style="--door:' + lib.esc(f.doorColor) + '">' +
-      '<span class="door-panel" aria-hidden="true">' +
-        '<span class="door-plaque">' + lib.esc(f.plaque) + "</span>" +
-        '<span class="door-handle"></span>' +
-        '<span class="door-keyhole"></span>' +
+      '<span class="door-room" aria-hidden="true"></span>' +
+      '<span class="door-leaf" aria-hidden="true">' + // GSAP swings the leaf; CSS hover tilts the panel inside it
+        '<span class="door-panel">' +
+          '<span class="door-plaque">' + lib.esc(f.plaque) + "</span>" +
+          '<span class="door-handle"></span>' +
+          '<span class="door-keyhole"></span>' +
+        "</span>" +
       "</span>" +
     "</a>";
   }
@@ -87,28 +111,31 @@
     zoomState.tl.kill();
     window.gsap.set(zoomState.door, { clearProps: "transformOrigin" });
     window.gsap.set(zoomState.door, zoomState.restore);
+    window.gsap.set(zoomState.leaf, { rotationY: zoomState.swing });
+    if (PF.lenis) PF.lenis.start();
     zoomState.veil.remove();
     zoomState.door.classList.remove("zooming");
     zoomState = null;
     if (window.ScrollTrigger) window.ScrollTrigger.refresh();
   });
 
+  /* Entering a room: the leaf swings open, the camera walks through the gap, light fills the screen. */
   function zoomInto(door, href) {
     var gsap = window.gsap;
+    var leaf = door.querySelector(".door-leaf");
     var restore = { scale: gsap.getProperty(door, "scale") };
-    var handle = door.querySelector(".door-handle");
-    var dr = door.getBoundingClientRect(), hr = handle.getBoundingClientRect();
-    var ox = ((hr.left + hr.width / 2 - dr.left) / dr.width) * 100;
-    var oy = ((hr.top + hr.height / 2 - dr.top) / dr.height) * 100;
+    var swing = gsap.getProperty(leaf, "rotationY");
     var veil = document.createElement("div");
     veil.className = "door-veil";
-    veil.style.background = getComputedStyle(door).getPropertyValue("--door");
+    veil.style.setProperty("--door", getComputedStyle(door).getPropertyValue("--door"));
     document.body.appendChild(veil);
     door.classList.add("zooming");
+    if (PF.lenis) PF.lenis.stop();
     var tl = gsap.timeline({ onComplete: function () { PF.navigate(href); } })
-      .to(door, { scale: "*=6", transformOrigin: ox + "% " + oy + "%", duration: 0.7, ease: "power2.in" }, 0)
-      .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 0.3);
-    zoomState = { tl: tl, door: door, veil: veil, restore: restore };
+      .to(leaf, { rotationY: -112, duration: 0.75, ease: "power3.inOut" }, 0)
+      .to(door, { scale: "*=7", transformOrigin: "62% 55%", duration: 0.8, ease: "power3.in" }, 0.3)
+      .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 0.65);
+    zoomState = { tl: tl, door: door, leaf: leaf, swing: swing, veil: veil, restore: restore };
   }
 
   PF.initDoors = function (data) {
@@ -149,6 +176,7 @@
     var slots = gsap.utils.toArray(host.querySelectorAll(".door-slot"));
     var doors = slots.map(function (s) { return s.querySelector("a.door"); });
     var sums = slots.map(function (s) { return s.querySelector(".door-summary"); });
+    var leaves = doors.map(function (d) { return d.querySelector(".door-leaf"); });
     var stage = host.querySelector(".doors-stage");
 
     var mm = gsap.matchMedia();
@@ -156,6 +184,11 @@
       host.classList.add("sequenced");
       // opacity (not autoAlpha): hidden doors must stay focusable and readable by screen readers.
       gsap.set(slots.slice(1), { opacity: 0, y: 70 });
+
+      // Arrival: heading and first door rise into place while the hero scrolls away.
+      gsap.timeline({ scrollTrigger: { trigger: host, start: "top 85%", end: "top top", scrub: 0.5 } })
+        .fromTo(host.querySelector(".doors-head"), { y: 70, opacity: 0 }, { y: 0, opacity: 1, ease: "power1.out" }, 0)
+        .fromTo(stage, { y: 130, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, ease: "power1.out" }, 0.1);
 
       function syncState() {
         var t = tl.time();
@@ -185,13 +218,16 @@
         }
       });
 
+      // Each door swings open onto its lit room, then the next one rises into place.
       for (var i = 1; i < n; i++) {
-        tl.to(slots[i - 1], { opacity: 0, y: -70, duration: 0.6 }, i - 0.6)
-          .to(slots[i], { opacity: 1, y: 0, duration: 0.6 }, i - 0.6);
+        tl.to(leaves[i - 1], { rotationY: -100, duration: 0.7 }, i - 0.85)
+          .to(slots[i - 1], { opacity: 0, y: -70, scale: 1.06, duration: 0.5 }, i - 0.45)
+          .to(slots[i], { opacity: 1, y: 0, duration: 0.6 }, i - 0.45);
       }
       tl.to(sums[n - 1], { opacity: 0, y: 30, duration: 0.35 }, 3.5) // y, not x: x pushed past the viewport edge
-        .set(slots, { opacity: 1, y: 0 }, 3.6)
-        .set(sums.slice(0, n - 1), { opacity: 0 }, 3.6);
+        .set(sums.slice(0, n - 1), { opacity: 0 }, 3.6)
+        .to(slots, { opacity: 1, y: 0, scale: 1, duration: 0.55 }, 3.6)
+        .to(leaves, { rotationY: 0, duration: 0.55 }, 3.6);
       doors.forEach(function (d, i) {
         tl.to(d, {
           x: function () { return geo(i).x; }, y: function () { return geo(i).y; },
@@ -207,7 +243,7 @@
           var st = tl.scrollTrigger;
           if (!st || host.classList.contains("lineup")) return;
           var target = st.start + (i / tl.duration()) * (st.end - st.start) + 2;
-          window.scrollTo({ top: target, behavior: "auto" });
+          PF.jumpTo ? PF.jumpTo(target) : window.scrollTo({ top: target, behavior: "auto" });
         };
         d.addEventListener("focus", fn);
         return fn;

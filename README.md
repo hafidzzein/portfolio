@@ -2,7 +2,7 @@
 
 Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "pintu" (Finance, Data, Audit & AI, Leadership), tali lampu buat ganti tema gelap/terang dengan efek tinta, dan timeline "Let's go back in time".
 
-Dibuat pakai HTML, CSS, dan JavaScript biasa, plus [GSAP](https://gsap.com) untuk animasi. Tidak perlu install apa pun untuk menjalankannya.
+Dibuat pakai HTML, CSS, dan JavaScript biasa, plus [GSAP](https://gsap.com) untuk animasi dan [Lenis](https://lenis.darkroom.engineering) untuk scroll halus di desktop. Tidak perlu install apa pun untuk menjalankannya.
 
 ## Cara melihat website
 

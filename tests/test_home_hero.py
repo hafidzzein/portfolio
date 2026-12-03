@@ -5,7 +5,7 @@ ROLES = ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"]
 
 def test_hero_texts(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#hero h1").inner_text().strip() == "Hi, I'm Hafidz."
+    assert page.locator("#hero h1").inner_text().strip() == "Hi, I'm Zein."
     assert page.locator(".role-card").inner_text().strip() in ROLES
     assert page.locator("#hero a.btn-gold").get_attribute("href") == "#contact"
     assert page.locator("#hero a.btn-ghost").get_attribute("href") == "#doors"

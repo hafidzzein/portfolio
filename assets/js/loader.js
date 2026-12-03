@@ -1,4 +1,4 @@
-/* Loads GSAP + ScrollTrigger without blocking the page. PF.gsapReady resolves true when both
+/* Loads GSAP + ScrollTrigger (and Lenis, optional) without blocking the page. PF.gsapReady resolves true when both
    arrived, false on any failure. It never rejects. boot.js waits for it only briefly. */
 (function () {
   var PF = (window.PF = window.PF || {});
@@ -19,4 +19,7 @@
   PF.gsapReady = Promise.all([load(CDN + "gsap.min.js"), load(CDN + "ScrollTrigger.min.js")])
     .then(function (ok) { return ok[0] && ok[1] && !!(window.gsap && window.ScrollTrigger); })
     .catch(function () { return false; });
+
+  PF.lenisReady = load("https://cdn.jsdelivr.net/npm/lenis@1.3.30/dist/lenis.min.js")
+    .then(function (ok) { return ok && !!window.Lenis; });
 })();

@@ -40,6 +40,10 @@
       call("initTimeline", data);
       call("initContact", data);
     }
+
+    if (decided) call("initAnchors");
+    // After the pins exist, so Lenis measures the final page height.
+    if (decided && PF.lenisReady) PF.lenisReady.then(function (ok) { if (ok) call("initSmooth"); });
   }
 
   var timeout = new Promise(function (res) { setTimeout(function () { res(false); }, GSAP_WAIT); });

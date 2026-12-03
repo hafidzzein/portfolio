@@ -39,7 +39,8 @@
 
 /* ---------- Reset ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Only without animation: native smooth scrolling corrupts ScrollTrigger's measurements on every refresh. */
+html:not(.anim) { scroll-behavior: smooth; }
 body {
   margin: 0; min-height: 100vh;
   font-family: var(--font-body); font-size: 16px; line-height: 1.6;
@@ -54,7 +55,10 @@ img { max-width: 100%; display: block; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 4px; }
 .container { width: min(1200px, 100% - 48px); margin-inline: auto; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+@media (prefers-reduced-motion: reduce) { html:not(.anim) { scroll-behavior: auto; } }
+/* Lenis drives the scroll itself; native smooth scrolling would fight it. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 /* ---------- Nav ---------- */
 #nav {
