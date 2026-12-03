@@ -89,6 +89,24 @@ python -m pytest -v
 
 > Video referensi (`*.mp4`) dan folder `.superpowers/` sengaja tidak ikut di-push (ada di `.gitignore`).
 
+### Setiap kali update website
+
+Kalau kamu mengubah file apa pun di `assets/js/` atau `assets/css/` (termasuk `data.js`), jalankan ini **sebelum commit**:
+
+```powershell
+python tools/bump_version.py
+```
+
+Skrip ini menempelkan penanda versi (`?v=...`) ke semua link CSS/JS di kelima halaman. GitHub Pages membuat browser menyimpan file selama 10 menit. Tanpa penanda baru, pengunjung bisa mendapat campuran file lama dan baru, dan animasinya bisa mati. Kalau lupa, tes `tests/test_asset_version.py` akan gagal dan mengingatkanmu.
+
+Lalu commit dan push seperti biasa:
+
+```powershell
+git add -A
+git commit -m "update isi"
+git push
+```
+
 ## Struktur file
 
 ```
@@ -99,6 +117,7 @@ assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
 assets/js/*.js              logika (navbar, tema, efek tinta, pintu, timeline, halaman bidang)
 assets/css/*.css            tampilan
 assets/img/                 taruh foto & gambar di sini
+tools/bump_version.py       perbarui penanda versi CSS/JS sebelum push
 tests/                      tes otomatis
 docs/superpowers/           dokumen desain & rencana kerja
 ```
