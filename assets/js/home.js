@@ -160,7 +160,7 @@
         tl.to(slots[i - 1], { autoAlpha: 0, y: -70, duration: 0.6 }, i - 0.6)
           .to(slots[i], { autoAlpha: 1, y: 0, duration: 0.6 }, i - 0.6);
       }
-      tl.to(sums[n - 1], { autoAlpha: 0, x: 40, duration: 0.35 }, 3.5)
+      tl.to(sums[n - 1], { autoAlpha: 0, y: 30, duration: 0.35 }, 3.5) // y, not x: x pushed past the viewport edge
         .set(slots, { autoAlpha: 1, y: 0 }, 3.6)
         .set(sums.slice(0, n - 1), { autoAlpha: 0 }, 3.6);
       doors.forEach(function (d, i) {

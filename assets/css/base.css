@@ -127,7 +127,7 @@ img { max-width: 100%; display: block; }
   transition: transform .2s var(--ease);
 }
 .lamp-cord:hover .cord-knob { transform: translateY(4px); }
-@media (max-width: 767px) { .lamp-cord { height: 96px; right: 14px; } }
+@media (max-width: 767px) { .lamp-cord { height: 64px; right: 4px; width: 24px; } }
 
 /* ---------- Footer ---------- */
 .site-footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 40px; }
