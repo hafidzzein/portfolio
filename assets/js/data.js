@@ -43,7 +43,9 @@
       location: "Semarang, Indonesia",
       timeZone: "Asia/Jakarta",
       roles: ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"],
-      photo: { src: "assets/img/profile.jpg", alt: "Portrait of Ahmad Hafidz Zein" },
+      /* tint: foto ini aslinya hitam-putih, jadi tampilan awalnya diberi warna emas supaya tombol
+         monokrom terlihat bedanya. Kalau sudah pakai foto berwarna, hapus "tint: true". */
+      photo: { src: "assets/img/profile.jpg", alt: "Portrait of Ahmad Hafidz Zein", tint: true },
       cv: PH("CV PDF"),
       links: {
         linkedin: "https://www.linkedin.com/in/hafidzzeinn",

@@ -66,7 +66,7 @@ def test_photo_toggles_monochrome(page, site):
     page.goto(site("index.html"))
     card = page.locator("#hero .photo-card")
     assert card.get_attribute("aria-pressed") == "false"
-    assert page.evaluate(FILTER) in ("none", "grayscale(0)")
+    assert "sepia" in page.evaluate(FILTER)  # the source photo is already black and white, so it starts tinted
     card.click()
     assert card.get_attribute("aria-pressed") == "true"
     assert "is-mono" in card.get_attribute("class")
@@ -87,7 +87,7 @@ def test_click_back_to_color_shows_color_while_still_hovered(page, site):
     page.wait_for_function(FILTER + " === 'grayscale(1)'", timeout=2000)  # hover previews monochrome
     card.click()
     card.click()
-    page.wait_for_function("['none', 'grayscale(0)'].includes(%s)" % FILTER, timeout=2000)
+    page.wait_for_function(FILTER + ".includes('sepia')", timeout=2000)
 
 
 def test_photo_toggle_without_gsap(offline_page, site):

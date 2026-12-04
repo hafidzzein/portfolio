@@ -34,7 +34,7 @@
           '<p class="hero-socials" data-hero-in>' + social("linkedin", "LinkedIn", p.links.linkedin) + social("github", "GitHub", p.links.github) + "</p>" +
         "</div>" +
         '<div class="hero-visual" data-hero-in>' +
-          '<button class="photo-card" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
+          '<button class="photo-card' + (p.photo.tint ? " is-tinted" : "") + '" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
             photo +
             '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
             '<span class="tag tag-tr">01 · Portrait</span>' +
@@ -207,6 +207,7 @@
 
   /* Entering a room: the column lifts and its colour grows from its own outline to fill the screen. */
   function enterRoom(col, href) {
+    if (zoomState) return; // already on the way into a room
     var gsap = window.gsap, r = col.getBoundingClientRect();
     var veil = document.createElement("div");
     veil.className = "room-veil";

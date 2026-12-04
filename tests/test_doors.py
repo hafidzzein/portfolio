@@ -106,3 +106,15 @@ def test_no_gsap_everything_visible(offline_page, site):
     assert groups.count() >= 1
     for i in range(groups.count()):
         assert groups.nth(i).is_visible()
+
+
+def test_double_click_leaves_one_veil_to_clean(page, site):
+    """Self-review: a second click during the transition must not stack a veil that Back cannot remove."""
+    open_rooms(page, site)
+    page.evaluate("PF.navigate = h => { window.__nav = h; }")
+    page.evaluate("const c = document.querySelector('#doors a.room-col'); c.click(); c.click();")
+    assert page.locator(".room-veil").count() == 1
+    page.wait_for_function("window.__nav === 'finance.html'", timeout=3000)
+    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")
+    page.wait_for_timeout(100)
+    assert page.locator(".room-veil").count() == 0
