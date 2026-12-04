@@ -195,3 +195,123 @@
     }
   };
 })();
+
+/* Finance · terminal board. "terminal" draws the certificates and, when the roles display as "ticker",
+   the roles too. "ticker" renders nothing on its own: it is registered so the Experience grid goes away. */
+(function () {
+  var PF = (window.PF = window.PF || {});
+  var rooms = (PF.rooms = PF.rooms || {});
+  var TICKER_SPEED = 60; // px per second
+
+  function clockText() {
+    var data = window.PORTFOLIO;
+    return "SEMARANG " + PF.lib.formatClock(new Date(), data && data.person.timeZone) + " WIB";
+  }
+
+  function codeOf(it, i) { return it.code || "C" + (i + 1); }
+
+  function keyHTML(it, i) {
+    var lib = PF.lib, code = codeOf(it, i);
+    return '<button type="button" class="term-key" data-item aria-pressed="' + (i === 0) + '" aria-label="' +
+      lib.esc(code + " " + it.date + ": " + it.title) + '">' +
+      '<span class="term-code">' + lib.esc(code) + '</span> <span class="term-date">' + lib.textOrPh(it.date) + "</span></button>";
+  }
+
+  function credentialHTML(it, i) {
+    var lib = PF.lib;
+    var row = function (name, value, cls) {
+      return "<dt>" + name + "</dt><dd" + (cls ? ' class="' + cls + '"' : "") + ">" + value + "</dd>";
+    };
+    return '<div class="term-info">' +
+        '<p class="term-big">' + lib.esc(codeOf(it, i)) + " &lt;GO&gt;</p>" +
+        '<dl class="term-rows">' +
+          row("NAME", lib.textOrPh(it.title)) +
+          row("ISSUER", lib.textOrPh(it.org)) +
+          row("ISSUED", lib.textOrPh(it.date)) +
+          row("SCOPE", lib.textOrPh(it.desc)) +
+          row("STATUS", "CERTIFIED", "term-ok") +
+        "</dl>" +
+        rooms.credHTML(it) +
+      "</div>" +
+      rooms.imageHTML(it.image, "item-img");
+  }
+
+  function roleHeadHTML(r) {
+    var lib = PF.lib;
+    return lib.textOrPh(r.date) + " · " + lib.textOrPh(r.title) + " · " + lib.textOrPh(r.org);
+  }
+
+  // The running tape is decoration (aria-hidden); the hidden list gives screen readers the same roles.
+  function rolesHTML(roles) {
+    var lib = PF.lib;
+    if (!roles.length) return "";
+    return '<div class="term-ticker" aria-hidden="true"><div class="term-track">' +
+      roles.map(function (r) {
+        return '<span class="tick-item"><span class="tick-head">' + roleHeadHTML(r) + "</span> " +
+          '<span class="tick-topic">▸ ' + lib.textOrPh(r.desc) + "</span></span>";
+      }).join("") +
+      "</div></div>" +
+      '<ul class="term-log visually-hidden" aria-label="Experience">' +
+        roles.map(function (r) { return "<li data-item>" + roleHeadHTML(r) + ". " + lib.textOrPh(r.desc) + "</li>"; }).join("") +
+      "</ul>";
+  }
+
+  function wireKeys(term, certs) {
+    var keys = Array.prototype.slice.call(term.querySelectorAll(".term-key"));
+    var detail = term.querySelector(".term-detail");
+
+    function press(i) {
+      if (keys[i].getAttribute("aria-pressed") === "true") return;
+      keys.forEach(function (k, j) { k.setAttribute("aria-pressed", String(j === i)); });
+      detail.innerHTML = credentialHTML(certs[i], i);
+    }
+
+    keys.forEach(function (key, i) {
+      key.addEventListener("click", function () { press(i); });
+      key.addEventListener("keydown", function (e) {
+        if ((e.key !== "ArrowDown" && e.key !== "ArrowUp") || e.altKey || e.ctrlKey || e.metaKey) return;
+        e.preventDefault();
+        var j = e.key === "ArrowDown" ? PF.lib.nextIndex(i, keys.length) : (i + keys.length - 1) % keys.length;
+        keys[j].focus();
+        press(j);
+      });
+    });
+  }
+
+  // Without animation the tape stays as rendered: every role on screen, wrapped.
+  function runTicker(ticker) {
+    if (!ticker || !(PF.animEnabled && PF.animEnabled())) return;
+    var track = ticker.querySelector(".term-track");
+    track.innerHTML += track.innerHTML; // a second copy, so the loop has no gap
+    ticker.classList.add("is-running");
+    track.style.animationDuration = track.scrollWidth / 2 / TICKER_SPEED + "s";
+  }
+
+  rooms.terminal = {
+    html: function (field, certs) {
+      var lib = PF.lib, data = window.PORTFOLIO;
+      var owner = data ? data.person.shortName + " · " : "";
+      var roles = field.display && field.display.roles === "ticker"
+        ? field.items.filter(function (i) { return i.kind === "role"; }) : [];
+      return '<div class="terminal" style="--door:' + lib.esc(field.doorColor) + '">' +
+        '<div class="term-bar"><span>' + lib.esc((owner + field.label).toUpperCase()) + "</span> " +
+          '<span class="term-clock">' + lib.esc(clockText()) + "</span></div>" +
+        '<p class="term-cmd">&gt; CREDENTIALS <span class="term-go">GO</span></p>' +
+        '<div class="term-body">' +
+          '<div class="term-keys" role="group" aria-label="Certificates">' + certs.map(keyHTML).join("") + "</div>" +
+          '<div class="term-detail">' + credentialHTML(certs[0], 0) + "</div>" +
+        "</div>" +
+        rolesHTML(roles) +
+      "</div>";
+    },
+    wire: function (root, field, certs) {
+      var term = root.querySelector(".terminal");
+      var clock = term.querySelector(".term-clock");
+      setInterval(function () { clock.textContent = clockText(); }, 30000);
+      wireKeys(term, certs);
+      runTicker(term.querySelector(".term-ticker"));
+    }
+  };
+
+  rooms.ticker = { html: function () { return ""; } };
+})();
