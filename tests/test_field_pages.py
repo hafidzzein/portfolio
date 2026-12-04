@@ -549,18 +549,82 @@ def test_leadership_gantt_counts_overlapping_roles(page, site):
     assert "Feb 2025 – Nov 2025" in page.locator(".gantt-detail").inner_text()
 
 
-def test_gantt_playhead_follows_scroll_on_desktop(page, site):
+GANTT_MONTH_IS = "v => document.querySelector('input.gantt-scrub').value === v"
+
+
+def open_gantt_with_animation(page, site):
     page.goto(site("leadership.html"))
     page.wait_for_function("document.documentElement.classList.contains('anim')")
-    scrub = page.locator("input.gantt-scrub")
-    assert scrub.input_value() == "9"  # the last month until the visitor scrolls
-    for share, month, text in [(0.35, "3", "May 2025 · 2 roles at once"), (1, "9", "Nov 2025 · 2 roles at once")]:
-        page.evaluate("""p => {
-          const st = ScrollTrigger.getAll().find(s => s.trigger && s.trigger.classList.contains('g-chart'));
-          PF.jumpTo(st.start + p * (st.end - st.start));
-        }""", share)
-        page.wait_for_function("v => document.querySelector('input.gantt-scrub').value === v", arg=month)
+    return page.locator("input.gantt-scrub")
+
+
+def jump_into_gantt_scroll(page, share):
+    """Scroll to the given share of the chart's scrub range."""
+    page.evaluate("""p => {
+      const st = ScrollTrigger.getAll().find(s => s.trigger && s.trigger.classList.contains('g-chart'));
+      PF.jumpTo(st.start + p * (st.end - st.start));
+    }""", share)
+
+
+def choose_month(scrub, month):
+    scrub.evaluate("(el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }", month)
+
+
+def test_gantt_playhead_follows_scroll_on_desktop(page, site):
+    scrub = open_gantt_with_animation(page, site)
+    assert scrub.input_value() == "0"  # the top of the page is already the first month: no rewind on the first scroll
+    assert page.locator(".gantt-read").inner_text() == "Feb 2025 · 1 role"
+    for share, month, text in [(0.35, "3", "May 2025 · 2 roles at once"), (1, "9", "Nov 2025 · 2 roles at once"),
+                               (0, "0", "Feb 2025 · 1 role")]:
+        jump_into_gantt_scroll(page, share)
+        page.wait_for_function(GANTT_MONTH_IS, arg=month)
         assert page.locator(".gantt-read").inner_text() == text
+    assert page.console_errors == []
+
+
+def test_gantt_shows_the_month_of_the_scroll_position_after_reload_and_refresh(page, site):
+    scrub = open_gantt_with_animation(page, site)
+    jump_into_gantt_scroll(page, 0.35)
+    page.wait_for_function(GANTT_MONTH_IS, arg="3")
+    page.wait_for_timeout(300)
+    page.reload()
+    page.wait_for_function("document.documentElement.classList.contains('anim') && scrollY > 100")  # position restored
+    page.wait_for_timeout(600)
+    assert scrub.input_value() == "3"
+    page.evaluate("ScrollTrigger.refresh()")
+    page.wait_for_timeout(300)
+    assert scrub.input_value() == "3"
+    choose_month(scrub, 7)
+    page.evaluate("ScrollTrigger.refresh()")  # a re-measure without scrolling leaves the visitor's choice alone
+    page.wait_for_timeout(300)
+    assert scrub.input_value() == "7"
+
+
+@pytest.mark.parametrize("width,height", [(1440, 1700), (2560, 1440)])  # no scroll at all; only about 17px of it
+def test_gantt_without_enough_scroll_distance_stays_on_the_last_month(page, site, width, height):
+    page.set_viewport_size({"width": width, "height": height})
+    scrub = open_gantt_with_animation(page, site)
+    page.wait_for_timeout(600)
+    assert scrub.input_value() == "9"
+    assert page.locator(".gantt-read").inner_text() == "Nov 2025 · 2 roles at once"
+    for y in (5000, 0):
+        page.evaluate("y => PF.jumpTo(y)", y)
+        page.wait_for_timeout(300)
+        assert scrub.input_value() == "9"
+    choose_month(scrub, 2)
+    for y in (5000, 0):
+        page.evaluate("y => PF.jumpTo(y)", y)
+        page.wait_for_timeout(300)
+        assert scrub.input_value() == "2"  # the slider works and scrolling does not take it back
+
+
+def test_gantt_scroll_scrub_turns_on_and_off_with_the_window(page, site):
+    page.set_viewport_size({"width": 1440, "height": 1700})
+    scrub = open_gantt_with_animation(page, site)
+    assert scrub.input_value() == "9"
+    for width, height, month in [(1440, 900, "0"), (1440, 1700, "9"), (1440, 900, "0"), (700, 900, "9")]:
+        page.set_viewport_size({"width": width, "height": height})
+        page.wait_for_function(GANTT_MONTH_IS, arg=month)
     assert page.console_errors == []
 
 

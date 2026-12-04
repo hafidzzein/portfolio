@@ -379,6 +379,7 @@
   var PF = (window.PF = window.PF || {});
   var rooms = (PF.rooms = PF.rooms || {});
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var SCRUB_STEP = 20; // px: with less scroll than this per step from one month to the next, nothing is scrubbed
 
   // "2025-02" -> months counted from year 0, so a span can run across a new year.
   function monthNo(ym) {
@@ -460,16 +461,34 @@
       bars.forEach(function (b) { b.setAttribute("aria-pressed", b === bar ? "true" : "false"); });
       detail.innerHTML = detailHTML(items[bars.indexOf(bar)]);
     });
-    show(s.count - 1);
+    var last = s.count - 1;
+    show(last);
 
     if (!(PF.animEnabled && PF.animEnabled() && window.ScrollTrigger)) return;
     window.gsap.matchMedia().add("(min-width: 768px)", function () {
-      window.ScrollTrigger.create({
+      var asked = null; // the month the scroll position last asked for; null while there is no scrub
+
+      // The month always comes from where the page is, so a fresh load and a scroll to the same place agree.
+      function follow(st, scrolled) {
+        var distance = st.end - st.start; // clamped below, so this is scroll the page can really travel
+        if (distance < Math.max(last, 1) * SCRUB_STEP) { // too short to scrub: the last month and the slider
+          if (asked !== null) show(last);
+          asked = null;
+          return;
+        }
+        var m = Math.max(0, Math.min(last, Math.floor((st.scroll() - st.start) / distance * s.count)));
+        if (scrolled || m !== asked) show(m); // a mere re-measure leaves a month picked on the slider alone
+        asked = m;
+      }
+
+      follow(window.ScrollTrigger.create({
         trigger: gantt.querySelector(".g-chart"),
         // clamp(): on a short page the whole span still fits into the scroll distance that exists
         start: "clamp(top 75%)", end: "clamp(bottom 40%)",
-        onUpdate: function (self) { show(Math.min(s.count - 1, Math.floor(self.progress * s.count))); }
-      });
+        onRefresh: function (self) { follow(self, false); },
+        onUpdate: function (self) { follow(self, true); }
+      }), false);
+      return function () { if (asked !== null) show(last); }; // narrower than 768px: no scrub, last month
     });
   }
 
