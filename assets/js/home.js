@@ -11,29 +11,40 @@
     var photo = lib.isPlaceholder(p.photo.src)
       ? lib.ph(p.photo.src.label, "hero-photo")
       : '<img class="hero-photo" src="' + lib.esc(p.photo.src) + '" alt="' + lib.esc(p.photo.alt) + '">';
+    var social = function (id, label, href) {
+      return '<a data-social="' + id + '" href="' + lib.esc(href) + '" target="_blank" rel="noopener">' + label + ' <span aria-hidden="true">↗</span></a>';
+    };
+    var city = p.location.split(",")[0];
 
     host.innerHTML =
       '<span class="hero-mark" aria-hidden="true">' + lib.esc(p.shortName) + "</span>" +
       '<div class="container hero-grid">' +
         '<div class="hero-copy">' +
-          '<p class="hero-tag" data-hero-in>Accounting student @ UNDIP</p>' +
-          '<h1 data-hero-in>Hi, I\'m ' + lib.esc(p.shortName) + ".</h1>" +
-          '<p class="hero-iam" data-hero-in>I am a</p>' +
-          '<div class="role-wrap" data-hero-in>' +
-            '<span class="role-rings" aria-hidden="true"></span>' +
-            '<p class="role-card" aria-hidden="true">' + lib.esc(p.roles[0]) + "</p>" +
-            '<span class="visually-hidden">' + lib.esc(p.roles.join(", ")) + "</span>" +
-          "</div>" +
+          '<p class="sec-label" data-hero-in><span>01</span> / Portfolio \'26</p>' +
+          '<h1 class="serif" data-hero-in>' + lib.esc(p.name) + "</h1>" +
+          '<p class="hero-role" data-hero-in>Aspiring ' +
+            '<span class="role-wrap"><span class="role-card serif" aria-hidden="true">' + lib.esc(p.roles[0]) + "</span>" +
+            '<span class="visually-hidden">' + lib.esc(p.roles.join(", ")) + "</span></span>" +
+            ' <span class="hero-city">· ' + lib.esc(city) + ", Indonesia</span></p>" +
+          '<p class="hero-lead" data-hero-in>' + lib.esc(p.headline) + "</p>" +
           '<div class="hero-ctas" data-hero-in>' +
             '<a class="btn-gold" href="#contact">Let\'s talk <span aria-hidden="true">→</span></a>' +
             '<a class="btn-ghost" href="#doors">See my work</a>' +
           "</div>" +
+          '<p class="hero-socials" data-hero-in>' + social("linkedin", "LinkedIn", p.links.linkedin) + social("github", "GitHub", p.links.github) + "</p>" +
         "</div>" +
-        '<div class="hero-visual" data-hero-in>' + photo +
-          '<p class="hero-badge"><span class="dot" aria-hidden="true"></span>' + lib.esc(p.location) + "</p>" +
+        '<div class="hero-visual" data-hero-in>' +
+          '<button class="photo-card" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
+            photo +
+            '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
+            '<span class="tag tag-tr">01 · Portrait</span>' +
+            '<span class="tag tag-bottom">Click for monochrome</span>' +
+          "</button>" +
         "</div>" +
       "</div>" +
-      '<div class="container hero-foot" data-hero-in><span>' + lib.esc(p.headline) + '</span><span>Scroll to explore ↓</span></div>';
+      '<div class="container hero-foot" data-hero-in><span>Scroll to explore ↓</span></div>';
+
+    wirePhoto(host.querySelector(".photo-card"));
 
     var card = host.querySelector(".role-card");
     var i = 0, anim = PF.animEnabled && PF.animEnabled();
@@ -55,6 +66,22 @@
     }
   };
 
+  /* Hover previews monochrome (CSS); a click locks it. Right after a click the preview is held off,
+     so switching back to colour is visible while the pointer is still on the photo. */
+  function wirePhoto(card) {
+    var hint = card.querySelector(".tag-bottom");
+    var release = function () { card.classList.remove("held"); };
+    card.addEventListener("click", function () {
+      var mono = card.classList.toggle("is-mono");
+      card.classList.add("held");
+      card.setAttribute("aria-pressed", mono ? "true" : "false");
+      card.setAttribute("aria-label", mono ? "Show photo in color" : "Show photo in monochrome");
+      hint.textContent = mono ? "Monochrome · click for color" : "Click for monochrome";
+    });
+    card.addEventListener("pointerleave", release);
+    card.addEventListener("blur", release);
+  }
+
   /* Leaving the hero: layers travel at different speeds, so the page reads as having depth.
      Targets are wrappers or children the entrance tween above never touches. */
   function heroScroll(host) {
@@ -67,8 +94,7 @@
       })
         .to(q(".hero-copy"), { y: -140 }, 0)
         .to(q(".hero-copy"), { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.05)
-        .to(q(".hero-photo"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
-        .to(q(".hero-badge"), { y: -60 }, 0)
+        .to(q(".photo-card"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
         .to(q(".hero-mark"), { x: -220, y: 150 }, 0)
         .to(q(".hero-foot span"), { opacity: 0, duration: 0.2 }, 0);
     });

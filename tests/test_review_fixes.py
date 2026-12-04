@@ -64,7 +64,7 @@ def test_light_mode_small_gold_text_contrast(page, site):
     page.goto(site("index.html"))
     page.evaluate("localStorage.setItem('pf-theme', 'light')")
     page.reload()
-    for sel in [".hero-tag", "#doors .eyebrow", ".door-count", ".story-when", ".door-open", "#hero .btn-gold"]:
+    for sel in ["#hero .sec-label", ".hero-socials a", "#doors .eyebrow", ".door-count", ".story-when", ".door-open", "#hero .btn-gold"]:
         ratio = page.evaluate(CONTRAST_JS, sel)
         assert ratio >= 4.5, (sel, round(ratio, 2))
 
