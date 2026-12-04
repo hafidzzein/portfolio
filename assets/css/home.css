@@ -38,29 +38,27 @@
 }
 .clip { top: 68px; z-index: 3; width: 46px; height: 18px; border-radius: 4px; background: linear-gradient(#f1efe9, #a7a299 55%, #6f6b63); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .ring { top: 83px; z-index: 3; width: 18px; height: 38px; border-radius: 50%; border: 3px solid #c9c5bb; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
-.anim .hang { animation: strap-drop 2.6s ease-in-out both, strap-sway 5.5s ease-in-out 2.6s infinite alternate; }
-/* Holds still while someone is aiming at it. */
-.anim .hero-visual:hover .hang, .anim .hero-visual:focus-within .hang { animation-play-state: paused; }
+.anim .hang { will-change: transform; animation: strap-drop 2.6s ease-in-out both, strap-sway 3.2s cubic-bezier(.45, 0, .55, 1) 2.6s infinite alternate; }
 @keyframes strap-drop {
-  0% { transform: rotate(9deg); } 22% { transform: rotate(-7deg); } 42% { transform: rotate(4.5deg); }
-  62% { transform: rotate(-3deg); } 80% { transform: rotate(1.6deg); } 100% { transform: rotate(-1.2deg); }
+  0% { transform: rotate(9deg); } 22% { transform: rotate(-7deg); } 42% { transform: rotate(5deg); }
+  62% { transform: rotate(-3.8deg); } 80% { transform: rotate(3deg); } 100% { transform: rotate(-2.2deg); }
 }
-@keyframes strap-sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.2deg); } }
+@keyframes strap-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
 .photo-card {
   position: relative; display: block; width: 100%; padding: 34px 10px 10px; border: 1px solid rgba(255,255,255,.14); border-radius: 22px;
-  background: linear-gradient(160deg, #24211a, #121114 60%); cursor: pointer; font: inherit; color: #fff;
+  background: linear-gradient(160deg, #24211a, #121114 60%); color: #fff;
   box-shadow: 0 30px 60px rgba(0, 0, 0, .35);
 }
 /* Two faces: photo in front, logo behind. Dragging sideways turns it; vertical swipes still scroll. */
-.flip { perspective: 1200px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.flip { perspective: 1200px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 22px; }
 .flip-inner { position: relative; transform-style: preserve-3d; }
-.anim .flip-inner { transition: transform .75s cubic-bezier(.3, 1.35, .5, 1); }
+.anim .flip-inner { will-change: transform; transition: transform .9s cubic-bezier(.4, .1, .2, 1); }
 .anim .flip.dragging .flip-inner { transition: none; }
-.flip.dragging, .flip.dragging * { cursor: grabbing; }
+.flip.dragging { cursor: grabbing; }
 .flip img { -webkit-user-drag: none; }
 .photo-card, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .card-back {
-  position: absolute; inset: 0; transform: rotateY(180deg); pointer-events: none; cursor: grab;
+  position: absolute; inset: 0; transform: rotateY(180deg); pointer-events: none;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
   border: 1px solid rgba(255,255,255,.14); border-radius: 22px; color: #ece6d8;
   background: radial-gradient(circle at 50% 42%, rgba(201,165,74,.16), transparent 55%), linear-gradient(200deg, #24211a, #121114 60%);
@@ -71,19 +69,10 @@
 .card-logo { width: 112px; height: 112px; }
 .back-name { font-size: 46px; line-height: 1; color: #fff; }
 .back-meta { font: 500 10.5px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .22em; text-transform: uppercase; color: #d9d3c5; }
-.flip-btn {
-  display: flex; align-items: center; gap: 6px; margin: 16px auto 0; padding: 6px 15px; cursor: pointer;
-  font: 500 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .1em;
-  color: var(--muted); background: transparent; border: 1px solid var(--line); border-radius: 999px;
-}
-.flip-btn:hover { color: var(--text); border-color: var(--gold); }
 .slot { position: absolute; left: 50%; top: 11px; transform: translateX(-50%); width: 54px; height: 10px; border-radius: 99px; background: #050505; box-shadow: inset 0 1px 3px #000, 0 1px 0 rgba(255,255,255,.14); }
 .photo-frame { position: relative; display: block; overflow: hidden; border-radius: 14px; }
-.photo-card .hero-photo { display: flex; aspect-ratio: 4 / 5; width: 100%; object-fit: cover; transition: filter .45s ease; }
+.photo-card .hero-photo { display: flex; aspect-ratio: 4 / 5; width: 100%; object-fit: cover; }
 span.hero-photo { min-height: 320px; }
-.photo-card.is-tinted .hero-photo { filter: sepia(.8) saturate(1.5) brightness(1.18); }
-.photo-card.is-mono .hero-photo, .photo-card:not(.held):focus-visible .hero-photo { filter: grayscale(1); }
-@media (hover: hover) { .photo-card:not(.held):hover .hero-photo { filter: grayscale(1); } }
 .photo-frame::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(rgba(0,0,0,.45), transparent 22%, transparent 70%, rgba(0,0,0,.68)); }
 .tag { position: absolute; z-index: 1; font: 500 10.5px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; }
 .tag-tl { left: 16px; top: 14px; }

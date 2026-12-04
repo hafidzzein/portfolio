@@ -35,16 +35,16 @@
         "</div>" +
         '<div class="hero-visual" data-hero-in><div class="hang-drift"><div class="hang">' +
           '<span class="strap" aria-hidden="true"></span><span class="clip" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>' +
-          '<div class="flip"><div class="flip-inner">' +
-          '<button class="photo-card' + (p.photo.tint ? " is-tinted" : "") + '" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
+          '<div class="flip" role="button" tabindex="0" aria-label="Flip card to the logo side"><div class="flip-inner">' +
+          '<div class="photo-card">' +
             '<span class="slot" aria-hidden="true"></span>' +
             '<span class="photo-frame">' +
               photo +
               '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
               '<span class="tag tag-tr">01 · Portrait</span>' +
-              '<span class="tag tag-bottom">Click for monochrome</span>' +
+              '<span class="tag tag-bottom">Swipe to flip ⇄</span>' +
             "</span>" +
-          "</button>" +
+          "</div>" +
           '<div class="card-back" aria-hidden="true">' +
             '<span class="slot"></span>' +
             '<img class="card-logo" src="assets/img/logo.svg" alt="" width="112" height="112" draggable="false">' +
@@ -53,13 +53,11 @@
           "</div>" +
           "</div></div>" +
         "</div>" +
-        '<button class="flip-btn" type="button" aria-label="Show logo side"><span aria-hidden="true">↻</span> Flip</button>' +
         "</div></div>" +
       "</div>" +
       '<div class="container hero-foot" data-hero-in><span>Scroll to explore ↓</span></div>';
 
-    wirePhoto(host.querySelector(".photo-card"));
-    wireFlip(host);
+    wireFlip(host.querySelector(".flip"), !!(PF.animEnabled && PF.animEnabled()));
 
     var card = host.querySelector(".role-card");
     var i = 0, anim = PF.animEnabled && PF.animEnabled();
@@ -81,59 +79,62 @@
     }
   };
 
-  /* Hover previews monochrome (CSS); a click locks it. Right after a click the preview is held off,
-     so switching back to colour is visible while the pointer is still on the photo. */
-  function wirePhoto(card) {
-    var hint = card.querySelector(".tag-bottom");
-    var release = function () { card.classList.remove("held"); };
-    card.addEventListener("click", function () {
-      var mono = card.classList.toggle("is-mono");
-      card.classList.add("held");
-      card.setAttribute("aria-pressed", mono ? "true" : "false");
-      card.setAttribute("aria-label", mono ? "Show photo in color" : "Show photo in monochrome");
-      hint.textContent = mono ? "Monochrome · click for color" : "Click for monochrome";
-    });
-    card.addEventListener("pointerleave", release);
-    card.addEventListener("blur", release);
-  }
+  var FLIP_EVERY = 5000; // ms between automatic turns
+  var SWIPE = 30;        // px sideways that counts as a swipe
 
-  /* The pass turns around: drag it sideways (mouse or finger) or use the Flip button. It always
-     settles on the nearest face. A drag never counts as a click on the photo. */
-  function wireFlip(host) {
-    var flip = host.querySelector(".flip");
+  /* The pass turns around: by itself every few seconds, or with a short swipe, a sideways scroll,
+     a click or Enter. A swipe or scroll turns it the way the hand moved. */
+  function wireFlip(flip, auto) {
     var inner = flip.querySelector(".flip-inner"), front = flip.querySelector(".photo-card"), back = flip.querySelector(".card-back");
-    var btn = host.querySelector(".flip-btn");
-    var turn = 0, drag = null, justDragged = false;
+    var turn = 0, drag = null, justDragged = false, timer = null;
+    var wheelSum = 0, wheelDone = false, wheelRest = null;
+
+    // Every turn restarts the countdown, so an automatic flip never lands right on top of a manual one.
+    function schedule() {
+      clearTimeout(timer);
+      if (!auto) return; // reduced motion / no GSAP: the card only turns when asked
+      timer = setTimeout(function () {
+        if (drag || document.hidden) schedule();
+        else settle(turn + 180);
+      }, FLIP_EVERY);
+    }
 
     function settle(deg) {
       turn = deg;
       var flipped = Math.abs(Math.round(deg / 180)) % 2 === 1;
       inner.style.transform = "rotateY(" + deg + "deg)";
       flip.classList.toggle("is-flipped", flipped);
+      front.setAttribute("aria-hidden", flipped ? "true" : "false");
       back.setAttribute("aria-hidden", flipped ? "false" : "true");
-      if (flipped) { front.setAttribute("tabindex", "-1"); front.setAttribute("aria-hidden", "true"); }
-      else { front.removeAttribute("tabindex"); front.removeAttribute("aria-hidden"); }
-      btn.setAttribute("aria-label", flipped ? "Show photo side" : "Show logo side");
+      flip.setAttribute("aria-label", flipped ? "Flip card to the photo side" : "Flip card to the logo side");
+      schedule();
     }
 
-    btn.addEventListener("click", function () { settle(turn + 180); });
+    flip.addEventListener("click", function () {
+      if (justDragged) { justDragged = false; return; }
+      settle(turn + 180);
+    });
+    flip.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      if (!e.repeat) settle(turn + 180);
+    });
 
     flip.addEventListener("pointerdown", function (e) {
       if (e.button !== 0) return;
       justDragged = false;
-      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, deg: turn, moving: false };
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, moving: false };
     });
     flip.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
-      var dx = e.clientX - drag.x;
+      drag.dx = e.clientX - drag.x;
       if (!drag.moving) {
-        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+        if (Math.abs(drag.dx) < 8 || Math.abs(drag.dx) < Math.abs(e.clientY - drag.y)) return;
         drag.moving = true;
         flip.classList.add("dragging");
         try { flip.setPointerCapture(e.pointerId); } catch (err) { /* not all pointers support capture */ }
       }
-      drag.deg = turn + dx * 0.9;
-      inner.style.transform = "rotateY(" + drag.deg + "deg)";
+      inner.style.transform = "rotateY(" + (turn + drag.dx * 0.9) + "deg)";
     });
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -141,17 +142,29 @@
       drag = null;
       if (!d.moving) return;
       justDragged = true;
+      setTimeout(function () { justDragged = false; }, 300); // no click follows if released off the card
       flip.classList.remove("dragging");
-      settle(Math.round(d.deg / 180) * 180);
+      var faces = Math.abs(d.dx) < SWIPE ? 0 : Math.max(1, Math.round(Math.abs(d.dx) * 0.9 / 180));
+      settle(turn + (d.dx < 0 ? -1 : 1) * faces * 180);
     }
     flip.addEventListener("pointerup", release);
     flip.addEventListener("pointercancel", release);
-    flip.addEventListener("click", function (e) {
-      if (!justDragged) return;
-      justDragged = false;
-      e.stopPropagation();
+
+    // Trackpad or tilt wheel: one turn per gesture, however long its momentum lasts.
+    flip.addEventListener("wheel", function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return; // vertical scrolling stays with the page
       e.preventDefault();
-    }, true);
+      e.stopPropagation();
+      clearTimeout(wheelRest);
+      wheelRest = setTimeout(function () { wheelSum = 0; wheelDone = false; }, 250);
+      if (wheelDone) return;
+      wheelSum += e.deltaX;
+      if (Math.abs(wheelSum) < SWIPE) return;
+      wheelDone = true;
+      settle(turn + (wheelSum > 0 ? -180 : 180));
+    }, { passive: false });
+
+    schedule();
   }
 
   /* Leaving the hero: layers travel at different speeds, so the page reads as having depth.

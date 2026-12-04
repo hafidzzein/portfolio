@@ -59,47 +59,6 @@ def test_hero_socials(page, site):
         assert a.get_attribute("href") == url and a.get_attribute("target") == "_blank"
 
 
-FILTER = "getComputedStyle(document.querySelector('#hero img.hero-photo')).filter"
-
-
-def test_photo_toggles_monochrome(page, site):
-    page.goto(site("index.html"))
-    card = page.locator("#hero .photo-card")
-    card.hover(force=True)  # it sways on its strap until the pointer rests on it
-    page.mouse.move(5, 5)
-    assert card.get_attribute("aria-pressed") == "false"
-    assert "sepia" in page.evaluate(FILTER)  # the source photo is already black and white, so it starts tinted
-    card.hover(force=True)
-    card.click()
-    assert card.get_attribute("aria-pressed") == "true"
-    assert "is-mono" in card.get_attribute("class")
-    page.wait_for_function(FILTER + " === 'grayscale(1)'", timeout=2000)
-    assert card.locator(".tag-bottom").inner_text().strip().lower() == "monochrome · click for color"
-    card.press("Enter")
-    assert card.get_attribute("aria-pressed") == "false"
-    assert card.get_attribute("aria-label") == "Show photo in monochrome"
-    card.press("Space")
-    assert card.get_attribute("aria-pressed") == "true"
-    assert card.get_attribute("aria-label") == "Show photo in color"
-
-
-def test_click_back_to_color_shows_color_while_still_hovered(page, site):
-    page.goto(site("index.html"))
-    card = page.locator("#hero .photo-card")
-    card.hover(force=True)
-    page.wait_for_function(FILTER + " === 'grayscale(1)'", timeout=2000)  # hover previews monochrome
-    card.click()
-    card.click()
-    page.wait_for_function(FILTER + ".includes('sepia')", timeout=2000)
-
-
-def test_photo_toggle_without_gsap(offline_page, site):
-    offline_page.goto(site("index.html"))
-    card = offline_page.locator("#hero .photo-card")
-    card.click()
-    assert card.get_attribute("aria-pressed") == "true"
-
-
 IG = "https://www.instagram.com/hafidzzein_/"
 
 
@@ -129,8 +88,21 @@ def test_photo_hangs_on_a_strap(page, site):
     card = hang.locator(".photo-card").bounding_box()
     assert strap["y"] < card["y"] - 60, (strap, card)  # it comes down from above the card
     assert page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") != "none"
-    page.locator("#hero .photo-card").hover(force=True)
-    assert "paused" in page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationPlayState")
+
+
+def test_strap_keeps_swinging_under_the_pointer(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_function("document.documentElement.classList.contains('anim')")
+    page.wait_for_timeout(1200)
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    state = page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationPlayState")
+    assert "paused" not in state, state
+    seen = set()
+    for _ in range(5):
+        seen.add(page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).transform"))
+        page.wait_for_timeout(250)
+    assert len(seen) >= 4, seen
 
 
 def test_strap_still_under_reduced_motion(reduced_page, site):
@@ -152,45 +124,95 @@ def test_card_back_carries_the_logo(page, site):
     assert "Zein" in back.text_content()
 
 
-def test_flip_button_turns_the_card(page, site):
-    page.goto(site("index.html"))
-    btn = page.locator("#hero .flip-btn")
-    front = page.locator("#hero .photo-card")
-    btn.click()
-    assert page.evaluate(FLIPPED)
-    assert page.locator("#hero .card-back").get_attribute("aria-hidden") == "false"
-    assert front.get_attribute("tabindex") == "-1" and front.get_attribute("aria-hidden") == "true"
-    assert btn.get_attribute("aria-label") == "Show photo side"
-    btn.click()
-    assert not page.evaluate(FLIPPED)
-    assert front.get_attribute("tabindex") is None and front.get_attribute("aria-hidden") is None
-    assert front.get_attribute("aria-pressed") == "false"  # flipping never toggles monochrome
+def centre(page):
+    box = page.locator("#hero .flip").bounding_box()
+    return box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
 
 
-def test_dragging_sideways_flips_without_toggling_monochrome(page, site):
+def ready(page, site):
     page.goto(site("index.html"))
     page.wait_for_function("document.documentElement.classList.contains('anim')")
-    page.wait_for_timeout(2800)  # let the strap settle
-    box = page.locator("#hero .photo-card").bounding_box()
-    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.wait_for_timeout(1200)  # entrance; the first automatic flip is still a few seconds away
+
+
+def swipe(page, dx):
+    x, y = centre(page)
     page.mouse.move(x, y)
     page.mouse.down()
-    for dx in range(0, 181, 20):
-        page.mouse.move(x - dx, y)
+    page.mouse.move(x + dx / 2, y)
+    page.mouse.move(x + dx, y)
     page.mouse.up()
-    page.wait_for_timeout(200)
+
+
+def test_card_flips_by_itself(page, site):
+    ready(page, site)
+    assert not page.evaluate(FLIPPED)
+    page.wait_for_function(FLIPPED, timeout=6000)
+    page.wait_for_function("!(%s)" % FLIPPED, timeout=7000)
+
+
+def test_no_automatic_flip_under_reduced_motion(reduced_page, site):
+    reduced_page.goto(site("index.html"))
+    reduced_page.wait_for_timeout(6500)
+    assert not reduced_page.evaluate(FLIPPED)
+
+
+def test_a_short_swipe_finishes_the_flip(page, site):
+    ready(page, site)
+    swipe(page, -45)
     assert page.evaluate(FLIPPED)
-    assert page.locator("#hero .photo-card").get_attribute("aria-pressed") == "false"
+    swipe(page, 45)
+    assert not page.evaluate(FLIPPED)
+    swipe(page, -14)
+    assert not page.evaluate(FLIPPED), "a tiny wobble snaps back"
+
+
+def test_sideways_scroll_flips_once_per_gesture(page, site):
+    ready(page, site)
+    x, y = centre(page)
     page.mouse.move(x, y)
-    page.mouse.down()
-    page.mouse.move(x + 30, y)
-    page.mouse.up()
-    assert page.evaluate(FLIPPED), "a short drag snaps back to the same side"
+    for _ in range(6):
+        page.mouse.wheel(30, 0)
+        page.wait_for_timeout(30)
+    assert page.evaluate(FLIPPED)
+    assert page.evaluate("scrollX") == 0
+
+
+def test_vertical_scroll_over_the_card_still_scrolls(page, site):
+    ready(page, site)
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    page.mouse.wheel(0, 500)
+    page.wait_for_function("scrollY > 200", timeout=3000)
+
+
+def test_enter_and_click_flip_the_card(page, site):
+    ready(page, site)
+    card = page.locator("#hero .flip")
+    assert card.get_attribute("role") == "button" and card.get_attribute("tabindex") == "0"
+    card.press("Enter")
+    assert page.evaluate(FLIPPED)
+    assert card.get_attribute("aria-label") == "Flip card to the photo side"
+    card.press("Space")
+    assert not page.evaluate(FLIPPED)
+    assert page.evaluate("scrollY") == 0
+    x, y = centre(page)
+    page.mouse.click(x, y)
+    assert page.evaluate(FLIPPED)
+
+
+def test_photo_keeps_its_original_colours(page, site):
+    page.goto(site("index.html"))
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    assert page.evaluate("getComputedStyle(document.querySelector('#hero img.hero-photo')).filter") == "none"
+    assert page.locator("#hero .flip-btn").count() == 0
+    assert "monochrome" not in page.locator("#hero").inner_text().lower()
 
 
 def test_flip_works_without_gsap(offline_page, site):
     offline_page.goto(site("index.html"))
-    offline_page.locator("#hero .flip-btn").click()
+    offline_page.locator("#hero .flip").press("Enter")
     assert offline_page.evaluate(FLIPPED)
 
 
