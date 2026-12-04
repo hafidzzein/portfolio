@@ -1,7 +1,7 @@
 """Field pages: render from data, nav state, back links, theme carry-over, no-GSAP fallback."""
 import pytest
 
-FIELDS = [("finance", "Finance", 11), ("data", "Data", 14), ("audit-ai", "Audit & AI", 13), ("leadership", "Leadership", 5)]
+FIELDS = [("finance", "Finance", 10), ("data", "Data", 14), ("audit-ai", "Audit & AI", 13), ("leadership", "Leadership", 5)]
 
 
 @pytest.mark.parametrize("fid,label,n_items", FIELDS)
@@ -56,7 +56,7 @@ def test_certificate_cards_link_to_verification(page, site, fid, title, url):
     assert page.locator(".item-card .ph").count() == 0
 
 
-@pytest.mark.parametrize("fid,n_images", [("finance", 2), ("data", 12), ("audit-ai", 12)])
+@pytest.mark.parametrize("fid,n_images", [("finance", 6), ("data", 12), ("audit-ai", 12)])
 def test_certificate_images_load_uncropped(page, site, fid, n_images):
     page.goto(site(fid + ".html"))
     imgs = page.locator(".item-card img.item-img")

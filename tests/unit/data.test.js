@@ -34,15 +34,18 @@ test("only the CV is still a placeholder; email is hidden", () => {
   assertEqual(D().person.links.email, null);
   assertEqual(D().person.photo.src, "assets/img/profile.jpg");
 });
+test("no claim about the trading challenge that was not attended", () => {
+  assert(!/trading challenge/i.test(JSON.stringify(D())));
+});
 test("timeline ends with the 2024 UNDIP entry", () => {
   const last = D().timeline[D().timeline.length - 1];
   assertEqual(last.year, 2024);
   assert(last.title.includes("Universitas Diponegoro"), last.title);
 });
-test("26 certificates carry their own local image", () => {
+test("30 certificates carry their own local image", () => {
   const certs = D().fields.flatMap(f => f.items).filter(i => i.kind === "cert" && i.image);
-  assertEqual(certs.length, 26);
-  assertEqual(new Set(certs.map(c => c.image.src)).size, 26);
+  assertEqual(certs.length, 30);
+  assertEqual(new Set(certs.map(c => c.image.src)).size, 30);
   certs.forEach(c => {
     assert(c.image.src.startsWith("assets/img/certs/"), c.image.src);
     assertEqual(c.image.alt, c.title + " certificate");
