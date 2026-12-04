@@ -36,6 +36,8 @@
       call("initFieldPage", data, fieldId);
     } else {
       call("initHero", data);
+      call("initStats", data);
+      call("initAbout", data);
       call("initDoors", data);
       call("initTimeline", data);
       call("initContact", data);

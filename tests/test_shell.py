@@ -27,3 +27,12 @@ def test_mobile_nav_toggle(mobile_page, site):
     mobile_page.locator(".nav-toggle").tap()
     assert first.is_visible()
     assert mobile_page.locator(".nav-toggle").get_attribute("aria-expanded") == "true"
+
+
+def test_home_sections_in_order(page, site):
+    page.goto(site("index.html"))
+    ids = page.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)")
+    assert ids == ["hero", "stats", "about", "doors", "story", "contact"]
+    style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
+        e.className = 'serif'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
+    assert style[0] == "italic" and "Instrument Serif" in style[1], style
