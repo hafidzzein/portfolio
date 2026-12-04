@@ -23,7 +23,7 @@ test("nav escapes field labels", () => {
   window.__xss = 0;
   const host = mount("nav");
   PF.initNav(fakeData(), null);
-  assert(!host.querySelector("img"), "img injected into nav");
+  assert(!window.__xss && !host.querySelector("img:not(.nav-mark), img[onerror]"), "img injected into nav");
   assert(host.textContent.includes("A & B"), "label text kept");
 });
 test("timeline escapes door colour in style attribute", () => {

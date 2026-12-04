@@ -137,3 +137,67 @@ def test_strap_still_under_reduced_motion(reduced_page, site):
     reduced_page.goto(site("index.html"))
     reduced_page.wait_for_timeout(900)
     assert reduced_page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") == "none"
+
+
+FLIPPED = "document.querySelector('#hero .flip').classList.contains('is-flipped')"
+
+
+def test_card_back_carries_the_logo(page, site):
+    page.goto(site("index.html"))
+    back = page.locator("#hero .card-back")
+    assert back.get_attribute("aria-hidden") == "true"
+    logo = back.locator("img.card-logo")
+    assert logo.get_attribute("src") == "assets/img/logo.svg"
+    page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=logo.element_handle())
+    assert "Zein" in back.text_content()
+
+
+def test_flip_button_turns_the_card(page, site):
+    page.goto(site("index.html"))
+    btn = page.locator("#hero .flip-btn")
+    front = page.locator("#hero .photo-card")
+    btn.click()
+    assert page.evaluate(FLIPPED)
+    assert page.locator("#hero .card-back").get_attribute("aria-hidden") == "false"
+    assert front.get_attribute("tabindex") == "-1" and front.get_attribute("aria-hidden") == "true"
+    assert btn.get_attribute("aria-label") == "Show photo side"
+    btn.click()
+    assert not page.evaluate(FLIPPED)
+    assert front.get_attribute("tabindex") is None and front.get_attribute("aria-hidden") is None
+    assert front.get_attribute("aria-pressed") == "false"  # flipping never toggles monochrome
+
+
+def test_dragging_sideways_flips_without_toggling_monochrome(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_function("document.documentElement.classList.contains('anim')")
+    page.wait_for_timeout(2800)  # let the strap settle
+    box = page.locator("#hero .photo-card").bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    for dx in range(0, 181, 20):
+        page.mouse.move(x - dx, y)
+    page.mouse.up()
+    page.wait_for_timeout(200)
+    assert page.evaluate(FLIPPED)
+    assert page.locator("#hero .photo-card").get_attribute("aria-pressed") == "false"
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 30, y)
+    page.mouse.up()
+    assert page.evaluate(FLIPPED), "a short drag snaps back to the same side"
+
+
+def test_flip_works_without_gsap(offline_page, site):
+    offline_page.goto(site("index.html"))
+    offline_page.locator("#hero .flip-btn").click()
+    assert offline_page.evaluate(FLIPPED)
+
+
+def test_logo_in_tab_icon_and_header(page, site):
+    for name in ["index.html", "finance.html"]:
+        page.goto(site(name))
+        assert page.locator("link[rel=icon]").get_attribute("href") == "assets/img/logo.svg"
+        mark = page.locator(".nav-logo img.nav-mark")
+        page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=mark.element_handle())
+        assert page.locator(".nav-logo").inner_text().strip() == "Zein"

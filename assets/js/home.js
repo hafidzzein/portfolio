@@ -35,6 +35,7 @@
         "</div>" +
         '<div class="hero-visual" data-hero-in><div class="hang-drift"><div class="hang">' +
           '<span class="strap" aria-hidden="true"></span><span class="clip" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>' +
+          '<div class="flip"><div class="flip-inner">' +
           '<button class="photo-card' + (p.photo.tint ? " is-tinted" : "") + '" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
             '<span class="slot" aria-hidden="true"></span>' +
             '<span class="photo-frame">' +
@@ -44,11 +45,21 @@
               '<span class="tag tag-bottom">Click for monochrome</span>' +
             "</span>" +
           "</button>" +
-        "</div></div></div>" +
+          '<div class="card-back" aria-hidden="true">' +
+            '<span class="slot"></span>' +
+            '<img class="card-logo" src="assets/img/logo.svg" alt="" width="112" height="112" draggable="false">' +
+            '<span class="back-name serif">' + lib.esc(p.shortName) + "</span>" +
+            '<span class="back-meta">Portfolio · \'26</span>' +
+          "</div>" +
+          "</div></div>" +
+        "</div>" +
+        '<button class="flip-btn" type="button" aria-label="Show logo side"><span aria-hidden="true">↻</span> Flip</button>' +
+        "</div></div>" +
       "</div>" +
       '<div class="container hero-foot" data-hero-in><span>Scroll to explore ↓</span></div>';
 
     wirePhoto(host.querySelector(".photo-card"));
+    wireFlip(host);
 
     var card = host.querySelector(".role-card");
     var i = 0, anim = PF.animEnabled && PF.animEnabled();
@@ -84,6 +95,63 @@
     });
     card.addEventListener("pointerleave", release);
     card.addEventListener("blur", release);
+  }
+
+  /* The pass turns around: drag it sideways (mouse or finger) or use the Flip button. It always
+     settles on the nearest face. A drag never counts as a click on the photo. */
+  function wireFlip(host) {
+    var flip = host.querySelector(".flip");
+    var inner = flip.querySelector(".flip-inner"), front = flip.querySelector(".photo-card"), back = flip.querySelector(".card-back");
+    var btn = host.querySelector(".flip-btn");
+    var turn = 0, drag = null, justDragged = false;
+
+    function settle(deg) {
+      turn = deg;
+      var flipped = Math.abs(Math.round(deg / 180)) % 2 === 1;
+      inner.style.transform = "rotateY(" + deg + "deg)";
+      flip.classList.toggle("is-flipped", flipped);
+      back.setAttribute("aria-hidden", flipped ? "false" : "true");
+      if (flipped) { front.setAttribute("tabindex", "-1"); front.setAttribute("aria-hidden", "true"); }
+      else { front.removeAttribute("tabindex"); front.removeAttribute("aria-hidden"); }
+      btn.setAttribute("aria-label", flipped ? "Show photo side" : "Show logo side");
+    }
+
+    btn.addEventListener("click", function () { settle(turn + 180); });
+
+    flip.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      justDragged = false;
+      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, deg: turn, moving: false };
+    });
+    flip.addEventListener("pointermove", function (e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var dx = e.clientX - drag.x;
+      if (!drag.moving) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - drag.y)) return;
+        drag.moving = true;
+        flip.classList.add("dragging");
+        try { flip.setPointerCapture(e.pointerId); } catch (err) { /* not all pointers support capture */ }
+      }
+      drag.deg = turn + dx * 0.9;
+      inner.style.transform = "rotateY(" + drag.deg + "deg)";
+    });
+    function release(e) {
+      if (!drag || e.pointerId !== drag.id) return;
+      var d = drag;
+      drag = null;
+      if (!d.moving) return;
+      justDragged = true;
+      flip.classList.remove("dragging");
+      settle(Math.round(d.deg / 180) * 180);
+    }
+    flip.addEventListener("pointerup", release);
+    flip.addEventListener("pointercancel", release);
+    flip.addEventListener("click", function (e) {
+      if (!justDragged) return;
+      justDragged = false;
+      e.stopPropagation();
+      e.preventDefault();
+    }, true);
   }
 
   /* Leaving the hero: layers travel at different speeds, so the page reads as having depth.
