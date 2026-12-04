@@ -285,6 +285,30 @@ def test_audit_workpapers_without_gsap(offline_page, site):
     assert offline_page.locator(".vouched-count").inner_text() == "13"
 
 
+def test_audit_workpaper_dialogs_show_certificate_images(page, site):
+    page.goto(site("audit-ai.html"))
+    papers = page.locator(".workpapers .paper")
+    papers.first.wait_for()
+    assert papers.count() == 13
+    shown = []
+    for i in range(13):
+        title = papers.nth(i).locator(".wp-title").inner_text()
+        papers.nth(i).click()
+        dlg = page.locator("dialog.room-detail[open]")
+        assert dlg.locator("h3").inner_text() == title
+        img = dlg.locator("img.item-img")
+        if title.startswith("Taxation Basics"):
+            assert img.count() == 0 and dlg.locator("a.cred-link").count() == 0
+        else:
+            assert img.count() == 1, title
+            page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=img.element_handle())
+            assert img.evaluate("el => getComputedStyle(el).objectFit") == "contain", title
+            shown.append(img.get_attribute("src"))
+        dlg.locator("button.detail-close").click()
+        assert dlg.count() == 0
+    assert len(shown) == 12 and len(set(shown)) == 12, shown
+
+
 PAPER_COLOURS = """() => [...document.querySelectorAll('.workpapers .paper')].map(p => ({
   paper: getComputedStyle(p).backgroundColor,
   text: ['.ref', '.wp-title', '.wp-meta', '.stamp'].map(s => getComputedStyle(p.querySelector(s)).color)
