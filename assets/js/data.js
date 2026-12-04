@@ -13,13 +13,16 @@
 (function () {
   var PH = window.PF.lib.PH;
   /* link = halaman verifikasi kredensial; tampil sebagai "Verify" di kartu.
-     img = nama file gambar di assets/img/certs/. Keduanya boleh dikosongkan. */
-  var cert = function (title, org, date, desc, tags, link, img) {
+     img = nama file gambar di assets/img/certs/. Keduanya boleh dikosongkan.
+     code = kode fungsi di papan terminal (hanya sertifikat Finance). */
+  var cert = function (title, org, date, desc, tags, link, img, code) {
     return { kind: "cert", title: title, org: org, date: date, desc: desc, tags: tags || [], link: link || null,
-             image: img ? { src: "assets/img/certs/" + img, alt: title + " certificate" } : null };
+             image: img ? { src: "assets/img/certs/" + img, alt: title + " certificate" } : null, code: code || null };
   };
-  var role = function (title, org, date, desc, tags) {
-    return { kind: "role", title: title, org: org, date: date, desc: desc, tags: tags || [], link: null, image: null };
+  /* start, end = bulan mulai dan selesai ("YYYY-MM") untuk bagan waktu; date tetap teks yang tampil. */
+  var role = function (title, org, date, desc, tags, start, end) {
+    return { kind: "role", title: title, org: org, date: date, desc: desc, tags: tags || [], link: null, image: null,
+             start: start, end: end };
   };
 
   var DC = "https://www.datacamp.com/completed/statement-of-accomplishment/course/";
@@ -46,6 +49,7 @@
     fields: [
       {
         id: "finance", label: "Finance", page: "finance.html", doorColor: "#1f3a6b", plaque: "FINANCE",
+        display: { certs: "terminal", roles: "ticker" },
         summary: "Market and company analysis grounded in Bloomberg training: macro indicators, valuation, fixed income, ESG and technical analysis.",
         highlights: [
           "4 Bloomberg certifications (BMC, Finance Fundamentals, Spreadsheet Analysis, ESG)",
@@ -54,20 +58,21 @@
           "Financial data modelling in Excel"
         ],
         items: [
-          cert("Bloomberg Market Concepts", "Bloomberg", "Sep 2026", "Macroeconomic indicators, global economic dynamics and the main asset classes.", ["Macro", "Markets"], BB + "7K5mju3XaqJsU9jqVf8KZgEL", "bloomberg-market-concepts.jpg"),
-          cert("Bloomberg Spreadsheet Analysis", "Bloomberg", "Aug 2026", "Pulling Bloomberg data into Excel and building financial data models.", ["Excel", "Modelling"], BB + "bvNQH166E8Ao6zs9Hu42YLAp", "bloomberg-spreadsheet-analysis.jpg"),
-          cert("Environmental, Social & Governance (ESG)", "Bloomberg", "Nov 2025", "How sustainability factors and metrics shape investment decisions.", ["ESG"], BB + "VnfFzwf9sEhmvGCwf3g4ML4e", "bloomberg-esg.jpg"),
-          cert("Bloomberg Finance Fundamentals", "Bloomberg", "Sep 2025", "Core financial principles, valuation and market analysis.", ["Valuation"], BB + "vjT5WKA9YKr3rrbWWyVUT17j", "bloomberg-finance-fundamentals.jpg"),
-          cert("Introduction to Corporate Finance", "University of Pennsylvania · Coursera", "Aug 2025", "Core ideas of corporate finance, from the time value of money to investment decisions.", ["Corporate finance"], CR + "PWK0810ROYK3", "coursera-corporate-finance.jpg"),
-          cert("Foundations of Business Strategy", "University of Virginia · Coursera", "Aug 2025", "Frameworks for analysing an industry, a company and its competitive position.", ["Strategy"], CR + "O7GGGR9UNUTZ", "coursera-business-strategy.jpg"),
-          role("Bloomberg Training", "FEB Universitas Diponegoro", "May 2026", "Company research, ESG analysis, macro trends and technical indicators for investment decisions.", ["Bloomberg Terminal"]),
-          role("Bloomberg Terminal Training", "FEB Universitas Diponegoro", "Mar 2026 – May 2026", "Global commodities and currency markets, Islamic finance instruments, real-time data retrieval.", ["Bloomberg Terminal"]),
-          role("Bootcamp Participant · Technical Analysis Basic", "Bloomberg Lab, FEB UNDIP", "Nov 2025 – Mar 2026", "Trend identification, chart patterns and technical indicators for investment decisions.", ["Technical analysis"]),
-          role("Bloomberg Lab Workshop", "FEB Universitas Diponegoro", "Sep 2025 – Mar 2026", "Sustainability & ESG, company analysis, bond & rates analysis and an introduction to Python.", ["ESG", "Fixed income", "Python"])
+          cert("Bloomberg Market Concepts", "Bloomberg", "Sep 2026", "Macroeconomic indicators, global economic dynamics and the main asset classes.", ["Macro", "Markets"], BB + "7K5mju3XaqJsU9jqVf8KZgEL", "bloomberg-market-concepts.jpg", "BMC"),
+          cert("Bloomberg Spreadsheet Analysis", "Bloomberg", "Aug 2026", "Pulling Bloomberg data into Excel and building financial data models.", ["Excel", "Modelling"], BB + "bvNQH166E8Ao6zs9Hu42YLAp", "bloomberg-spreadsheet-analysis.jpg", "BSA"),
+          cert("Environmental, Social & Governance (ESG)", "Bloomberg", "Nov 2025", "How sustainability factors and metrics shape investment decisions.", ["ESG"], BB + "VnfFzwf9sEhmvGCwf3g4ML4e", "bloomberg-esg.jpg", "ESG"),
+          cert("Bloomberg Finance Fundamentals", "Bloomberg", "Sep 2025", "Core financial principles, valuation and market analysis.", ["Valuation"], BB + "vjT5WKA9YKr3rrbWWyVUT17j", "bloomberg-finance-fundamentals.jpg", "BFF"),
+          cert("Introduction to Corporate Finance", "University of Pennsylvania · Coursera", "Aug 2025", "Core ideas of corporate finance, from the time value of money to investment decisions.", ["Corporate finance"], CR + "PWK0810ROYK3", "coursera-corporate-finance.jpg", "CORP"),
+          cert("Foundations of Business Strategy", "University of Virginia · Coursera", "Aug 2025", "Frameworks for analysing an industry, a company and its competitive position.", ["Strategy"], CR + "O7GGGR9UNUTZ", "coursera-business-strategy.jpg", "STRT"),
+          role("Bloomberg Training", "FEB Universitas Diponegoro", "May 2026", "Company research, ESG analysis, macro trends and technical indicators for investment decisions.", ["Bloomberg Terminal"], "2026-05", "2026-05"),
+          role("Bloomberg Terminal Training", "FEB Universitas Diponegoro", "Mar 2026 – May 2026", "Global commodities and currency markets, Islamic finance instruments, real-time data retrieval.", ["Bloomberg Terminal"], "2026-03", "2026-05"),
+          role("Bootcamp Participant · Technical Analysis Basic", "Bloomberg Lab, FEB UNDIP", "Nov 2025 – Mar 2026", "Trend identification, chart patterns and technical indicators for investment decisions.", ["Technical analysis"], "2025-11", "2026-03"),
+          role("Bloomberg Lab Workshop", "FEB Universitas Diponegoro", "Sep 2025 – Mar 2026", "Sustainability & ESG, company analysis, bond & rates analysis and an introduction to Python.", ["ESG", "Fixed income", "Python"], "2025-09", "2026-03")
         ]
       },
       {
         id: "data", label: "Data", page: "data.html", doorColor: "#4a3d5c", plaque: "DATA",
+        display: { certs: "grid", roles: "grid" },
         summary: "Turning raw data into decisions with SQL, Python, R and Excel VBA.",
         highlights: [
           "SQL / PostgreSQL analysis project (286 students, 50 variables)",
@@ -82,6 +87,79 @@
             desc: "Survey data from 286 students (50 variables) at a Japanese university; the 201 international students were analysed to test whether studying abroad affects mental health. Social connectedness showed the strongest link to depression (r = −0.54), followed by acculturative stress (r = 0.41). Length of stay alone did not clearly explain depression.",
             tags: ["SQL", "PostgreSQL", "CORR()", "GROUP BY"],
             link: "https://github.com/hafidzzein/student-mental-health-sql",
+            /* SQL Lab: query dan angka harus sama persis dengan README repo proyek.
+               rows = [label, keterangan, nilai]. */
+            lab: [
+              {
+                question: "Does length of stay matter?",
+                sql: [
+                  "SELECT stay,",
+                  "       COUNT(*)              AS count_int,",
+                  "       ROUND(AVG(todep), 2)  AS average_phq,",
+                  "       ROUND(AVG(tosc), 2)   AS average_scs,",
+                  "       ROUND(AVG(toas), 2)   AS average_as",
+                  "FROM students",
+                  "WHERE inter_dom = 'Inter'",
+                  "GROUP BY stay",
+                  "ORDER BY stay DESC;"
+                ].join("\n"),
+                title: "Acculturative stress by years of stay",
+                note: "International students staying 1–4 years (194 of 201). Groups of 5+ years have 1–3 students each, so they are left out.",
+                scale: "0-100",
+                rows: [["1 year", "n = 95", 72.80], ["2 years", "n = 39", 77.67], ["3 years", "n = 46", 78.00], ["4 years", "n = 14", 87.71]],
+                takeaway: "Cultural stress rises every year, from 72.80 to 87.71, yet depression scores barely move (7.48 → 9.09 by year 3). Time alone doesn't explain it."
+              },
+              {
+                question: "International vs domestic",
+                sql: [
+                  "SELECT inter_dom,",
+                  "       COUNT(*)              AS jumlah,",
+                  "       ROUND(AVG(todep), 2)  AS average_phq,",
+                  "       ROUND(AVG(tosc), 2)   AS average_scs,",
+                  "       ROUND(AVG(toas), 2)   AS average_as",
+                  "FROM students",
+                  "WHERE inter_dom IN ('Inter', 'Dom')",
+                  "GROUP BY inter_dom;"
+                ].join("\n"),
+                title: "Acculturative stress: international vs domestic",
+                note: "201 international and 67 domestic students.",
+                scale: "0-100",
+                rows: [["International", "n = 201", 75.56], ["Domestic", "n = 67", 62.84]],
+                takeaway: "International students carry much more cultural stress (75.56 vs 62.84), but their average depression is about the same (8.04 vs 8.61)."
+              },
+              {
+                question: "Does Japanese help?",
+                sql: [
+                  "SELECT japanese_cate,",
+                  "       COUNT(*)              AS jumlah,",
+                  "       ROUND(AVG(todep), 2)  AS average_phq,",
+                  "       ROUND(AVG(toas), 2)   AS average_as",
+                  "FROM students",
+                  "WHERE inter_dom = 'Inter'",
+                  "GROUP BY japanese_cate",
+                  "ORDER BY average_as DESC;"
+                ].join("\n"),
+                title: "Acculturative stress by Japanese proficiency",
+                note: "International students, n = 201.",
+                scale: "0-100",
+                rows: [["Low", "n = 91", 76.65], ["Average", "n = 85", 75.45], ["High", "n = 25", 72.00]],
+                takeaway: "Better Japanese goes with lower cultural stress, but depression shows no clear pattern across levels."
+              },
+              {
+                question: "What links to depression?",
+                sql: [
+                  "SELECT ROUND(CORR(todep, tosc)::numeric, 2) AS depresi_vs_sosial,",
+                  "       ROUND(CORR(todep, toas)::numeric, 2) AS depresi_vs_stres",
+                  "FROM students",
+                  "WHERE inter_dom = 'Inter';"
+                ].join("\n"),
+                title: "Correlation with depression score",
+                note: "International students, n = 201. Scale from −1 to +1.",
+                scale: "-1..1",
+                rows: [["Social connectedness", "SCS", -0.54], ["Acculturative stress", "ASISS", 0.41]],
+                takeaway: "Social connectedness has the strongest link (r = −0.54): more connected students report less depression. Correlation, not causation."
+              }
+            ],
             image: { src: "assets/img/sql-mental-health.svg", alt: "Bar chart of correlation with depression score among 201 international students: social connectedness r = −0.54, acculturative stress r = +0.41" }
           },
           cert("Microsoft Excel VBA Training Program", "Decision Support System Laboratory, UNDIP", "Nov 2026", "Excel automation with VBA.", ["Excel", "VBA"], null, "dss-excel-vba.jpg"),
@@ -101,6 +179,7 @@
       },
       {
         id: "audit-ai", label: "Audit & AI", page: "audit-ai.html", doorColor: "#5a7a63", plaque: "AUDIT & AI",
+        display: { certs: "workpapers", roles: "grid" },
         summary: "Accounting and auditing foundations, combined with practical AI skills for business.",
         highlights: [
           "Accounting, auditing & forensic credentials (Wharton, UIUC, WVU)",
@@ -126,6 +205,7 @@
       },
       {
         id: "leadership", label: "Leadership", page: "leadership.html", doorColor: "#a4532a", plaque: "LEADERSHIP",
+        display: { certs: "grid", roles: "gantt" },
         summary: "Organising people, paperwork and events: secretary roles and event committees at FEB UNDIP.",
         highlights: [
           "Secretary, EECC FEB UNDIP (Feb – Nov 2025)",
@@ -134,11 +214,11 @@
           "Minutes, archives, reports and stakeholder communication"
         ],
         items: [
-          role("Secretary", "EECC FEB UNDIP", "Feb 2025 – Nov 2025", "Administration, minute-taking, archives and activity reports; coordinated the management agenda and internal/external communication.", ["Organisation"]),
-          role("Equipment Staff · Anjangsana Universitas", "EECC FEB UNDIP", "Sep 2025 – Nov 2025", "Equipment and logistics for the university visit programme.", ["Events"]),
-          role("Secretary · English Festival (EFEST) & English For Public (EFP)", "EECC FEB UNDIP", "Aug 2025 – Sep 2025", "Event administration and documentation.", ["Events"]),
-          role("Secretary · Anjangsana Fakultas", "EECC FEB UNDIP", "Apr 2025 – May 2025", "Event administration and documentation.", ["Events"]),
-          role("Equipment Coordinator · Company Visit", "EECC FEB UNDIP", "Apr 2025", "Coordinated equipment and logistics for the company visit.", ["Events"])
+          role("Secretary", "EECC FEB UNDIP", "Feb 2025 – Nov 2025", "Administration, minute-taking, archives and activity reports; coordinated the management agenda and internal/external communication.", ["Organisation"], "2025-02", "2025-11"),
+          role("Equipment Staff · Anjangsana Universitas", "EECC FEB UNDIP", "Sep 2025 – Nov 2025", "Equipment and logistics for the university visit programme.", ["Events"], "2025-09", "2025-11"),
+          role("Secretary · English Festival (EFEST) & English For Public (EFP)", "EECC FEB UNDIP", "Aug 2025 – Sep 2025", "Event administration and documentation.", ["Events"], "2025-08", "2025-09"),
+          role("Secretary · Anjangsana Fakultas", "EECC FEB UNDIP", "Apr 2025 – May 2025", "Event administration and documentation.", ["Events"], "2025-04", "2025-05"),
+          role("Equipment Coordinator · Company Visit", "EECC FEB UNDIP", "Apr 2025", "Coordinated equipment and logistics for the company visit.", ["Events"], "2025-04", "2025-04")
         ]
       }
     ],

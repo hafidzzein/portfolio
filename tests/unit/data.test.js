@@ -65,3 +65,28 @@ test("contact links exact", () => {
   assertEqual(D().person.links.linkedin, "https://www.linkedin.com/in/hafidzzeinn");
   assertEqual(D().person.links.github, "https://github.com/hafidzzein");
 });
+test("every field declares how its sections display", () => {
+  assertEqual(D().fields.map(f => f.display), [
+    { certs: "terminal", roles: "ticker" }, { certs: "grid", roles: "grid" },
+    { certs: "workpapers", roles: "grid" }, { certs: "grid", roles: "gantt" }]);
+});
+test("SQL lab numbers equal the project README", () => {
+  const lab = PF.lib.fieldById(D(), "data").items.find(i => i.kind === "project").lab;
+  assertEqual(lab.map(q => q.scale), ["0-100", "0-100", "0-100", "-1..1"]);
+  assertEqual(lab.map(q => q.rows.map(r => r[2])), [[72.80, 77.67, 78.00, 87.71], [75.56, 62.84], [76.65, 75.45, 72.00], [-0.54, 0.41]]);
+  assertEqual(lab.map(q => q.rows.map(r => r[1])), [["n = 95", "n = 39", "n = 46", "n = 14"], ["n = 201", "n = 67"], ["n = 91", "n = 85", "n = 25"], ["SCS", "ASISS"]]);
+  assert(lab[3].takeaway.includes("Correlation, not causation"), lab[3].takeaway);
+  lab.forEach(q => assert(/^SELECT /.test(q.sql) && q.sql.includes("FROM students"), q.question));
+});
+test("finance certificates have unique terminal codes", () => {
+  const codes = PF.lib.fieldById(D(), "finance").items.filter(i => i.kind === "cert").map(i => i.code);
+  assertEqual(codes, ["BMC", "BSA", "ESG", "BFF", "CORP", "STRT"]);
+});
+test("every role has a start and end month, start first", () => {
+  D().fields.flatMap(f => f.items).filter(i => i.kind === "role").forEach(r => {
+    assert(/^\d{4}-\d{2}$/.test(r.start) && /^\d{4}-\d{2}$/.test(r.end) && r.start <= r.end, r.title);
+  });
+});
+test("no verify link exposes personal data", () => {
+  assert(!/klc2\.kemenkeu/.test(JSON.stringify(D())));
+});
