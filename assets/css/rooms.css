@@ -168,3 +168,60 @@
 }
 .paper .stamp.on-file { color: var(--ink-rust); }
 .paper.stamped .tick, .paper.stamped .stamp { opacity: 1; }
+
+/* ---------- Leadership room: Gantt chart ---------- */
+.gantt {
+  --label: clamp(200px, 24vw, 300px); --gap: 16px;
+  padding: clamp(14px, 3vw, 28px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 22px;
+}
+.g-chart { position: relative; }
+.g-months, .g-track { display: grid; grid-template-columns: repeat(var(--months), minmax(0, 1fr)); }
+.g-months { margin-left: calc(var(--label) + var(--gap)); padding-bottom: 10px; font-size: 12px; color: var(--muted); text-align: center; }
+.g-months span { position: relative; z-index: 2; background: var(--surface); } /* the playhead starts under the names */
+.g-rows { list-style: none; margin: 0; padding: 0; }
+.g-row {
+  display: grid; grid-template-columns: var(--label) minmax(0, 1fr); column-gap: var(--gap); align-items: center;
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.g-label { min-width: 0; overflow-wrap: break-word; }
+.g-title { display: block; font-size: 14px; font-weight: 700; line-height: 1.3; }
+.g-org { display: block; font-size: 12px; color: var(--muted); }
+.g-bar {
+  grid-row: 1; height: 30px; margin: 0 2px; padding: 0; cursor: pointer; border-radius: 8px;
+  background: color-mix(in srgb, var(--door) 35%, var(--surface-2));
+  border: 1px solid color-mix(in srgb, var(--door) 75%, var(--line));
+}
+.g-bar.on { background: var(--door); border-color: var(--gold); box-shadow: 0 0 16px color-mix(in srgb, var(--door) 65%, transparent); }
+.g-bar:hover { border-color: var(--gold); }
+.g-bar[aria-pressed="true"] { outline: 2px solid var(--text); outline-offset: 1px; }
+.g-bar:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 8px; }
+/* --at (set by rooms.js) is the chosen month, counted from the first column; the line stands mid-column. */
+.g-playhead {
+  position: absolute; top: 10px; bottom: 0; width: 2px; margin-left: -1px; z-index: 1; pointer-events: none;
+  left: calc(var(--label) + var(--gap) + (100% - var(--label) - var(--gap)) * (var(--at, 0) + 0.5) / var(--months));
+  background: var(--gold); box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 60%, transparent);
+}
+html.anim .g-playhead { transition: left .2s var(--ease); }
+html.anim .g-bar { transition: background-color .2s, border-color .2s, box-shadow .2s; }
+.g-controls {
+  display: grid; grid-template-columns: var(--label) minmax(0, 1fr); column-gap: var(--gap); row-gap: 8px; align-items: center;
+  padding-top: 16px; border-top: 1px solid var(--line);
+}
+.gantt-read { grid-column: 1; grid-row: 1; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Inset by half a column less half a thumb, so the thumb travels under the playhead. */
+.gantt-scrub {
+  grid-column: 2; grid-row: 1; height: 28px; cursor: pointer; accent-color: var(--gold);
+  margin: 0 0 0 calc(50% / var(--months) - 8px); width: calc(100% - 100% / var(--months) + 16px);
+}
+.gantt-detail { overflow-wrap: break-word; }
+.gantt-detail:not(:empty) { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.gantt-detail h3 { font-size: 20px; font-weight: 800; line-height: 1.25; margin-bottom: 6px; }
+@media (max-width: 767px) {
+  /* The role name moves above its bar, so the months get the full width. */
+  .gantt { --label: 0px; --gap: 0px; }
+  .g-row, .g-controls { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .g-label { position: relative; z-index: 2; background: var(--surface); } /* the playhead passes behind the names */
+  .g-months { font-size: 11px; }
+  .gantt-scrub { grid-column: 1; grid-row: 2; }
+}

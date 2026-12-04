@@ -132,3 +132,21 @@ test("SQL lab escapes data, on load and after switching tabs", () => {
   assertEqual(host.querySelector(".sql-code").textContent, q(2).sql);
   host.innerHTML = "";
 });
+
+test("gantt takes its months from the roles, across a new year, and escapes data", () => {
+  window.__xss = 0;
+  const role = (title, start, end) => ({ kind: "role", title: title, org: "O" + EVIL, date: "D" + EVIL, desc: "x" + EVIL,
+    tags: [], link: null, image: null, start: start, end: end });
+  const host = mount("field");
+  const data = roomData({ roles: "gantt" });
+  data.fields[0].items = [role("R1" + EVIL, "2025-11", "2026-01"), role("R2", "2026-02", "2026-02")];
+  PF.initFieldPage(data, "finance");
+  assertEqual([...host.querySelectorAll(".g-months span")].map(s => s.textContent), ["Nov", "Dec", "Jan", "Feb"]);
+  assertEqual(host.querySelector(".gantt-read").textContent, "Feb 2026 · 1 role");
+  const scrub = host.querySelector(".gantt-scrub");
+  assertEqual([scrub.min, scrub.max, scrub.value], ["0", "3", "3"]);
+  assertEqual(host.querySelector(".gantt-detail").textContent, "");
+  host.querySelector(".g-bar").click();
+  assert(host.querySelector(".gantt-detail").textContent.includes("R1"), "detail missing the clicked role");
+  assert(!window.__xss && !host.querySelector("img"), "data injected into the chart");
+});

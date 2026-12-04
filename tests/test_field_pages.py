@@ -351,9 +351,9 @@ def test_theme_carries_to_field_page(page, site):
 def test_field_page_no_gsap(offline_page, site):
     p = offline_page
     p.goto(site("leadership.html"))
-    cards = p.locator(".item-card, .project-card")
+    cards = p.locator(".g-bar, .project-card")
     assert cards.count() == 5
-    assert p.evaluate("[...document.querySelectorAll('.item-card, .project-card')].every(c => getComputedStyle(c).opacity === '1')")
+    assert p.evaluate("[...document.querySelectorAll('.g-bar, .project-card')].every(c => getComputedStyle(c).opacity === '1')")
     for i in range(cards.count()):
         cards.nth(i).scroll_into_view_if_needed()
         assert cards.nth(i).is_visible()
@@ -535,3 +535,50 @@ def test_finance_terminal_escapes_data(page, site):
       return [!!host.querySelector('.terminal'), host.querySelectorAll('img[onerror]').length];
     }""")
     assert injected == [True, 0]
+
+
+def test_leadership_gantt_counts_overlapping_roles(page, site):
+    page.goto(site("leadership.html"))
+    assert page.locator(".gantt .g-bar").count() == 5
+    assert page.locator(".g-months span").all_inner_texts() == ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+    scrub = page.locator("input.gantt-scrub")
+    for month, text in [(2, "Apr 2025 · 3 roles at once"), (7, "Sep 2025 · 3 roles at once"), (5, "Jul 2025 · 1 role")]:
+        scrub.evaluate("(el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }", month)
+        assert page.locator(".gantt-read").inner_text() == text
+    page.locator(".g-bar").nth(0).click()
+    assert "Feb 2025 – Nov 2025" in page.locator(".gantt-detail").inner_text()
+
+
+def test_gantt_playhead_follows_scroll_on_desktop(page, site):
+    page.goto(site("leadership.html"))
+    page.wait_for_function("document.documentElement.classList.contains('anim')")
+    scrub = page.locator("input.gantt-scrub")
+    assert scrub.input_value() == "9"  # the last month until the visitor scrolls
+    for share, month, text in [(0.35, "3", "May 2025 · 2 roles at once"), (1, "9", "Nov 2025 · 2 roles at once")]:
+        page.evaluate("""p => {
+          const st = ScrollTrigger.getAll().find(s => s.trigger && s.trigger.classList.contains('g-chart'));
+          PF.jumpTo(st.start + p * (st.end - st.start));
+        }""", share)
+        page.wait_for_function("v => document.querySelector('input.gantt-scrub').value === v", arg=month)
+        assert page.locator(".gantt-read").inner_text() == text
+    assert page.console_errors == []
+
+
+@pytest.mark.parametrize("fixture", ["reduced_page", "mobile_page", "offline_page"])
+def test_gantt_without_scroll_scrub_stays_on_the_last_month(request, site, fixture):
+    p = request.getfixturevalue(fixture)
+    p.goto(site("leadership.html"))
+    p.wait_for_timeout(1200)
+    p.evaluate("window.scrollTo({top: 200, behavior: 'instant'})")
+    p.wait_for_timeout(400)
+    assert p.locator("input.gantt-scrub").input_value() == "9"
+    assert p.locator(".gantt-read").inner_text() == "Nov 2025 · 2 roles at once"
+    assert p.locator(".g-bar.on").count() == 2
+
+
+@pytest.mark.parametrize("fid", ["finance", "data", "audit-ai", "leadership"])
+def test_no_horizontal_scroll_on_small_phone(mobile_page, site, fid):
+    mobile_page.set_viewport_size({"width": 375, "height": 812})
+    mobile_page.goto(site(fid + ".html"))
+    mobile_page.wait_for_timeout(400)
+    assert mobile_page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")

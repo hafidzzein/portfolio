@@ -373,3 +373,105 @@
     }
   };
 })();
+
+/* ---------- Leadership room: the roles as a Gantt chart (kind "gantt") ---------- */
+(function () {
+  var PF = (window.PF = window.PF || {});
+  var rooms = (PF.rooms = PF.rooms || {});
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  // "2025-02" -> months counted from year 0, so a span can run across a new year.
+  function monthNo(ym) {
+    var p = ym.split("-");
+    return Number(p[0]) * 12 + Number(p[1]) - 1;
+  }
+
+  function monthName(no) { return MONTHS[no % 12]; }
+
+  // From the earliest start to the latest end of the roles.
+  function span(items) {
+    var first = Math.min.apply(null, items.map(function (it) { return monthNo(it.start); }));
+    var last = Math.max.apply(null, items.map(function (it) { return monthNo(it.end); }));
+    return { first: first, count: last - first + 1 };
+  }
+
+  function html(field, items) {
+    var lib = PF.lib, s = span(items), months = "";
+    for (var m = 0; m < s.count; m++) months += "<span>" + monthName(s.first + m) + "</span>";
+    var rows = items.map(function (it, i) {
+      var from = monthNo(it.start) - s.first, to = monthNo(it.end) - s.first;
+      return '<li class="g-row">' +
+        '<div class="g-label"><span class="g-title">' + lib.textOrPh(it.title) + '</span><span class="g-org">' + lib.textOrPh(it.org) + "</span></div>" +
+        '<div class="g-track"><button type="button" class="g-bar" data-item="' + i + '" aria-pressed="false" aria-label="' +
+          lib.esc(it.title + ", " + it.date) + '" style="grid-column:' + (from + 1) + " / " + (to + 2) + '"></button></div>' +
+      "</li>";
+    }).join("");
+    var end = s.count - 1;
+    return '<div class="gantt" style="--door:' + lib.esc(field.doorColor) + ";--months:" + s.count + '">' +
+      '<div class="g-chart">' +
+        '<div class="g-months" aria-hidden="true">' + months + "</div>" +
+        '<ul class="g-rows">' + rows + "</ul>" +
+        '<span class="g-playhead" aria-hidden="true"></span>' +
+      "</div>" +
+      '<div class="g-controls">' +
+        '<input type="range" class="gantt-scrub" min="0" max="' + end + '" step="1" value="' + end + '" aria-label="Month">' +
+        '<p class="gantt-read" aria-live="polite"></p>' +
+      "</div>" +
+      '<div class="gantt-detail" aria-live="polite"></div>' +
+    "</div>";
+  }
+
+  function detailHTML(it) {
+    var lib = PF.lib;
+    return "<h3>" + lib.textOrPh(it.title) + "</h3>" +
+      '<p class="meta">' + lib.textOrPh(it.org) + "</p>" +
+      '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
+      '<p class="desc">' + lib.textOrPh(it.desc) + "</p>";
+  }
+
+  function wire(root, field, items) {
+    var s = span(items);
+    var gantt = root.querySelector(".gantt");
+    var scrub = gantt.querySelector(".gantt-scrub");
+    var read = gantt.querySelector(".gantt-read");
+    var detail = gantt.querySelector(".gantt-detail");
+    var bars = Array.prototype.slice.call(gantt.querySelectorAll(".g-bar"));
+
+    // m is counted from the first column of the chart.
+    function show(m) {
+      var no = s.first + m, active = 0;
+      items.forEach(function (it, i) {
+        var on = monthNo(it.start) <= no && no <= monthNo(it.end);
+        bars[i].classList.toggle("on", on);
+        if (on) active++;
+      });
+      var month = monthName(no) + " " + Math.floor(no / 12);
+      var text = month + " · " + active + (active === 1 ? " role" : " roles at once");
+      scrub.value = m;
+      scrub.setAttribute("aria-valuetext", month);
+      gantt.style.setProperty("--at", m);
+      if (read.textContent !== text) read.textContent = text; // rewriting the same text would announce it again
+    }
+
+    scrub.addEventListener("input", function () { show(Number(scrub.value)); });
+    gantt.addEventListener("click", function (e) {
+      var bar = e.target.closest(".g-bar");
+      if (!bar) return;
+      bars.forEach(function (b) { b.setAttribute("aria-pressed", b === bar ? "true" : "false"); });
+      detail.innerHTML = detailHTML(items[bars.indexOf(bar)]);
+    });
+    show(s.count - 1);
+
+    if (!(PF.animEnabled && PF.animEnabled() && window.ScrollTrigger)) return;
+    window.gsap.matchMedia().add("(min-width: 768px)", function () {
+      window.ScrollTrigger.create({
+        trigger: gantt.querySelector(".g-chart"),
+        // clamp(): on a short page the whole span still fits into the scroll distance that exists
+        start: "clamp(top 75%)", end: "clamp(bottom 40%)",
+        onUpdate: function (self) { show(Math.min(s.count - 1, Math.floor(self.progress * s.count))); }
+      });
+    });
+  }
+
+  rooms.gantt = { html: html, wire: wire };
+})();
