@@ -2,14 +2,6 @@
 (function () {
   var PF = (window.PF = window.PF || {});
 
-  function imageHTML(img, cls) {
-    var lib = PF.lib;
-    if (!img) return "";
-    return lib.isPlaceholder(img.src)
-      ? lib.ph(img.src.label, cls)
-      : '<img class="' + cls + '" src="' + lib.esc(img.src) + '" alt="' + lib.esc(img.alt) + '" loading="lazy">';
-  }
-
   function tagsHTML(tags) {
     if (!tags || !tags.length) return "";
     return '<ul class="chips small">' + tags.map(function (t) { return "<li>" + PF.lib.esc(t) + "</li>"; }).join("") + "</ul>";
@@ -22,16 +14,9 @@
     return '<a class="btn-gold" href="' + lib.esc(link) + '" target="_blank" rel="noopener">' + text + ' <span aria-hidden="true">↗</span></a>';
   }
 
-  function credHTML(it) {
-    var lib = PF.lib;
-    if (it.kind !== "cert" || !it.link) return "";
-    return '<a class="cred-link" href="' + lib.esc(it.link) + '" target="_blank" rel="noopener" aria-label="Verify credential: ' +
-      lib.esc(it.title) + '">Verify <span aria-hidden="true">↗</span></a>';
-  }
-
   function projectCard(it) {
     var lib = PF.lib;
-    return '<article class="project-card" data-kind="project">' +
+    return '<article class="project-card" data-kind="project" data-item>' +
       '<div class="project-info">' +
         '<p class="kind">Project</p>' +
         "<h3>" + lib.textOrPh(it.title) + "</h3>" +
@@ -42,7 +27,7 @@
         '<div class="project-actions">' + linkHTML(it.link, "View project") + "</div>" +
       "</div>" +
       '<div class="monitor" aria-hidden="' + (it.image && !lib.isPlaceholder(it.image.src) ? "false" : "true") + '">' +
-        '<div class="monitor-screen">' + imageHTML(it.image, "monitor-img") + "</div>" +
+        '<div class="monitor-screen">' + PF.rooms.imageHTML(it.image, "monitor-img") + "</div>" +
         '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
       "</div>" +
     "</article>";
@@ -50,15 +35,15 @@
 
   function itemCard(it) {
     var lib = PF.lib;
-    return '<article class="item-card" data-kind="' + it.kind + '">' +
-      (it.kind === "cert" ? imageHTML(it.image, "item-img") : "") +
+    return '<article class="item-card" data-kind="' + lib.esc(it.kind) + '" data-item>' +
+      (it.kind === "cert" ? PF.rooms.imageHTML(it.image, "item-img") : "") +
       '<p class="kind">' + (it.kind === "cert" ? "Certificate" : "Experience") + "</p>" +
       "<h3>" + lib.textOrPh(it.title) + "</h3>" +
       '<p class="meta">' + lib.textOrPh(it.org) + "</p>" +
       '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
       '<p class="desc">' + lib.textOrPh(it.desc) + "</p>" +
       tagsHTML(it.tags) +
-      credHTML(it) +
+      PF.rooms.credHTML(it) +
     "</article>";
   }
 
@@ -73,9 +58,17 @@
     var certs = f.items.filter(function (i) { return i.kind === "cert"; });
     var roles = f.items.filter(function (i) { return i.kind === "role"; });
     var back = '<a class="back-to-doors" href="index.html#doors"><span aria-hidden="true">←</span> Back to the doors</a>';
-    var grid = function (title, items) {
-      return items.length ? '<section class="container field-section"><h2>' + title + '</h2><div class="item-grid">' +
-        items.map(itemCard).join("") + "</div></section>" : "";
+    var attractions = [];
+    // One section of certificates or roles: the room's attraction for f.display[key] if there is one, else the grid.
+    var section = function (key, title, items) {
+      if (!items.length) return "";
+      var kind = (f.display && f.display[key]) || "grid";
+      var room = PF.rooms.has(kind);
+      if (room && kind === "ticker") return ""; // the terminal draws the roles
+      if (room) attractions.push({ key: key, kind: kind, items: items });
+      return '<section class="container field-section"' + (room ? ' data-section="' + key + '"' : "") + "><h2>" + title + "</h2>" +
+        (room ? PF.rooms.render(kind, f, items) : '<div class="item-grid">' + items.map(itemCard).join("") + "</div>") +
+      "</section>";
     };
 
     host.innerHTML =
@@ -88,11 +81,15 @@
         "</div>" +
       "</section>" +
       (projects.length ? '<section class="container field-section"><h2>Projects</h2>' + projects.map(projectCard).join("") + "</section>" : "") +
-      grid("Certificates", certs) +
-      grid("Experience", roles) +
+      section("certs", "Certificates", certs) +
+      section("roles", "Experience", roles) +
       '<div class="container field-foot">' + back +
         '<a class="next-door" href="' + lib.esc(next.page) + '">Next door: ' + lib.esc(next.label) + ' <span aria-hidden="true">→</span></a>' +
       "</div>";
+
+    attractions.forEach(function (a) {
+      PF.rooms.wire(a.kind, host.querySelector('[data-section="' + a.key + '"]'), f, a.items);
+    });
 
     document.title = f.label + " · Ahmad Hafidz Zein";
 

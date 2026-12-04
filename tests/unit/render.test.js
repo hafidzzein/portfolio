@@ -31,3 +31,83 @@ test("timeline escapes door colour in style attribute", () => {
   PF.initTimeline(fakeData());
   assert(!host.querySelector("img"), "img injected into timeline");
 });
+
+/* Rooms: section dispatch and the shared detail dialog. */
+function roomData(display) {
+  const d = fakeData();
+  d.fields[0].items = [
+    { kind: "cert", title: "C1", org: "O", date: "D", desc: "x", tags: [], link: "https://x.test/c1", image: null },
+    { kind: "role", title: "R1", org: "O", date: "D", desc: "x", tags: [], link: null, image: null }
+  ];
+  if (display) d.fields[0].display = display;
+  return d;
+}
+const headings = host => [...host.querySelectorAll(".field-section > h2")].map(h => h.textContent);
+
+/* Registers fake renderers on PF.rooms for one test, then puts back whatever was there. */
+function withRooms(fakes, fn) {
+  const before = Object.keys(fakes).map(k => [k, Object.getOwnPropertyDescriptor(PF.rooms, k)]);
+  Object.assign(PF.rooms, fakes);
+  try { fn(); } finally {
+    before.forEach(([k, d]) => { if (d) Object.defineProperty(PF.rooms, k, d); else delete PF.rooms[k]; });
+  }
+}
+
+test("field sections default to the grid without display", () => {
+  const host = mount("field");
+  PF.initFieldPage(roomData(), "finance");
+  assertEqual(headings(host), ["Certificates", "Experience"]);
+  assertEqual(host.querySelectorAll(".item-grid > .item-card[data-item]").length, 2);
+});
+test("a display kind without a renderer keeps the grid", () => {
+  const host = mount("field");
+  PF.initFieldPage(roomData({ certs: "not-built" }), "finance");
+  assert(!PF.rooms.has("not-built") && !PF.rooms.has("grid"), "unregistered kinds reported as present");
+  assertEqual(headings(host), ["Certificates", "Experience"]);
+  assertEqual(host.querySelectorAll(".item-card[data-item]").length, 2);
+});
+test("a registered renderer draws and wires its section; ticker adds no Experience section", () => {
+  const host = mount("field");
+  const wired = [];
+  withRooms({
+    fake: {
+      html: (field, items) => '<div class="fake-room">' + PF.lib.esc(field.id + ":" + items.map(i => i.title).join()) + "</div>",
+      wire: (root, field, items) => wired.push([root.querySelector(".fake-room").textContent, root.tagName, field.id, items.length])
+    },
+    ticker: { html: () => "" }
+  }, () => PF.initFieldPage(roomData({ certs: "fake", roles: "ticker" }), "finance"));
+  assertEqual(headings(host), ["Certificates"]);
+  assertEqual(host.querySelector(".fake-room").textContent, "finance:C1");
+  assertEqual(host.querySelectorAll(".item-card").length, 0);
+  assertEqual(wired, [["finance:C1", "SECTION", "finance", 1]]);
+});
+
+test("openDetail escapes data and reuses one dialog", () => {
+  window.__xss = 0;
+  const item = { kind: "cert", title: "T" + EVIL, org: "O" + EVIL, date: "D", desc: "x" + EVIL, tags: [], link: "https://x.test/" + EVIL, image: { src: "a.png" + EVIL, alt: "A" + EVIL } };
+  const btn = document.body.appendChild(document.createElement("button"));
+  PF.rooms.openDetail(item, btn); PF.rooms.openDetail(item, btn);
+  assertEqual(document.querySelectorAll("dialog.room-detail").length, 1);
+  assert(!window.__xss && !document.querySelector("dialog.room-detail img[onerror]"));
+  document.querySelector("dialog.room-detail").close();
+  btn.remove();
+});
+test("openDetail replaces the content when another item is opened", () => {
+  const base = { tags: [], org: "O", date: "D", desc: "x" };
+  const first = Object.assign({}, base, { kind: "cert", title: "First", link: "https://x.test/first", image: { src: "first.png", alt: "First image" } });
+  const second = Object.assign({}, base, { kind: "role", title: "Second", org: "Org 2", date: "Date 2", desc: "Desc 2", link: null, image: null });
+  const btn = document.body.appendChild(document.createElement("button"));
+  const dlg = PF.rooms.openDetail(first, btn);
+  assert(dlg.open, "dialog not open");
+  assertEqual(dlg.querySelector("img.item-img").getAttribute("alt"), "First image");
+  assertEqual(dlg.querySelector("img.item-img").getAttribute("loading"), "lazy");
+  assertEqual(dlg.querySelector("a.cred-link").getAttribute("aria-label"), "Verify credential: First");
+  const again = PF.rooms.openDetail(second, btn);
+  assert(again === dlg && again.open, "second item opened another dialog");
+  assertEqual(document.querySelectorAll("dialog.room-detail").length, 1);
+  assertEqual([...dlg.querySelectorAll("h3")].map(h => h.textContent), ["Second"]);
+  assertEqual(["meta", "date", "desc"].map(c => dlg.querySelector("." + c).textContent), ["Org 2", "Date 2", "Desc 2"]);
+  assert(!dlg.querySelector("img") && !dlg.querySelector("a.cred-link"), "first item's content left behind");
+  dlg.close();
+  btn.remove();
+});

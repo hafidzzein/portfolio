@@ -8,7 +8,7 @@ FIELDS = [("finance", "Finance", 10), ("data", "Data", 14), ("audit-ai", "Audit 
 def test_each_field_page_renders(page, site, fid, label, n_items):
     page.goto(site(fid + ".html"))
     assert page.locator("main h1").inner_text().strip() == label
-    assert page.locator(".project-card").count() + page.locator(".item-card").count() == n_items
+    assert page.locator("[data-item]").count() == n_items
     assert page.locator(".nav-links a[aria-current='page']").inner_text().strip() == label
     backs = page.locator("a.back-to-doors")
     assert backs.count() == 2
@@ -66,6 +66,41 @@ def test_certificate_images_load_uncropped(page, site, fid, n_images):
         img.scroll_into_view_if_needed()
         page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=img.element_handle())
         assert img.evaluate("el => getComputedStyle(el).objectFit") == "contain"
+
+
+# Opens the dialog while the opener does not hold focus, so only openDetail itself can send focus there.
+OPEN_DETAIL = """() => {
+  const item = PF.lib.fieldById(PORTFOLIO, 'audit-ai').items.find(i => i.kind === 'cert');
+  const opener = document.createElement('button');
+  opener.id = 'opener';
+  opener.textContent = 'open';
+  document.getElementById('field').prepend(opener);
+  document.activeElement.blur();
+  PF.rooms.openDetail(item, opener);
+}"""
+
+
+@pytest.mark.parametrize("how", ["escape", "button", "outside"])
+def test_detail_dialog_closes_and_returns_focus(page, site, how):
+    page.goto(site("audit-ai.html"))
+    page.evaluate(OPEN_DETAIL)
+    dlg = page.locator("dialog.room-detail[open]")
+    assert dlg.count() == 1
+    dlg.locator("h3").click()  # a click inside the dialog keeps it open
+    box = dlg.bounding_box()
+    page.mouse.click(box["x"] + 4, box["y"] + box["height"] / 2)
+    assert dlg.count() == 1
+    assert box["width"] <= 720
+    assert dlg.locator("img.item-img").evaluate("el => getComputedStyle(el).objectFit") == "contain"
+    if how == "escape":
+        page.keyboard.press("Escape")
+    elif how == "button":
+        dlg.locator("button.detail-close").click()
+    else:
+        page.mouse.click(5, 5)
+    page.wait_for_function("document.activeElement && document.activeElement.id === 'opener'")
+    assert dlg.count() == 0
+    assert page.console_errors == []
 
 
 def test_theme_carries_to_field_page(page, site):

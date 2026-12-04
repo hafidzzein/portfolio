@@ -1,0 +1,17 @@
+/* ---------- Detail dialog (shared by the rooms) ---------- */
+.room-detail {
+  width: calc(100% - 32px); max-width: 720px; max-height: calc(100% - 32px); padding: 0;
+  overflow: auto; overscroll-behavior: contain;
+  background: var(--surface); color: var(--text); border: 1px solid var(--line); border-radius: 18px;
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.room-detail::backdrop { background: rgba(0,0,0,.65); }
+.detail-body { padding: clamp(18px, 4vw, 32px); overflow-wrap: break-word; }
+.detail-close {
+  display: block; margin: 0 0 16px auto; padding: 6px 14px; cursor: pointer; font: inherit; font-size: 13px;
+  color: var(--text); background: transparent; border: 1px solid var(--line); border-radius: 999px;
+}
+.detail-close:hover { border-color: var(--gold); }
+.room-detail .item-img { max-height: 60vh; object-fit: contain; }
+.room-detail h3 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; margin-bottom: 8px; }
+.room-detail .cred-link { display: inline-block; }
