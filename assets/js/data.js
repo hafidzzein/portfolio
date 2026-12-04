@@ -157,7 +157,7 @@
                 note: "International students, n = 201. Scale from −1 to +1.",
                 scale: "-1..1",
                 rows: [["Social connectedness", "SCS", -0.54], ["Acculturative stress", "ASISS", 0.41]],
-                takeaway: "Social connectedness has the strongest link (r = −0.54): more connected students report less depression. Correlation, not causation."
+                takeaway: "Social connectedness has the strongest link (r = −0.54): more connected students tend to report less depression. Correlation, not causation."
               }
             ]
           },

@@ -37,7 +37,25 @@ Tombol **Download CV** baru muncul setelah `person.cv` diisi, misalnya `cv: "ass
 
 Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit & AI, `3` = Leadership. `items[N]` adalah urutan item di bidang itu.
 
-**Mau menambah sertifikat atau pengalaman?** Salin satu baris `cert(...)` atau `role(...)` di bidang yang sesuai, lalu ubah isinya. Dua isian terakhir `cert(...)` boleh dikosongkan: link verifikasi (kartunya menampilkan tombol **Verify**) dan nama file gambar sertifikat yang ditaruh di `assets/img/certs/`. Untuk menambah peristiwa di timeline, salin satu baris di bagian `timeline`.
+**Mau menambah sertifikat atau pengalaman?** Salin satu baris `cert(...)` atau `role(...)` di bidang yang sesuai, lalu ubah isinya. Untuk menambah peristiwa di timeline, salin satu baris di bagian `timeline`.
+
+- Tiga isian terakhir `cert(...)` boleh dikosongkan, berurutan: link verifikasi (menampilkan tombol **Verify**), nama file gambar sertifikat yang ditaruh di `assets/img/certs/`, dan `code`. Kalau mau mengisi yang belakang saja, tulis `null` di depannya.
+- `code` adalah kode pendek di tombol papan terminal Finance, misalnya `"BMC"`. Kalau kosong, dipakai kode otomatis (`C1`, `C2`, dst.).
+- Dua isian terakhir `role(...)` adalah `start` dan `end`: bulan mulai dan selesai dalam format `"YYYY-MM"`. Bagan Gantt di Leadership digambar dari keduanya, jadi wajib diisi di sana. Teks tanggal yang tampil tetap isian `date`.
+
+### Tampilan tiap ruangan
+
+`display` di tiap bidang menentukan bentuk bagian sertifikat (`certs`) dan pengalaman (`roles`):
+
+| Nilai | Dipakai di | Hasilnya |
+|---|---|---|
+| `"grid"` | `certs` atau `roles` | Kartu biasa |
+| `"terminal"` | `certs` | Papan terminal, satu tombol per sertifikat (Finance) |
+| `"ticker"` | `roles` | Pengalaman jadi teks berjalan di dalam terminal; hanya bersama `certs: "terminal"` |
+| `"workpapers"` | `certs` | Kertas kerja bernomor yang bisa diklik; distempel **VERIFIED** kalau ada link verifikasi, **ON FILE** kalau tidak (Audit & AI) |
+| `"gantt"` | `roles` | Bagan Gantt per bulan (Leadership) |
+
+Proyek SQL di bidang Data punya `lab`: daftar pertanyaan untuk **SQL Lab** di dalam kartu proyek. Tiap entri berisi `question` (tab), `sql`, `title`, `note`, `scale` (`"0-100"` atau `"-1..1"`), `rows` (`[label, keterangan, nilai]`), dan `takeaway`. Query dan angkanya harus sama dengan README repo proyek. Proyek tanpa `lab` menampilkan gambar dari isian `image` di bingkai monitor.
 
 ## Cara menjalankan tes
 
@@ -87,7 +105,7 @@ index.html                  halaman utama (hero, pintu, timeline, kontak)
 finance.html, data.html,
 audit-ai.html, leadership.html   halaman di balik tiap pintu
 assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
-assets/js/*.js              logika (navbar, tema, efek tinta, pintu, timeline, halaman bidang)
+assets/js/*.js              logika (navbar, tema, efek tinta, pintu, timeline, halaman bidang, atraksi ruangan di rooms.js)
 assets/css/*.css            tampilan
 assets/img/                 taruh foto & gambar di sini
 tools/bump_version.py       perbarui penanda versi CSS/JS sebelum push
