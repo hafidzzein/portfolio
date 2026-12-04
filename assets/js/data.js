@@ -107,7 +107,7 @@
                 note: "International students staying 1–4 years (194 of 201). Groups of 5+ years have 1–3 students each, so they are left out.",
                 scale: "0-100",
                 rows: [["1 year", "n = 95", 72.80], ["2 years", "n = 39", 77.67], ["3 years", "n = 46", 78.00], ["4 years", "n = 14", 87.71]],
-                takeaway: "Cultural stress rises every year, from 72.80 to 87.71, yet depression scores barely move (7.48 → 9.09 by year 3). Time alone doesn't explain it."
+                takeaway: "Cultural stress is higher in each longer-stay group (72.80 → 87.71 over years 1–4). Depression rises from 7.48 to 9.09 by year 3, then is 8.57 in year 4. Length of stay alone doesn't clearly explain depression."
               },
               {
                 question: "International vs domestic",
