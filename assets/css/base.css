@@ -151,6 +151,9 @@ body.leaving { opacity: 0; transition: opacity .2s ease; }
 /* ---------- Footer ---------- */
 .site-footer { padding: 40px 0 56px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); margin-top: 40px; }
 .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer-links { display: flex; gap: 20px; }
+.footer-links a { text-decoration: none; }
+.footer-links a:hover { color: var(--text); }
 
 /* Home section frame: numbered label, thin display heading with an italic serif accent. */
 .serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: 0; }

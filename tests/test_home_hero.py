@@ -30,7 +30,9 @@ def test_hero_photo_loads(page, site):
 
 def test_contact_links(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#contact h2").inner_text().strip() == "Got a project? Let's talk."
+    assert " ".join(page.locator("#contact h2").inner_text().split()) == "Let's build something together."
+    assert page.locator('#contact a[data-contact="pass"]').get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
+    assert "Accounting @ UNDIP" in page.locator("#contact .pass-card").text_content()
     assert page.locator('#contact a[data-contact="linkedin"]').get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator('#contact a[data-contact="github"]').get_attribute("href") == "https://github.com/hafidzzein"
     assert page.locator('#contact [data-contact="email"]').count() == 0
@@ -47,6 +49,7 @@ def test_no_cv_button_while_placeholder(page, site):
 def test_footer(page, site):
     page.goto(site("index.html"))
     assert "© 2026 Ahmad Hafidz Zein" in page.locator(".site-footer").inner_text()
+    assert page.locator('.site-footer a[href="https://www.linkedin.com/in/hafidzzeinn"]').count() == 1
 
 
 def test_hero_socials(page, site):

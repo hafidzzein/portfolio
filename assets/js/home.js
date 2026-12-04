@@ -277,8 +277,8 @@
     host.innerHTML =
       '<div class="container story-grid">' +
         '<div class="story-side">' +
-          '<p class="eyebrow">My story</p>' +
-          "<h2 class=\"section-title\">How I got here.</h2>" +
+          '<p class="sec-label"><span>05</span> / My story</p>' +
+          "<h2 class=\"display\">How I <span class=\"serif\">got here.</span></h2>" +
           '<p class="story-year" aria-hidden="true">' + yearText(groups[0]) + "</p>" +
         "</div>" +
         '<div class="story-rail">' +
@@ -331,28 +331,53 @@
     });
   };
 
-  /* ---------- Contact ---------- */
+  /* ---------- Contact: the closing scene ---------- */
+  /* The pass card leans toward the pointer. Mouse and trackpad only. */
+  function tilt(card) {
+    if (!(window.matchMedia && window.matchMedia("(pointer: fine)").matches)) return;
+    var set = function (x, y) { card.style.setProperty("--rx", (-y * 10) + "deg"); card.style.setProperty("--ry", (x * 10) + "deg"); };
+    card.addEventListener("pointermove", function (e) {
+      var r = card.getBoundingClientRect();
+      var clamp = function (v) { return Math.max(-1, Math.min(1, v)); };
+      set(clamp((e.clientX - r.left) / r.width * 2 - 1), clamp((e.clientY - r.top) / r.height * 2 - 1));
+    });
+    card.addEventListener("pointerleave", function () { set(0, 0); });
+  }
+
   PF.initContact = function (data) {
     var host = document.getElementById("contact");
     if (!host) return;
-    var lib = L(), links = data.person.links;
+    var lib = L(), p = data.person, links = p.links;
     var email = !links.email ? ""
       : lib.isPlaceholder(links.email)
       ? lib.ph(links.email.label, "contact-link", 'data-contact="email"')
-      : '<a class="contact-link" data-contact="email" href="mailto:' + lib.esc(links.email) + '">' + lib.esc(links.email) + "</a>";
-    var cv = lib.isPlaceholder(data.person.cv) ? ""
-      : '<a class="btn-ghost" data-cv href="' + lib.esc(data.person.cv) + '" download>Download CV</a>';
+      : '<a class="btn-ghost" data-contact="email" href="mailto:' + lib.esc(links.email) + '">' + lib.esc(links.email) + "</a>";
+    var cv = lib.isPlaceholder(p.cv) ? "" : '<a class="btn-ghost" data-cv href="' + lib.esc(p.cv) + '" download>Download CV</a>';
+    var out = ' target="_blank" rel="noopener"';
+    var phrase = "<span>" + new Array(4).join("ANALYZING THE FUTURE • ") + "</span>";
 
     host.innerHTML =
-      '<div class="container contact-inner">' +
-        '<p class="eyebrow"><span class="dot" aria-hidden="true"></span>Open to internships & collaboration</p>' +
-        "<h2>Got a project? Let's talk.</h2>" +
-        '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: send me a message and I\'ll get back to you.</p>' +
-        '<div class="contact-links">' +
-          '<a class="contact-link" data-contact="linkedin" href="' + lib.esc(links.linkedin) + '" target="_blank" rel="noopener">LinkedIn ↗</a>' +
-          '<a class="contact-link" data-contact="github" href="' + lib.esc(links.github) + '" target="_blank" rel="noopener">GitHub ↗</a>' +
-          email + cv +
+      '<div class="marquee serif" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +
+      '<div class="closing"><span class="stars" aria-hidden="true"></span>' +
+        '<div class="container closing-inner">' +
+          '<p class="sec-label"><span>06</span> / Contact</p>' +
+          '<h2 class="display">Let\'s build something <span class="serif">together</span>.</h2>' +
+          '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
+          '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.name) + ' on LinkedIn">' +
+            '<span class="pass-meta">Collaboration pass · \'26</span>' +
+            '<span class="pass-name serif">' + lib.esc(p.name) + "</span>" +
+            '<span class="pass-meta">Accounting @ UNDIP</span>' +
+            '<span class="pass-meta">' + lib.esc(p.location) + "</span>" +
+          "</a>" +
+          '<div class="contact-links">' +
+            '<a class="btn-gold" data-contact="linkedin" href="' + lib.esc(links.linkedin) + '"' + out + '>Connect on LinkedIn <span aria-hidden="true">↗</span></a>' +
+            '<a class="btn-ghost" data-contact="github" href="' + lib.esc(links.github) + '"' + out + '>GitHub <span aria-hidden="true">↗</span></a>' +
+            email + cv +
+          "</div>" +
         "</div>" +
       "</div>";
+
+    tilt(host.querySelector(".pass-card"));
+    if (animated()) reveal(host.querySelectorAll(".closing-inner > *"), host.querySelector(".closing"));
   };
 })();

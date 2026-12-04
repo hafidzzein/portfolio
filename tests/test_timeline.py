@@ -4,6 +4,7 @@
 def test_year_groups_order(page, site):
     page.goto(site("index.html"))
     assert page.locator("#story h2").inner_text().strip() == "How I got here."
+    assert "my story" in page.locator("#story .sec-label").inner_text().lower()
     groups = page.locator("#story .year-group")
     years = [groups.nth(i).get_attribute("data-year") for i in range(groups.count())]
     assert years == ["2026", "2025", "2024"]

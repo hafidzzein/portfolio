@@ -16,3 +16,25 @@ def test_about_copy(page, site):
     assert " ".join(page.locator("#about h2").inner_text().split()) == "Turning numbers into clear decisions"
     assert page.locator("#about a[data-about-linkedin]").get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert "Universitas Diponegoro" in page.locator("#about .about-text").inner_text()
+
+
+def _marquee_fits(p, site):
+    p.goto(site("index.html"))
+    p.wait_for_timeout(900)
+    p.locator("#contact .marquee").scroll_into_view_if_needed()
+    assert "ANALYZING THE FUTURE" in p.locator("#contact .marquee").text_content()
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_marquee_no_overflow_desktop(page, site):
+    _marquee_fits(page, site)
+
+
+def test_marquee_no_overflow_mobile(mobile_page, site):
+    _marquee_fits(mobile_page, site)
+
+
+def test_marquee_still_under_reduced_motion(reduced_page, site):
+    reduced_page.goto(site("index.html"))
+    reduced_page.wait_for_timeout(900)
+    assert reduced_page.evaluate("getComputedStyle(document.querySelector('.marquee-track')).animationName") == "none"
