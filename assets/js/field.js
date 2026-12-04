@@ -22,6 +22,13 @@
     return '<a class="btn-gold" href="' + lib.esc(link) + '" target="_blank" rel="noopener">' + text + ' <span aria-hidden="true">↗</span></a>';
   }
 
+  function credHTML(it) {
+    var lib = PF.lib;
+    if (it.kind !== "cert" || !it.link) return "";
+    return '<a class="cred-link" href="' + lib.esc(it.link) + '" target="_blank" rel="noopener" aria-label="Verify credential: ' +
+      lib.esc(it.title) + '">Verify <span aria-hidden="true">↗</span></a>';
+  }
+
   function projectCard(it) {
     var lib = PF.lib;
     return '<article class="project-card" data-kind="project">' +
@@ -51,6 +58,7 @@
       '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
       '<p class="desc">' + lib.textOrPh(it.desc) + "</p>" +
       tagsHTML(it.tags) +
+      credHTML(it) +
     "</article>";
   }
 

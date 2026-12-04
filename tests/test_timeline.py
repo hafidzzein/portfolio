@@ -6,9 +6,9 @@ def test_year_groups_order(page, site):
     assert page.locator("#story h2").inner_text().strip() == "How I got here."
     groups = page.locator("#story .year-group")
     years = [groups.nth(i).get_attribute("data-year") for i in range(groups.count())]
-    assert years == ["2026", "2025", "ph"]
-    assert page.locator('#story .year-group[data-year="ph"] .ph').count() >= 1
-    assert page.locator("#story .story-item").count() == 14
+    assert years == ["2026", "2025", "2024"]
+    assert "Universitas Diponegoro" in page.locator('#story .year-group[data-year="2024"]').inner_text()
+    assert page.locator("#story .story-item").count() == 19
 
 
 def test_story_year_updates_on_scroll(page, site):

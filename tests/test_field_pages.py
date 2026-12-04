@@ -1,7 +1,7 @@
 """Field pages: render from data, nav state, back links, theme carry-over, no-GSAP fallback."""
 import pytest
 
-FIELDS = [("finance", "Finance", 9), ("data", "Data", 4), ("audit-ai", "Audit & AI", 8), ("leadership", "Leadership", 5)]
+FIELDS = [("finance", "Finance", 11), ("data", "Data", 14), ("audit-ai", "Audit & AI", 14), ("leadership", "Leadership", 5)]
 
 
 @pytest.mark.parametrize("fid,label,n_items", FIELDS)
@@ -31,6 +31,33 @@ def test_clearaudit_placeholders_marked(page, site):
     labels = [card.locator(".ph").nth(i).get_attribute("data-ph-label") for i in range(card.locator(".ph").count())]
     for want in ["ClearAudit screenshot", "ClearAudit link or repo", "ClearAudit details: problem, features, tech stack, results"]:
         assert want in labels, labels
+
+
+@pytest.mark.parametrize("fid,title,url", [
+    ("finance", "Bloomberg Market Concepts", "https://portal.bloombergforeducation.com/certificates/7K5mju3XaqJsU9jqVf8KZgEL"),
+    ("data", "Intermediate SQL", "https://www.datacamp.com/completed/statement-of-accomplishment/course/2328a1ef360749b0dbf7964e088eff20e18b97c3"),
+    ("audit-ai", "Introduction to Financial Accounting", "https://www.coursera.org/account/accomplishments/verify/EOB0P9RS8HCZ"),
+])
+def test_certificate_cards_link_to_verification(page, site, fid, title, url):
+    page.goto(site(fid + ".html"))
+    card = page.locator(".item-card", has=page.locator("h3", has_text=title))
+    link = card.locator("a.cred-link")
+    assert link.get_attribute("href") == url
+    assert link.get_attribute("target") == "_blank"
+    assert link.get_attribute("aria-label") == "Verify credential: " + title
+    assert page.locator(".item-card .ph").count() == 0
+
+
+@pytest.mark.parametrize("fid,n_images", [("finance", 2), ("data", 12), ("audit-ai", 12)])
+def test_certificate_images_load_uncropped(page, site, fid, n_images):
+    page.goto(site(fid + ".html"))
+    imgs = page.locator(".item-card img.item-img")
+    assert imgs.count() == n_images
+    for i in range(n_images):
+        img = imgs.nth(i)
+        img.scroll_into_view_if_needed()
+        page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=img.element_handle())
+        assert img.evaluate("el => getComputedStyle(el).objectFit") == "contain"
 
 
 def test_theme_carries_to_field_page(page, site):

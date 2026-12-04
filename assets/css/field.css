@@ -58,7 +58,10 @@
 .item-card:hover { border-color: color-mix(in srgb, var(--gold) 60%, var(--line)); transform: translateY(-3px); }
 .item-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 4px; line-height: 1.25; }
 .item-card .chips { margin-top: 12px; }
-.item-img { aspect-ratio: 16 / 10; width: 100%; border-radius: 10px; margin-bottom: 14px; object-fit: cover; }
+.cred-link { align-self: flex-start; margin-top: auto; padding-top: 14px; font-size: 14px; font-weight: 700; color: var(--gold); }
+.cred-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.item-img { aspect-ratio: 16 / 10; width: 100%; border-radius: 10px; margin-bottom: 14px; object-fit: contain; padding: 10px;
+  background: color-mix(in srgb, var(--gold) 7%, transparent); }
 span.item-img { min-height: 0; }
 
 /* ---------- Foot ---------- */

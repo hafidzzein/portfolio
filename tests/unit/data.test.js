@@ -33,8 +33,25 @@ test("placeholders registered", () => {
   const ph = PF.lib.listPlaceholders(D());
   ["person.photo.src", "person.links.email", "person.cv"].forEach(p => assert(ph.includes(p), "missing " + p));
 });
-test("timeline has a placeholder-year entry", () => {
-  assert(D().timeline.some(e => PF.lib.isPlaceholder(e.year)));
+test("timeline ends with the 2024 UNDIP entry", () => {
+  const last = D().timeline[D().timeline.length - 1];
+  assertEqual(last.year, 2024);
+  assert(last.title.includes("Universitas Diponegoro"), last.title);
+});
+test("26 certificates carry their own local image", () => {
+  const certs = D().fields.flatMap(f => f.items).filter(i => i.kind === "cert" && i.image);
+  assertEqual(certs.length, 26);
+  assertEqual(new Set(certs.map(c => c.image.src)).size, 26);
+  certs.forEach(c => {
+    assert(c.image.src.startsWith("assets/img/certs/"), c.image.src);
+    assertEqual(c.image.alt, c.title + " certificate");
+  });
+});
+test("credential links are unique https urls", () => {
+  const links = D().fields.flatMap(f => f.items).filter(i => i.kind === "cert" && i.link).map(i => i.link);
+  assertEqual(links.length, 31);
+  assertEqual(new Set(links).size, 31);
+  links.forEach(l => assert(l.startsWith("https://") && !l.includes("utm_") && !l.includes("linkedin.com"), l));
 });
 test("contact links exact", () => {
   assertEqual(D().person.links.linkedin, "https://www.linkedin.com/in/hafidzzeinn");

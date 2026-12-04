@@ -36,35 +36,15 @@ Tombol **Download CV** baru muncul setelah `person.cv` diisi, misalnya `cv: "ass
 | `person.photo.src` | Foto kamu, sebaiknya tanpa background (PNG/WebP transparan) |
 | `person.cv` | File CV (PDF) |
 | `person.links.email` | Alamat email untuk kontak |
-| `fields[0].items[0].image.src` | Sertifikat Bloomberg Market Concepts |
-| `fields[0].items[1].image.src` | Sertifikat Bloomberg Finance Fundamentals |
-| `fields[0].items[2].image.src` | Sertifikat Bloomberg Spreadsheet Analysis |
-| `fields[0].items[3].image.src` | Sertifikat ESG |
-| `fields[0].items[4].image.src` | Bloomberg Global Trading Challenge 2026 |
 | `fields[1].items[0].image.src` | Screenshot proyek Student Mental Health Analysis |
-| `fields[1].items[1].image.src` | Sertifikat Excel VBA Training Program |
-| `fields[1].items[2].image.src` | Sertifikat Intermediate SQL |
-| `fields[1].items[3].image.src` | Sertifikat Joining Data in SQL |
 | `fields[2].items[0].date` | Tanggal proyek ClearAudit |
 | `fields[2].items[0].details` | Detail ClearAudit: masalah, fitur, teknologi, hasil |
 | `fields[2].items[0].link` | Link atau repo ClearAudit |
 | `fields[2].items[0].image.src` | Screenshot ClearAudit |
-| `fields[2].items[1].title` | Nama kredensial dari Wharton |
-| `fields[2].items[1].date` | Tanggal kredensial Wharton |
-| `fields[2].items[1].image.src` | Sertifikat Wharton |
-| `fields[2].items[2].title` | Nama kredensial dari UIUC |
-| `fields[2].items[2].date` | Tanggal kredensial UIUC |
-| `fields[2].items[2].image.src` | Sertifikat UIUC |
-| `fields[2].items[3].image.src` | Sertifikat AI Strategy |
-| `fields[2].items[4].image.src` | Sertifikat Large Language Models for Business |
-| `fields[2].items[5].image.src` | Sertifikat Generative AI for Business |
-| `fields[2].items[6].image.src` | Sertifikat Introduction to AI for Work |
-| `fields[2].items[7].image.src` | Sertifikat Software Development with Claude Code |
-| `timeline[13].year` | Tahun masuk UNDIP (angka, misalnya `2024`, tanpa tanda kutip) |
 
 Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit & AI, `3` = Leadership. `items[N]` adalah urutan item di bidang itu.
 
-**Mau menambah sertifikat atau pengalaman?** Salin satu baris `cert(...)` atau `role(...)` di bidang yang sesuai, lalu ubah isinya. Untuk menambah peristiwa di timeline, salin satu baris di bagian `timeline`.
+**Mau menambah sertifikat atau pengalaman?** Salin satu baris `cert(...)` atau `role(...)` di bidang yang sesuai, lalu ubah isinya. Dua isian terakhir `cert(...)` boleh dikosongkan: link verifikasi (kartunya menampilkan tombol **Verify**) dan nama file gambar sertifikat yang ditaruh di `assets/img/certs/`. Untuk menambah peristiwa di timeline, salin satu baris di bagian `timeline`.
 
 ## Cara menjalankan tes
 
