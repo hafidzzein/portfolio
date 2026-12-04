@@ -39,5 +39,5 @@ def test_hash_ignores_line_endings(tmp_path):
 
 def test_versioned_page_still_runs(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#doors .door").count() == 4
+    assert page.locator("#doors a.room-col").count() == 4
     assert page.console_errors == []

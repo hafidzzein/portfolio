@@ -1,4 +1,4 @@
-/* Home page sections: hero, doors, timeline, contact. */
+/* Home page sections: hero, stats, about, rooms, timeline, contact. */
 (function () {
   var PF = (window.PF = window.PF || {});
   var L = function () { return PF.lib; };
@@ -100,188 +100,166 @@
     });
   }
 
-  /* ---------- Doors ---------- */
-  function doorHTML(f) {
-    var lib = L();
-    return '<a class="door" href="' + lib.esc(f.page) + '" data-field="' + lib.esc(f.id) + '" aria-label="' + lib.esc(f.label) + ': open" style="--door:' + lib.esc(f.doorColor) + '">' +
-      '<span class="door-room" aria-hidden="true"></span>' +
-      '<span class="door-leaf" aria-hidden="true">' + // GSAP swings the leaf; CSS hover tilts the panel inside it
-        '<span class="door-panel">' +
-          '<span class="door-plaque">' + lib.esc(f.plaque) + "</span>" +
-          '<span class="door-handle"></span>' +
-          '<span class="door-keyhole"></span>' +
-        "</span>" +
-      "</span>" +
-    "</a>";
+  /* Count a number up once when it scrolls into view. The final value is what the markup already says. */
+  function countUp(el) {
+    var end = Number(el.dataset.value), box = { v: 0 };
+    el.textContent = "0";
+    window.gsap.to(box, {
+      v: end, duration: 1.4, ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 90%", once: true },
+      onUpdate: function () { el.textContent = Math.round(box.v); },
+      onComplete: function () { el.textContent = String(end); }
+    });
   }
 
-  function summaryHTML(f, i, n) {
+  function reveal(targets, trigger) {
+    window.gsap.from(targets, {
+      y: 48, opacity: 0, duration: 0.8, ease: "power3.out", stagger: 0.09, clearProps: "transform,opacity",
+      scrollTrigger: { trigger: trigger, start: "top 85%", once: true }
+    });
+  }
+
+  var animated = function () { return !!(PF.animEnabled && PF.animEnabled() && window.ScrollTrigger); };
+
+  /* ---------- Stats ---------- */
+  PF.initStats = function (data) {
+    var host = document.getElementById("stats");
+    if (!host) return;
     var lib = L();
-    return '<div class="door-summary" data-field="' + lib.esc(f.id) + '">' +
-      '<p class="door-count">0' + (i + 1) + " / 0" + n + "</p>" +
-      "<h3>" + lib.esc(f.label) + "</h3>" +
-      '<p class="door-text">' + lib.esc(f.summary) + "</p>" +
-      '<ul class="door-highlights">' + f.highlights.map(function (h) { return "<li>" + lib.esc(h) + "</li>"; }).join("") + "</ul>" +
-      '<a class="door-open" href="' + lib.esc(f.page) + '" tabindex="-1">Open the door <span aria-hidden="true">→</span></a>' +
-    "</div>";
+    host.className = "home-section";
+    host.innerHTML =
+      '<div class="container"><p class="sec-label"><span>02</span> / In numbers</p><div class="stat-grid">' +
+        lib.homeStats(data).map(function (s) {
+          return '<div class="stat"><p class="stat-num serif" data-value="' + s.value + '">' + s.value + "</p>" +
+            '<p class="stat-label">' + lib.esc(s.label) + "</p></div>";
+        }).join("") +
+      "</div></div>";
+    if (!animated()) return;
+    reveal(host.querySelectorAll(".stat"), host);
+    host.querySelectorAll(".stat-num").forEach(countUp);
+  };
+
+  /* ---------- About ---------- */
+  PF.initAbout = function (data) {
+    var host = document.getElementById("about");
+    if (!host) return;
+    var lib = L(), about = data.person.about;
+    if (!about) return;
+    host.className = "home-section";
+    host.innerHTML =
+      '<div class="container about-grid">' +
+        "<div>" +
+          '<p class="sec-label"><span>03</span> / About</p>' +
+          '<h2 class="display">' + lib.esc(about.title) + ' <span class="serif">' + lib.esc(about.titleEm) + "</span></h2>" +
+        "</div>" +
+        '<div class="about-side"><p class="about-text">' + lib.esc(about.text) + "</p>" +
+          '<a class="btn-ghost" data-about-linkedin href="' + lib.esc(data.person.links.linkedin) + '" target="_blank" rel="noopener">Connect on LinkedIn <span aria-hidden="true">↗</span></a>' +
+        "</div>" +
+      "</div>";
+    if (animated()) reveal(host.querySelectorAll(".about-grid > div"), host);
+  };
+
+  /* ---------- Rooms ---------- */
+  var plural = function (n, word) { return n + " " + word + (n === 1 ? "" : "s"); };
+
+  function previewHTML(f) {
+    var lib = L(), p = lib.roomPreview(f, 3);
+    if (p.kind === "images") {
+      return '<span class="col-preview" data-count="' + p.items.length + '">' + p.items.map(function (it) {
+        return '<img src="' + lib.esc(it.image.src) + '" alt="' + lib.esc(it.image.alt) + '" loading="lazy">';
+      }).join("") + "</span>";
+    }
+    return '<span class="col-preview"><ul>' + p.items.map(function (it) {
+      return "<li><b>" + lib.esc(it.title) + "</b><small>" + lib.esc(it.date) + "</small></li>";
+    }).join("") + "</ul></span>";
+  }
+
+  function columnHTML(f, i) {
+    var lib = L(), n = lib.fieldCounts(f);
+    var counts = [n.certs && plural(n.certs, "certificate"), n.roles && plural(n.roles, "role")].filter(Boolean).join(" · ");
+    return '<a class="room-col" href="' + lib.esc(f.page) + '" data-field="' + lib.esc(f.id) + '" aria-label="' + lib.esc(f.label) + ': enter room" style="--room:' + lib.esc(f.doorColor) + '">' +
+      '<span class="col-num">0' + (i + 1) + "</span>" +
+      '<span class="col-name" aria-hidden="true">' + lib.esc(f.label) + "</span>" +
+      previewHTML(f) +
+      '<div class="col-body"><h3 class="serif">' + lib.esc(f.label) + "</h3>" +
+        '<p class="col-summary">' + lib.esc(f.summary) + "</p>" +
+        '<p class="col-counts">' + counts + "</p>" +
+        '<span class="col-enter">Enter room <span aria-hidden="true">→</span></span>' +
+      "</div>" +
+    "</a>";
   }
 
   PF.navigate = function (href) { window.location.href = href; };
 
   var zoomState = null;
-  // Back button restores this page from the bfcache with the zoom frozen at full scale: undo it.
+  // Back button restores this page from the bfcache with the transition frozen at its end: undo it.
   window.addEventListener("pageshow", function (e) {
     if (!e.persisted) return;
     document.body.classList.remove("leaving");
     if (!zoomState) return;
     zoomState.tl.kill();
-    window.gsap.set(zoomState.door, { clearProps: "transformOrigin" });
-    window.gsap.set(zoomState.door, zoomState.restore);
-    window.gsap.set(zoomState.leaf, { rotationY: zoomState.swing });
-    if (PF.lenis) PF.lenis.start();
+    window.gsap.set(zoomState.col, { clearProps: "transform" });
     zoomState.veil.remove();
-    zoomState.door.classList.remove("zooming");
+    zoomState.col.classList.remove("zooming");
     zoomState = null;
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    if (PF.lenis) PF.lenis.start();
   });
 
-  /* Entering a room: the leaf swings open, the camera walks through the gap, light fills the screen. */
-  function zoomInto(door, href) {
-    var gsap = window.gsap;
-    var leaf = door.querySelector(".door-leaf");
-    var restore = { scale: gsap.getProperty(door, "scale") };
-    var swing = gsap.getProperty(leaf, "rotationY");
+  /* Entering a room: the column lifts and its colour grows from its own outline to fill the screen. */
+  function enterRoom(col, href) {
+    var gsap = window.gsap, r = col.getBoundingClientRect();
     var veil = document.createElement("div");
-    veil.className = "door-veil";
-    veil.style.setProperty("--door", getComputedStyle(door).getPropertyValue("--door"));
+    veil.className = "room-veil";
+    veil.style.setProperty("--room", col.style.getPropertyValue("--room"));
     document.body.appendChild(veil);
-    door.classList.add("zooming");
+    col.classList.add("zooming");
     if (PF.lenis) PF.lenis.stop();
+    var from = "inset(" + r.top + "px " + (window.innerWidth - r.right) + "px " + (window.innerHeight - r.bottom) + "px " + r.left + "px round 22px)";
     var tl = gsap.timeline({ onComplete: function () { PF.navigate(href); } })
-      .to(leaf, { rotationY: -112, duration: 0.75, ease: "power3.inOut" }, 0)
-      .to(door, { scale: "*=7", transformOrigin: "62% 55%", duration: 0.8, ease: "power3.in" }, 0.3)
-      .fromTo(veil, { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power1.in" }, 0.65);
-    zoomState = { tl: tl, door: door, leaf: leaf, swing: swing, veil: veil, restore: restore };
+      .to(col, { scale: 1.04, duration: 0.3, ease: "power2.out" }, 0)
+      .fromTo(veil, { clipPath: from, opacity: 0 }, { opacity: 1, duration: 0.2, ease: "none" }, 0.05)
+      .to(veil, { clipPath: "inset(0px 0px 0px 0px round 0px)", duration: 0.55, ease: "power3.inOut" }, 0.1);
+    zoomState = { tl: tl, col: col, veil: veil };
   }
 
   PF.initDoors = function (data) {
     var host = document.getElementById("doors");
     if (!host) return;
-    var fields = data.fields, n = fields.length;
-    host.dataset.active = fields[0].id;
+    host.className = "home-section";
     host.innerHTML =
-      '<div class="doors-inner">' +
-        '<div class="container doors-head">' +
-          '<p class="eyebrow">What I do</p>' +
-          '<h2 class="section-title">Four doors, four sides of me</h2>' +
-          '<p class="doors-hint">Four rooms, four sides of my work. Pick a door.</p>' +
-        "</div>" +
-        '<div class="container doors-stage">' +
-          fields.map(function (f, i) {
-            return '<div class="door-slot" data-field="' + L().esc(f.id) + '">' + doorHTML(f) + summaryHTML(f, i, n) + "</div>";
-          }).join("") +
-        "</div>" +
+      '<div class="container">' +
+        '<div class="rooms-head"><p class="sec-label"><span>04</span> / What I do</p>' +
+          '<h2 class="display">Pick a <span class="serif">room</span></h2></div>' +
+        '<div class="room-cols">' + data.fields.map(columnHTML).join("") + "</div>" +
       "</div>";
 
-    var anim = PF.animEnabled && PF.animEnabled();
+    var row = host.querySelector(".room-cols");
+    var cols = Array.prototype.slice.call(row.querySelectorAll("a.room-col"));
+    var anim = animated();
 
-    host.querySelectorAll("a.door").forEach(function (door) {
-      door.addEventListener("click", function (e) {
+    function open(col) {
+      row.dataset.active = col.dataset.field;
+      cols.forEach(function (c) { c.classList.toggle("is-open", c === col); });
+    }
+    if (cols.length) open(cols[0]);
+
+    cols.forEach(function (col) {
+      // pointermove, not mouseenter: a column that slides under a resting pointer must not steal the keyboard's choice.
+      col.addEventListener("pointermove", function () { if (row.dataset.active !== col.dataset.field) open(col); });
+      col.addEventListener("focus", function () { open(col); });
+      col.addEventListener("click", function (e) {
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
-        var href = door.getAttribute("href");
-        if (anim) { zoomInto(door, href); return; }
-        // Reduced motion / no GSAP: a short fade instead of the zoom (spec §6).
+        var href = col.getAttribute("href");
+        if (anim) { enterRoom(col, href); return; }
+        // Reduced motion / no GSAP: a short fade instead of the transition.
         document.body.classList.add("leaving");
         setTimeout(function () { PF.navigate(href); }, 200);
       });
     });
 
-    if (!anim || !window.ScrollTrigger) return;
-    var gsap = window.gsap;
-    var slots = gsap.utils.toArray(host.querySelectorAll(".door-slot"));
-    var doors = slots.map(function (s) { return s.querySelector("a.door"); });
-    var sums = slots.map(function (s) { return s.querySelector(".door-summary"); });
-    var leaves = doors.map(function (d) { return d.querySelector(".door-leaf"); });
-    var stage = host.querySelector(".doors-stage");
-
-    var mm = gsap.matchMedia();
-    mm.add("(min-width: 768px)", function () {
-      host.classList.add("sequenced");
-      // opacity (not autoAlpha): hidden doors must stay focusable and readable by screen readers.
-      gsap.set(slots.slice(1), { opacity: 0, y: 70 });
-
-      // Arrival: heading and first door rise into place while the hero scrolls away.
-      gsap.timeline({ scrollTrigger: { trigger: host, start: "top 85%", end: "top top", scrub: 0.5 } })
-        .fromTo(host.querySelector(".doors-head"), { y: 70, opacity: 0 }, { y: 0, opacity: 1, ease: "power1.out" }, 0)
-        .fromTo(stage, { y: 130, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, ease: "power1.out" }, 0.1);
-
-      function syncState() {
-        var t = tl.time();
-        var idx = t >= 2.7 ? 3 : t >= 1.7 ? 2 : t >= 0.7 ? 1 : 0;
-        var lineup = t >= 4.1;
-        host.dataset.active = fields[idx].id;
-        host.classList.toggle("lineup", lineup);
-        slots.forEach(function (s, i) { s.classList.toggle("is-active", lineup || i === idx); });
-      }
-
-      // Lineup geometry, measured from untransformed layout (offset* ignore transforms).
-      function geo(i) {
-        var d = doors[i];
-        var colW = stage.clientWidth / n;
-        var targetH = Math.min(stage.clientHeight * 0.78, (colW - 28) * (d.offsetHeight / d.offsetWidth));
-        var s = targetH / d.offsetHeight;
-        var cx = colW * (i + 0.5), cy = stage.clientHeight - targetH / 2;
-        return { x: cx - (d.offsetLeft + d.offsetWidth / 2), y: cy - (d.offsetTop + d.offsetHeight / 2), s: s };
-      }
-
-      var tl = gsap.timeline({
-        defaults: { ease: "power2.inOut" },
-        onUpdate: syncState, // on the timeline, so state follows the scrub catch-up, not just scroll events
-        scrollTrigger: {
-          trigger: host, start: "top top", end: "+=450%", pin: true, scrub: 0.6,
-          invalidateOnRefresh: true
-        }
-      });
-
-      // Each door swings open onto its lit room, then the next one rises into place.
-      for (var i = 1; i < n; i++) {
-        tl.to(leaves[i - 1], { rotationY: -100, duration: 0.7 }, i - 0.85)
-          .to(slots[i - 1], { opacity: 0, y: -70, scale: 1.06, duration: 0.5 }, i - 0.45)
-          .to(slots[i], { opacity: 1, y: 0, duration: 0.6 }, i - 0.45);
-      }
-      tl.to(sums[n - 1], { opacity: 0, y: 30, duration: 0.35 }, 3.5) // y, not x: x pushed past the viewport edge
-        .set(sums.slice(0, n - 1), { opacity: 0 }, 3.6)
-        .to(slots, { opacity: 1, y: 0, scale: 1, duration: 0.55 }, 3.6)
-        .to(leaves, { rotationY: 0, duration: 0.55 }, 3.6);
-      doors.forEach(function (d, i) {
-        tl.to(d, {
-          x: function () { return geo(i).x; }, y: function () { return geo(i).y; },
-          scale: function () { return geo(i).s; }, transformOrigin: "50% 50%", duration: 0.8
-        }, 3.6 + i * 0.07);
-      });
-      tl.to({}, { duration: 1.0 }); // hold the lineup so visitors can pick a door
-      syncState();
-
-      // Keyboard: focusing a door scrolls the pin to that door's moment so it is visible.
-      var onFocus = doors.map(function (d, i) {
-        var fn = function () {
-          var st = tl.scrollTrigger;
-          if (!st || host.classList.contains("lineup")) return;
-          var target = st.start + (i / tl.duration()) * (st.end - st.start) + 2;
-          PF.jumpTo ? PF.jumpTo(target) : window.scrollTo({ top: target, behavior: "auto" });
-        };
-        d.addEventListener("focus", fn);
-        return fn;
-      });
-
-      return function () {
-        doors.forEach(function (d, i) { d.removeEventListener("focus", onFocus[i]); });
-        slots.forEach(function (s) { s.classList.remove("is-active"); });
-        host.classList.remove("sequenced", "lineup");
-      };
-    });
-
+    if (!anim) return;
+    reveal(cols, row);
     // boot may run after "load" already fired (it waits for GSAP), so refresh now in that case.
     if (document.readyState === "complete") window.ScrollTrigger.refresh();
     else window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });

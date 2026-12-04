@@ -1,19 +1,7 @@
-"""Display name, smooth scrolling (Lenis), layered hero and 3D doors."""
+"""Display name, smooth scrolling (Lenis), layered hero and anchor glides."""
 
 ANIM = "document.documentElement.classList.contains('anim')"
 SMOOTH = "document.documentElement.classList.contains('lenis')"
-LEAF = "#doors a.door[data-field=\"%s\"] .door-leaf"
-ROT = "sel => Number(window.gsap.getProperty(document.querySelector(sel), 'rotationY'))"
-
-
-def scroll_pin_to(page, time):
-    """Scroll so the pinned doors timeline sits at `time` (timeline units)."""
-    page.evaluate("""t => {
-      const st = ScrollTrigger.getAll().find(s => s.pin);
-      const y = st.start + (t / st.animation.duration()) * (st.end - st.start);
-      window.PF.lenis ? window.PF.lenis.scrollTo(y, {immediate: true, force: true}) : window.scrollTo(0, y);
-    }""", time)
-    page.wait_for_timeout(1300)
 
 
 def open_home(page, site):
@@ -83,54 +71,6 @@ def test_hero_layers_separate_on_scroll(page, site):
 def test_hero_has_no_horizontal_overflow(page, site):
     open_home(page, site)
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-
-
-def test_doors_have_depth(page, site):
-    page.goto(site("index.html"))
-    assert page.locator("#doors a.door .door-room").count() == 4
-    assert page.locator("#doors a.door .door-leaf > .door-panel").count() == 4
-    assert page.evaluate("getComputedStyle(document.querySelector('#doors a.door')).perspective") != "none"
-
-
-def test_door_swings_open_between_rooms(page, site):
-    open_home(page, site)
-    scroll_pin_to(page, 0.0)
-    assert abs(page.evaluate(ROT, LEAF % "finance")) < 3
-    scroll_pin_to(page, 0.65)
-    assert page.evaluate(ROT, LEAF % "finance") < -30
-
-
-def test_doors_closed_again_in_lineup(page, site):
-    open_home(page, site)
-    scroll_pin_to(page, 5.2)
-    for f in ["finance", "data", "audit-ai", "leadership"]:
-        assert abs(page.evaluate(ROT, LEAF % f)) < 3, f
-
-
-def test_door_click_opens_then_navigates(page, site):
-    open_home(page, site)
-    page.evaluate("PF.navigate = h => { window.__nav = h; }")
-    scroll_pin_to(page, 0.0)
-    page.locator('#doors a.door[data-field="finance"]').click()
-    page.wait_for_function("window.__nav === 'finance.html'", timeout=3000)
-    assert page.evaluate(ROT, LEAF % "finance") < -60
-    assert page.locator(".door-veil").count() == 1
-    page.evaluate("window.dispatchEvent(new PageTransitionEvent('pageshow', {persisted: true}))")
-    page.wait_for_timeout(100)
-    assert abs(page.evaluate(ROT, LEAF % "finance")) < 3
-    assert not page.evaluate("!!(PF.lenis && PF.lenis.isStopped)")
-
-
-def test_refresh_mid_page_keeps_pin_position(page, site):
-    """Resize / back-forward cache refresh while scrolled must not move the pinned doors."""
-    open_home(page, site)
-    page.wait_for_function(SMOOTH)
-    scroll_pin_to(page, 0.0)
-    start = "ScrollTrigger.getAll().find(s => s.pin).start"
-    before = page.evaluate(start)
-    page.evaluate("ScrollTrigger.refresh()")
-    page.wait_for_timeout(300)
-    assert abs(page.evaluate(start) - before) < 5, (before, page.evaluate(start))
 
 
 SAMPLE = """() => { window.__ys = []; const t0 = performance.now();
