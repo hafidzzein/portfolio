@@ -15,3 +15,55 @@
 .room-detail .item-img { max-height: 60vh; object-fit: contain; }
 .room-detail h3 { font-size: clamp(20px, 3vw, 26px); font-weight: 800; margin-bottom: 8px; }
 .room-detail .cred-link { display: inline-block; }
+
+/* ---------- Data: SQL Lab (takes the monitor's place in the project card) ---------- */
+.project-card.has-lab { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.project-card.has-lab .desc { max-width: 75ch; }
+.sql-lab { min-width: 0; }
+.sql-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.sql-tabs [role="tab"] {
+  flex: none; padding: 8px 14px; cursor: pointer; font: 500 14px var(--font-body);
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+}
+.sql-tabs [role="tab"]:hover { border-color: var(--gold); }
+.sql-tabs [role="tab"][aria-selected="true"] {
+  color: #fff; background: var(--c-data); border-color: color-mix(in srgb, var(--c-data) 55%, var(--text));
+}
+.sql-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
+.sql-code {
+  margin: 0; padding: 16px; min-height: calc(14.4em + 34px); /* the longest query has 9 lines */
+  font: 13px/1.6 Consolas, "Cascadia Mono", ui-monospace, monospace; white-space: pre-wrap; overflow-wrap: anywhere;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px;
+}
+.sql-title { font-size: 16px; font-weight: 700; line-height: 1.3; margin-bottom: 4px; }
+.sql-note { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+.sql-bars { display: grid; gap: 12px; }
+.sql-row { display: grid; grid-template-columns: 130px minmax(0, 1fr) 46px; gap: 10px; align-items: center; font-size: 13px; }
+.sql-row .lbl { line-height: 1.3; }
+.sql-row .lbl small { display: block; color: var(--muted); font-size: 11px; }
+.sql-row .val { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.sql-row .track { position: relative; height: 18px; border-radius: 4px; background: color-mix(in srgb, var(--line) 50%, transparent); }
+.sql-row .fill {
+  position: absolute; top: 0; bottom: 0; background: var(--gold); border-radius: 0 4px 4px 0;
+  transform-origin: left; transition: transform .35s var(--ease);
+}
+.sql-row .fill.neg { background: var(--c-data); border-radius: 4px 0 0 4px; transform-origin: right; }
+[data-theme="dark"] .sql-row .fill.neg { background: #b98ad6; } /* the door purple is too dim on dark */
+.sql-row .zero { position: absolute; top: -4px; bottom: -4px; left: 50%; width: 2px; margin-left: -1px; background: var(--muted); }
+.sql-takeaway {
+  margin-top: 18px; padding: 12px 14px; font-size: 14px; border-left: 3px solid var(--gold); border-radius: 0 10px 10px 0;
+  background: color-mix(in srgb, var(--gold) 8%, transparent); transition: opacity .35s;
+}
+/* While the query types: empty bars, takeaway held back (it keeps its space). Only set when animation is on. */
+.sql-lab.is-running .fill { transform: scaleX(0); transition: none; }
+.sql-lab.is-running .sql-takeaway { opacity: 0; transition: none; }
+.sql-lab.is-running .sql-code::after { content: "▍"; color: var(--gold); }
+@media (max-width: 999px) {
+  .sql-panel { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  /* One swipeable row of questions; the padding leaves room for the focus ring. */
+  .sql-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 5px; margin: -5px -5px 13px; }
+  .sql-code { padding: 12px 10px; font-size: 11px; min-height: calc(14.4em + 26px); } /* 11px keeps most lines unbroken */
+  .sql-row { grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 8px; }
+}

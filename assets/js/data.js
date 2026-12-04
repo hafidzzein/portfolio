@@ -159,8 +159,7 @@
                 rows: [["Social connectedness", "SCS", -0.54], ["Acculturative stress", "ASISS", 0.41]],
                 takeaway: "Social connectedness has the strongest link (r = −0.54): more connected students report less depression. Correlation, not causation."
               }
-            ],
-            image: { src: "assets/img/sql-mental-health.svg", alt: "Bar chart of correlation with depression score among 201 international students: social connectedness r = −0.54, acculturative stress r = +0.41" }
+            ]
           },
           cert("Microsoft Excel VBA Training Program", "Decision Support System Laboratory, UNDIP", "Nov 2026", "Excel automation with VBA.", ["Excel", "VBA"], null, "dss-excel-vba.jpg"),
           cert("Intermediate SQL", "DataCamp", "Sep 2026", "Filtering, aggregation and grouping in SQL.", ["SQL"], DC + "2328a1ef360749b0dbf7964e088eff20e18b97c3", "datacamp-intermediate-sql.png"),

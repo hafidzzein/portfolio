@@ -111,3 +111,24 @@ test("openDetail replaces the content when another item is opened", () => {
   dlg.close();
   btn.remove();
 });
+
+test("SQL lab escapes data, on load and after switching tabs", () => {
+  window.__xss = 0;
+  const q = n => ({ question: "Q" + n + EVIL, sql: "SELECT '" + n + "' <b>" + EVIL, title: "T" + EVIL, note: "N" + EVIL,
+    scale: "0-100", rows: [["L" + EVIL, "S" + EVIL, 10]], takeaway: "K" + EVIL });
+  const host = mount("field");
+  host.innerHTML = PF.rooms.sqlLab.html({ lab: [q(1), q(2)] });
+  PF.rooms.sqlLab.wire(host);
+  const check = n => {
+    assert(!host.querySelector("img, b"), "markup injected on tab " + n);
+    assertEqual([".sql-title", ".sql-note", ".sql-takeaway", ".lbl small"].map(s => host.querySelector(s).textContent),
+      ["T", "N", "K", "S"].map(c => c + EVIL));
+    assertEqual(host.querySelector("[role=tab][aria-selected=true]").textContent, "Q" + n + EVIL);
+  };
+  check(1);
+  assertEqual(host.querySelector(".sql-code").textContent, q(1).sql);
+  host.querySelectorAll("[role=tab]")[1].click();
+  check(2);
+  assertEqual(host.querySelector(".sql-code").textContent, q(2).sql);
+  host.innerHTML = "";
+});

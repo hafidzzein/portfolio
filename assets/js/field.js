@@ -14,9 +14,17 @@
     return '<a class="btn-gold" href="' + lib.esc(link) + '" target="_blank" rel="noopener">' + text + ' <span aria-hidden="true">↗</span></a>';
   }
 
+  function monitorHTML(it) {
+    var shows = it.image && !PF.lib.isPlaceholder(it.image.src);
+    return '<div class="monitor" aria-hidden="' + (shows ? "false" : "true") + '">' +
+      '<div class="monitor-screen">' + PF.rooms.imageHTML(it.image, "monitor-img") + "</div>" +
+      '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
+    "</div>";
+  }
+
   function projectCard(it) {
     var lib = PF.lib;
-    return '<article class="project-card" data-kind="project" data-item>' +
+    return '<article class="project-card' + (it.lab ? " has-lab" : "") + '" data-kind="project" data-item>' +
       '<div class="project-info">' +
         '<p class="kind">Project</p>' +
         "<h3>" + lib.textOrPh(it.title) + "</h3>" +
@@ -26,10 +34,7 @@
         tagsHTML(it.tags) +
         '<div class="project-actions">' + linkHTML(it.link, "View project") + "</div>" +
       "</div>" +
-      '<div class="monitor" aria-hidden="' + (it.image && !lib.isPlaceholder(it.image.src) ? "false" : "true") + '">' +
-        '<div class="monitor-screen">' + PF.rooms.imageHTML(it.image, "monitor-img") + "</div>" +
-        '<span class="monitor-neck"></span><span class="monitor-base"></span>' +
-      "</div>" +
+      (it.lab ? PF.rooms.sqlLab.html(it) : monitorHTML(it)) +
     "</article>";
   }
 
@@ -87,6 +92,7 @@
         '<a class="next-door" href="' + lib.esc(next.page) + '">Next door: ' + lib.esc(next.label) + ' <span aria-hidden="true">→</span></a>' +
       "</div>";
 
+    PF.rooms.sqlLab.wire(host);
     attractions.forEach(function (a) {
       PF.rooms.wire(a.kind, host.querySelector('[data-section="' + a.key + '"]'), f, a.items);
     });
