@@ -56,7 +56,7 @@
     var footer = document.querySelector(".site-footer");
     if (footer) {
       var links = data.person.links || {};
-      var social = [["LinkedIn", links.linkedin], ["GitHub", links.github]].filter(function (l) { return !!l[1]; }).map(function (l) {
+      var social = [["LinkedIn", links.linkedin], ["Instagram", links.instagram], ["GitHub", links.github]].filter(function (l) { return !!l[1]; }).map(function (l) {
         return '<a href="' + PF.lib.esc(l[1]) + '" target="_blank" rel="noopener">' + l[0] + ' <span aria-hidden="true">↗</span></a>';
       }).join("");
       footer.innerHTML = '<div class="container footer-inner"><span>© 2026 ' + PF.lib.esc(data.person.name) +

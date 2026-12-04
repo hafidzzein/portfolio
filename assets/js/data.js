@@ -37,9 +37,10 @@
       about: {
         title: "Turning numbers into",
         titleEm: "clear decisions",
-        text: "I'm Ahmad Hafidz Zein, an accounting student at Universitas Diponegoro in Semarang. I work across four areas: market and company analysis with Bloomberg training, data work in SQL, Python, R and Excel VBA, accounting and auditing with practical AI skills, and organising events as a secretary at EECC FEB UNDIP."
+        text: "I'm Zein, an accounting student at Universitas Diponegoro in Semarang. I work across four areas: market and company analysis with Bloomberg training, data work in SQL, Python, R and Excel VBA, accounting and auditing with practical AI skills, and organising events as a secretary at EECC FEB UNDIP."
       },
       headline: "Accounting Student @ UNDIP · Aspiring Financial & Business Analyst",
+      lead: "Accounting Student @ UNDIP",
       location: "Semarang, Indonesia",
       timeZone: "Asia/Jakarta",
       roles: ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"],
@@ -50,6 +51,7 @@
       links: {
         linkedin: "https://www.linkedin.com/in/hafidzzeinn",
         github: "https://github.com/hafidzzein",
+        instagram: "https://www.instagram.com/hafidzzein_/",
         email: null /* sengaja disembunyikan; isi alamat untuk menampilkannya */
       }
     },

@@ -21,26 +21,30 @@
       '<div class="container hero-grid">' +
         '<div class="hero-copy">' +
           '<p class="sec-label" data-hero-in><span>01</span> / Portfolio \'26</p>' +
-          '<h1 class="serif" data-hero-in>' + lib.esc(p.name) + "</h1>" +
+          '<h1 class="serif" data-hero-in>Hi, I\'m ' + lib.esc(p.shortName) + ".</h1>" +
           '<p class="hero-role" data-hero-in>Aspiring ' +
             '<span class="role-wrap"><span class="role-card serif" aria-hidden="true">' + lib.esc(p.roles[0]) + "</span>" +
             '<span class="visually-hidden">' + lib.esc(p.roles.join(", ")) + "</span></span>" +
             ' <span class="hero-city">· ' + lib.esc(city) + ", Indonesia</span></p>" +
-          '<p class="hero-lead" data-hero-in>' + lib.esc(p.headline) + "</p>" +
+          '<p class="hero-lead" data-hero-in>' + lib.esc(p.lead || p.headline) + "</p>" +
           '<div class="hero-ctas" data-hero-in>' +
             '<a class="btn-gold" href="#contact">Let\'s talk <span aria-hidden="true">→</span></a>' +
             '<a class="btn-ghost" href="#doors">See my work</a>' +
           "</div>" +
-          '<p class="hero-socials" data-hero-in>' + social("linkedin", "LinkedIn", p.links.linkedin) + social("github", "GitHub", p.links.github) + "</p>" +
+          '<p class="hero-socials" data-hero-in>' + social("linkedin", "LinkedIn", p.links.linkedin) + social("instagram", "Instagram", p.links.instagram) + social("github", "GitHub", p.links.github) + "</p>" +
         "</div>" +
-        '<div class="hero-visual" data-hero-in>' +
+        '<div class="hero-visual" data-hero-in><div class="hang-drift"><div class="hang">' +
+          '<span class="strap" aria-hidden="true"></span><span class="clip" aria-hidden="true"></span><span class="ring" aria-hidden="true"></span>' +
           '<button class="photo-card' + (p.photo.tint ? " is-tinted" : "") + '" type="button" aria-pressed="false" aria-label="Show photo in monochrome">' +
-            photo +
-            '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
-            '<span class="tag tag-tr">01 · Portrait</span>' +
-            '<span class="tag tag-bottom">Click for monochrome</span>' +
+            '<span class="slot" aria-hidden="true"></span>' +
+            '<span class="photo-frame">' +
+              photo +
+              '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
+              '<span class="tag tag-tr">01 · Portrait</span>' +
+              '<span class="tag tag-bottom">Click for monochrome</span>' +
+            "</span>" +
           "</button>" +
-        "</div>" +
+        "</div></div></div>" +
       "</div>" +
       '<div class="container hero-foot" data-hero-in><span>Scroll to explore ↓</span></div>';
 
@@ -94,7 +98,7 @@
       })
         .to(q(".hero-copy"), { y: -140 }, 0)
         .to(q(".hero-copy"), { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.05)
-        .to(q(".photo-card"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
+        .to(q(".hang-drift"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
         .to(q(".hero-mark"), { x: -220, y: 150 }, 0)
         .to(q(".hero-foot span"), { opacity: 0, duration: 0.2 }, 0);
     });
@@ -364,14 +368,15 @@
           '<p class="sec-label"><span>06</span> / Contact</p>' +
           '<h2 class="display">Let\'s build something <span class="serif">together</span>.</h2>' +
           '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
-          '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.name) + ' on LinkedIn">' +
+          '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
             '<span class="pass-meta">Collaboration pass · \'26</span>' +
-            '<span class="pass-name serif">' + lib.esc(p.name) + "</span>" +
+            '<span class="pass-name serif">' + lib.esc(p.shortName) + "</span>" +
             '<span class="pass-meta">Accounting @ UNDIP</span>' +
             '<span class="pass-meta">' + lib.esc(p.location) + "</span>" +
           "</a>" +
           '<div class="contact-links">' +
             '<a class="btn-gold" data-contact="linkedin" href="' + lib.esc(links.linkedin) + '"' + out + '>Connect on LinkedIn <span aria-hidden="true">↗</span></a>' +
+            '<a class="btn-ghost" data-contact="instagram" href="' + lib.esc(links.instagram) + '"' + out + '>Instagram <span aria-hidden="true">↗</span></a>' +
             '<a class="btn-ghost" data-contact="github" href="' + lib.esc(links.github) + '"' + out + '>GitHub <span aria-hidden="true">↗</span></a>' +
             email + cv +
           "</div>" +

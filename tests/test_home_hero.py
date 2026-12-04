@@ -5,7 +5,7 @@ ROLES = ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"]
 
 def test_hero_texts(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#hero h1").inner_text().strip() == "Ahmad Hafidz Zein"
+    assert page.locator("#hero h1").inner_text().strip() == "Hi, I'm Zein."
     assert page.locator("#hero .hero-role").inner_text().strip().startswith("Aspiring")
     assert page.locator(".role-card").inner_text().strip() in ROLES
     assert page.locator("#hero a.btn-gold").get_attribute("href") == "#contact"
@@ -65,8 +65,11 @@ FILTER = "getComputedStyle(document.querySelector('#hero img.hero-photo')).filte
 def test_photo_toggles_monochrome(page, site):
     page.goto(site("index.html"))
     card = page.locator("#hero .photo-card")
+    card.hover(force=True)  # it sways on its strap until the pointer rests on it
+    page.mouse.move(5, 5)
     assert card.get_attribute("aria-pressed") == "false"
     assert "sepia" in page.evaluate(FILTER)  # the source photo is already black and white, so it starts tinted
+    card.hover(force=True)
     card.click()
     assert card.get_attribute("aria-pressed") == "true"
     assert "is-mono" in card.get_attribute("class")
@@ -83,7 +86,7 @@ def test_photo_toggles_monochrome(page, site):
 def test_click_back_to_color_shows_color_while_still_hovered(page, site):
     page.goto(site("index.html"))
     card = page.locator("#hero .photo-card")
-    card.hover()
+    card.hover(force=True)
     page.wait_for_function(FILTER + " === 'grayscale(1)'", timeout=2000)  # hover previews monochrome
     card.click()
     card.click()
@@ -95,3 +98,42 @@ def test_photo_toggle_without_gsap(offline_page, site):
     card = offline_page.locator("#hero .photo-card")
     card.click()
     assert card.get_attribute("aria-pressed") == "true"
+
+
+IG = "https://www.instagram.com/hafidzzein_/"
+
+
+def test_instagram_in_hero_closing_and_footer(page, site):
+    page.goto(site("index.html"))
+    for sel in ["#hero a[data-social=instagram]", "#contact a[data-contact=instagram]", ".site-footer a[href='%s']" % IG]:
+        a = page.locator(sel)
+        assert a.count() == 1, sel
+        assert a.get_attribute("href") == IG and a.get_attribute("target") == "_blank", sel
+
+
+def test_nickname_is_used_up_front(page, site):
+    page.goto(site("index.html"))
+    assert page.locator("#contact .pass-name").text_content() == "Zein"
+    assert page.locator("#about .about-text").text_content().startswith("I'm Zein, ")
+    lead = page.locator("#hero .hero-lead").text_content()
+    assert lead == "Accounting Student @ UNDIP", lead  # "Aspiring" is already on the line above
+
+
+def test_photo_hangs_on_a_strap(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_function("document.documentElement.classList.contains('anim')")
+    hang = page.locator("#hero .hang")
+    for part in [".strap", ".clip", ".ring", ".photo-card .slot"]:
+        assert hang.locator(part).count() == 1, part
+    strap = hang.locator(".strap").bounding_box()
+    card = hang.locator(".photo-card").bounding_box()
+    assert strap["y"] < card["y"] - 60, (strap, card)  # it comes down from above the card
+    assert page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") != "none"
+    page.locator("#hero .photo-card").hover(force=True)
+    assert "paused" in page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationPlayState")
+
+
+def test_strap_still_under_reduced_motion(reduced_page, site):
+    reduced_page.goto(site("index.html"))
+    reduced_page.wait_for_timeout(900)
+    assert reduced_page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") == "none"

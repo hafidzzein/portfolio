@@ -16,7 +16,8 @@ def test_each_field_page_renders(page, site, fid, label, n_items):
     backs = page.locator("a.back-to-doors")
     assert backs.count() == 2
     assert backs.first.get_attribute("href") == "index.html#doors"
-    assert "Back to the doors" in backs.first.inner_text()
+    assert "Back to the rooms" in backs.first.inner_text()
+    assert "door" not in page.locator("main").inner_text().lower()
     page.wait_for_timeout(300)
     assert page.console_errors == []
 

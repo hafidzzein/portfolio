@@ -11,6 +11,7 @@ def open_home(page, site):
 
 def test_display_name_is_zein(page, site):
     page.goto(site("index.html"))
+    assert page.locator("#hero h1").inner_text().strip() == "Hi, I'm Zein."
     assert page.locator(".nav-logo").inner_text().strip() == "Zein"
     page.goto(site("finance.html"))
     assert page.locator(".nav-logo").inner_text().strip() == "Zein"
@@ -54,7 +55,7 @@ def test_no_smooth_scroll_on_touch(mobile_page, site):
 def test_hero_layers_separate_on_scroll(page, site):
     open_home(page, site)
     page.wait_for_timeout(1300)  # entrance animation
-    get = """() => ({copy: gsap.getProperty('#hero .hero-copy', 'y'), photo: gsap.getProperty('#hero .photo-card', 'y'),
+    get = """() => ({copy: gsap.getProperty('#hero .hero-copy', 'y'), photo: gsap.getProperty('#hero .hang-drift', 'y'),
                      mark: gsap.getProperty('#hero .hero-mark', 'x'),
                      op: Number(getComputedStyle(document.querySelector('#hero .hero-copy')).opacity)})"""
     page.evaluate("PF.lenis ? PF.lenis.scrollTo(500, {immediate: true, force: true}) : scrollTo(0, 500)")

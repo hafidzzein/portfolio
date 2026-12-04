@@ -62,7 +62,7 @@
     var projects = f.items.filter(function (i) { return i.kind === "project"; });
     var certs = f.items.filter(function (i) { return i.kind === "cert"; });
     var roles = f.items.filter(function (i) { return i.kind === "role"; });
-    var back = '<a class="back-to-doors" href="index.html#doors"><span aria-hidden="true">←</span> Back to the doors</a>';
+    var back = '<a class="back-to-doors" href="index.html#doors"><span aria-hidden="true">←</span> Back to the rooms</a>';
     var attractions = [];
     // One section of certificates or roles: the room's attraction for f.display[key] if there is one, else the grid.
     var section = function (key, title, items) {
@@ -79,7 +79,7 @@
     host.innerHTML =
       '<section class="field-hero" style="--door:' + lib.esc(f.doorColor) + '">' +
         '<div class="container">' + back +
-          '<p class="eyebrow">Behind door 0' + (idx + 1) + " / 0" + n + "</p>" +
+          '<p class="eyebrow">Room 0' + (idx + 1) + " / 0" + n + "</p>" +
           "<h1>" + lib.esc(f.label) + "</h1>" +
           '<p class="field-summary">' + lib.esc(f.summary) + "</p>" +
           '<ul class="chips">' + f.highlights.map(function (h) { return "<li>" + lib.esc(h) + "</li>"; }).join("") + "</ul>" +
@@ -89,7 +89,7 @@
       section("certs", "Certificates", certs) +
       section("roles", "Experience", roles) +
       '<div class="container field-foot">' + back +
-        '<a class="next-door" href="' + lib.esc(next.page) + '">Next door: ' + lib.esc(next.label) + ' <span aria-hidden="true">→</span></a>' +
+        '<a class="next-door" href="' + lib.esc(next.page) + '">Next room: ' + lib.esc(next.label) + ' <span aria-hidden="true">→</span></a>' +
       "</div>";
 
     PF.rooms.sqlLab.wire(host);
