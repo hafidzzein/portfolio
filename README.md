@@ -57,6 +57,19 @@ Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit 
 
 Proyek SQL di bidang Data punya `lab`: daftar pertanyaan untuk **SQL Lab** di dalam kartu proyek. Tiap entri berisi `question` (tab), `sql`, `title`, `note`, `scale` (`"0-100"` atau `"-1..1"`), `rows` (`[label, keterangan, nilai]`), dan `takeaway`. Query dan angkanya harus sama dengan README repo proyek. Proyek tanpa `lab` menampilkan gambar dari isian `image` di bingkai monitor.
 
+## Impor dari LinkedIn
+
+1. Di LinkedIn: **Settings & Privacy → Data privacy → Get a copy of your data**, pilih data sertifikat dan posisi.
+2. Taruh `Certifications.csv` dan `Positions.csv` di folder **di luar project**, misalnya `Downloads\linkedin`.
+3. Jalankan:
+   ```powershell
+   python tools/import_linkedin.py "$HOME\Downloads\linkedin"
+   ```
+4. Untuk tiap item baru, pilih ruangannya, lewati (`s`), atau berhenti (`q`). Link verifikasi hanya dipasang kalau kamu jawab `y` setelah membukanya dan memastikan tidak ada data pribadi.
+5. Cek halamannya di browser, lalu commit dan push seperti biasa.
+
+Hasil impor masuk ke `assets/js/data.linkedin.js` (`data.js` tidak diubah). Untuk membatalkan atau mengubah item impor, edit file itu lalu jalankan `python tools/bump_version.py`. Item yang dilewati diingat di `.linkedin-skip.json`; hapus file itu supaya ditawarkan lagi. Gambar sertifikat dan timeline tetap ditambah manual.
+
 ## Cara menjalankan tes
 
 Butuh Python 3 dengan pytest dan Playwright:

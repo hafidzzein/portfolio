@@ -150,3 +150,19 @@ test("gantt takes its months from the roles, across a new year, and escapes data
   assert(host.querySelector(".gantt-detail").textContent.includes("R1"), "detail missing the clicked role");
   assert(!window.__xss && !host.querySelector("img"), "data injected into the chart");
 });
+
+test("mergeImported puts new items first and ignores broken ones", () => {
+  const data = { fields: [{ id: "a", items: [{ kind: "project", title: "P" }, { kind: "cert", title: "Old" }] }] };
+  const cert = (title, extra) => ({ field: "a", item: Object.assign({ kind: "cert", title: title, org: "O", date: "D", desc: "" }, extra) });
+  PF.lib.mergeImported(data, [
+    cert("One", { link: "javascript:alert(1)" }), cert("Two", { link: "https://x.test/y" }),
+    cert("Bad", { link: "https://klc2.kemenkeu.go.id/z" }),
+    { field: "nope", item: { kind: "cert", title: "Lost" } },
+    { field: "a", item: { kind: "role", title: "NoMonths" } },
+    { field: "a", item: { kind: "role", title: "Job", start: "2027-01", end: "2027-02" } }, null
+  ]);
+  const items = data.fields[0].items;
+  assertEqual(items.map(i => i.title), ["P", "One", "Two", "Bad", "Old", "Job"]);
+  assertEqual(items.slice(1, 4).map(i => i.link), [null, "https://x.test/y", null]);
+  assertEqual([items[1].image, items[1].tags, items[1].code], [null, [], null]);
+});

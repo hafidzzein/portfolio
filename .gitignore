@@ -6,5 +6,10 @@ __pycache__/
 *.mpeg
 .claude/
 
+# Impor LinkedIn: daftar item yang dilewati; ekspor CSV tidak boleh ikut ter-push
+.linkedin-skip.json
+Certifications.csv
+Positions.csv
+
 # Video promo (berkas besar, tidak ikut website)
 promo-video/

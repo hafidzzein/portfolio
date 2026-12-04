@@ -64,7 +64,28 @@
 
   function textOrPh(v) { return isPlaceholder(v) ? ph(v.label, "ph-inline") : esc(v); }
 
+  /* Items written by tools/import_linkedin.py. New ones go above the field's items of the same kind;
+     anything the page cannot draw (unknown field, a role without months) is ignored. */
+  function mergeImported(data, entries) {
+    var added = [];
+    (entries || []).forEach(function (e) {
+      var field = e && fieldById(data, e.field), it = e && e.item;
+      if (!field || !it || !it.title) return;
+      var month = /^\d{4}-\d{2}$/;
+      if (it.kind !== "cert" && !(it.kind === "role" && month.test(it.start) && month.test(it.end))) return;
+      var link = /^https:\/\//.test(it.link) && it.link.indexOf("klc2.kemenkeu.go.id") < 0 ? it.link : null;
+      added.push({ field: field, item: { kind: it.kind, title: it.title, org: it.org || "", date: it.date || "", desc: it.desc || "",
+        tags: it.tags || [], link: link, image: null, code: it.code || null, start: it.start, end: it.end } });
+    });
+    // Back to front, so a block of new items keeps its own order.
+    added.reverse().forEach(function (a) {
+      var items = a.field.items, i = items.findIndex(function (x) { return x.kind === a.item.kind; });
+      items.splice(i < 0 ? items.length : i, 0, a.item);
+    });
+  }
+
   PF.lib = {
+    mergeImported: mergeImported,
     esc: esc, ph: ph, textOrPh: textOrPh,
     PH: PH, isPlaceholder: isPlaceholder, listPlaceholders: listPlaceholders,
     groupTimelineByYear: groupTimelineByYear, formatClock: formatClock,

@@ -28,6 +28,8 @@ def _make_page(browser, block_cdn=False, **ctx_opts):
     ctx = browser.new_context(**ctx_opts)
     if block_cdn:
         ctx.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+    # Imported LinkedIn items change with every import, so the site tests run without them.
+    ctx.add_init_script("window.PF_NO_LINKEDIN = true")
     page = ctx.new_page()
     page.set_default_timeout(5000)
     page.set_default_navigation_timeout(20000)  # fonts + GSAP come from CDNs; slow networks must not flake
