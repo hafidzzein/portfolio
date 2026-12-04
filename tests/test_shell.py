@@ -31,7 +31,7 @@ def test_mobile_nav_toggle(mobile_page, site):
 
 def test_home_sections_in_order(page, site):
     page.goto(site("index.html"))
-    ids = page.evaluate("[...document.querySelectorAll('main > section')].map(s => s.id)")
+    ids = page.evaluate("[...document.querySelectorAll('main section[id]')].map(s => s.id)")
     assert ids == ["hero", "stats", "about", "doors", "story", "contact"]
     style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
         e.className = 'serif'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
