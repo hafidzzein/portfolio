@@ -33,6 +33,12 @@
     person: {
       name: "Ahmad Hafidz Zein",
       shortName: "Zein",
+      handle: "@hafidzzeinn",
+      about: {
+        title: "Turning numbers into",
+        titleEm: "clear decisions",
+        text: "I'm Ahmad Hafidz Zein, an accounting student at Universitas Diponegoro in Semarang. I work across four areas: market and company analysis with Bloomberg training, data work in SQL, Python, R and Excel VBA, accounting and auditing with practical AI skills, and organising events as a secretary at EECC FEB UNDIP."
+      },
       headline: "Accounting Student @ UNDIP · Aspiring Financial & Business Analyst",
       location: "Semarang, Indonesia",
       timeZone: "Asia/Jakarta",

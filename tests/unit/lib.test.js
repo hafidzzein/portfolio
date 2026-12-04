@@ -31,3 +31,29 @@ test("fieldById finds and misses", () => {
   assertEqual(PF.lib.fieldById(d, "data"), {id: "data"});
   assertEqual(PF.lib.fieldById(d, "nope"), undefined);
 });
+
+test("itemTime reads the last month of a date, a role's end, or -1", () => {
+  const T = PF.lib.itemTime;
+  assertEqual(T({kind: "cert", date: "Sep 2026"}), 2026 * 12 + 8);
+  assertEqual(T({kind: "cert", date: "Mar 2026 – May 2026"}), 2026 * 12 + 4);
+  assertEqual(T({kind: "role", end: "2025-11", date: "x"}), 2025 * 12 + 10);
+  assertEqual(T({kind: "cert", date: "soon"}), -1);
+});
+test("homeStats counts the site data", () => {
+  const s = PF.lib.homeStats(window.PORTFOLIO);
+  assertEqual(s.map(x => x.value), [32, 4, 9, 4]);
+  assertEqual(s.map(x => x.label), ["Certificates", "Bloomberg certifications", "Roles & committees", "Fields of work"]);
+});
+test("roomPreview: newest certificate images, else newest roles", () => {
+  const c = (title, date, img) => ({kind: "cert", title, date, image: img ? {src: title} : null});
+  const field = {items: [c("a", "Jan 2025", 1), c("b", "Mar 2026", 1), c("c", "Feb 2026", 0), c("d", "Dec 2025", 1), c("e", "Jul 2024", 1)]};
+  const p = PF.lib.roomPreview(field, 3);
+  assertEqual([p.kind, p.items.map(i => i.title)], ["images", ["b", "d", "a"]]);
+  const r = PF.lib.roomPreview({items: [{kind: "role", title: "old", end: "2025-02"}, {kind: "role", title: "new", end: "2025-11"}]}, 3);
+  assertEqual([r.kind, r.items.map(i => i.title)], ["roles", ["new", "old"]]);
+  const real = id => PF.lib.roomPreview(PF.lib.fieldById(window.PORTFOLIO, id), 3);
+  assertEqual([real("finance").kind, real("finance").items.length, real("leadership").kind], ["images", 3, "roles"]);
+});
+test("fieldCounts counts certificates and roles", () => {
+  assertEqual(PF.lib.fieldCounts(PF.lib.fieldById(window.PORTFOLIO, "finance")), {certs: 6, roles: 4});
+});

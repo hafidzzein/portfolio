@@ -84,7 +84,44 @@
     });
   }
 
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+  /* Sortable month number of an item (year * 12 + month), -1 when it has no readable date. */
+  function itemTime(it) {
+    var end = it.kind === "role" && /^(\d{4})-(\d{2})$/.exec(it.end || "");
+    if (end) return Number(end[1]) * 12 + Number(end[2]) - 1;
+    var found = String(it.date || "").match(/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{4}/g);
+    if (!found) return -1;
+    var last = found[found.length - 1].split(" ");
+    return Number(last[1]) * 12 + MONTHS.indexOf(last[0]);
+  }
+
+  function newest(items) { return items.slice().sort(function (a, b) { return itemTime(b) - itemTime(a); }); }
+
+  function ofKind(field, kind) { return field.items.filter(function (x) { return x.kind === kind; }); }
+
+  function fieldCounts(field) { return { certs: ofKind(field, "cert").length, roles: ofKind(field, "role").length }; }
+
+  function homeStats(data) {
+    var certs = [], roles = 0;
+    data.fields.forEach(function (f) { certs = certs.concat(ofKind(f, "cert")); roles += ofKind(f, "role").length; });
+    return [
+      { value: certs.length, label: "Certificates" },
+      { value: certs.filter(function (c) { return c.org === "Bloomberg"; }).length, label: "Bloomberg certifications" },
+      { value: roles, label: "Roles & committees" },
+      { value: data.fields.length, label: "Fields of work" }
+    ];
+  }
+
+  /* What a room shows of itself on the home page: its newest certificate images, or its newest roles. */
+  function roomPreview(field, n) {
+    var pictured = ofKind(field, "cert").filter(function (c) { return !!c.image; });
+    if (pictured.length) return { kind: "images", items: newest(pictured).slice(0, n) };
+    return { kind: "roles", items: newest(ofKind(field, "role")).slice(0, n) };
+  }
+
   PF.lib = {
+    itemTime: itemTime, fieldCounts: fieldCounts, homeStats: homeStats, roomPreview: roomPreview,
     mergeImported: mergeImported,
     esc: esc, ph: ph, textOrPh: textOrPh,
     PH: PH, isPlaceholder: isPlaceholder, listPlaceholders: listPlaceholders,
