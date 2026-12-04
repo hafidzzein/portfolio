@@ -315,3 +315,61 @@
 
   rooms.ticker = { html: function () { return ""; } };
 })();
+
+/* PF.rooms.workpapers — Audit & AI: every certificate is a numbered workpaper, stamped as it scrolls into
+   view. Without animation the papers are drawn already stamped and the counter starts full. */
+(function () {
+  var PF = (window.PF = window.PF || {});
+  var rooms = (PF.rooms = PF.rooms || {});
+
+  function animated() { return !!(PF.animEnabled && PF.animEnabled()); }
+
+  function paperHTML(it, i, stamped) {
+    var lib = PF.lib;
+    return '<button type="button" class="paper' + (stamped ? " stamped" : "") + '" data-item>' +
+      '<span class="ref">WP-' + String(i + 1).padStart(2, "0") + "</span>" +
+      '<span class="wp-title">' + lib.textOrPh(it.title) + "</span>" +
+      '<span class="wp-meta">' + lib.textOrPh(it.org) + " · " + lib.textOrPh(it.date) + "</span>" +
+      '<span class="tick" aria-hidden="true">✓</span>' +
+      (it.link ? '<span class="stamp">VERIFIED</span>' : '<span class="stamp on-file">ON FILE</span>') +
+    "</button>";
+  }
+
+  // The stamp drops onto the sheet, and the sheet gives a little as it lands.
+  function thud(paper) {
+    var gsap = window.gsap;
+    gsap.fromTo(paper.querySelector(".stamp"), { scale: 2.4, opacity: 0 },
+      { scale: 1, opacity: 1, duration: 0.3, ease: "power4.in", clearProps: "transform,opacity" });
+    gsap.fromTo(paper, { y: 0 },
+      { y: 4, duration: 0.07, delay: 0.3, ease: "power1.out", yoyo: true, repeat: 1, clearProps: "transform" });
+  }
+
+  rooms.workpapers = {
+    html: function (field, items) {
+      var lib = PF.lib, stamped = !animated();
+      return '<div class="workpapers" style="--door:' + lib.esc(field.doorColor) + '">' +
+        '<p class="ledger-top"><span>Workpapers · ' + lib.esc(field.label) + "</span>" +
+          '<span>Vouched <b class="vouched-count">' + (stamped ? items.length : 0) + "</b> / " + items.length + "</span></p>" +
+        '<div class="paper-grid">' + items.map(function (it, i) { return paperHTML(it, i, stamped); }).join("") + "</div>" +
+      "</div>";
+    },
+
+    wire: function (root, field, items) {
+      var papers = root.querySelectorAll(".paper");
+      var count = root.querySelector(".vouched-count");
+      papers.forEach(function (paper, i) {
+        paper.addEventListener("click", function () { rooms.openDetail(items[i], paper); });
+        if (!animated()) return;
+        // A jump past several papers (End key, anchor) still enters each of their triggers.
+        window.ScrollTrigger.create({
+          trigger: paper, start: "top 90%", once: true,
+          onEnter: function () {
+            paper.classList.add("stamped");
+            count.textContent = root.querySelectorAll(".paper.stamped").length;
+            thud(paper);
+          }
+        });
+      });
+    }
+  };
+})();

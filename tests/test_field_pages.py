@@ -202,7 +202,6 @@ def test_sql_lab_fits_the_screen(reduced_page, site, width):
 
 @pytest.mark.parametrize("fid,title,url", [
     ("data", "Intermediate SQL", "https://www.datacamp.com/completed/statement-of-accomplishment/course/2328a1ef360749b0dbf7964e088eff20e18b97c3"),
-    ("audit-ai", "Introduction to Financial Accounting", "https://www.coursera.org/account/accomplishments/verify/EOB0P9RS8HCZ"),
 ])
 def test_certificate_cards_link_to_verification(page, site, fid, title, url):
     page.goto(site(fid + ".html"))
@@ -214,7 +213,7 @@ def test_certificate_cards_link_to_verification(page, site, fid, title, url):
     assert page.locator(".item-card .ph").count() == 0
 
 
-@pytest.mark.parametrize("fid,n_images", [("data", 13), ("audit-ai", 12)])
+@pytest.mark.parametrize("fid,n_images", [("data", 13)])
 def test_certificate_images_load_uncropped(page, site, fid, n_images):
     page.goto(site(fid + ".html"))
     imgs = page.locator(".item-card img.item-img")
@@ -259,6 +258,61 @@ def test_detail_dialog_closes_and_returns_focus(page, site, how):
     page.wait_for_function("document.activeElement && document.activeElement.id === 'opener'")
     assert dlg.count() == 0
     assert page.console_errors == []
+
+
+def test_audit_workpapers_stamp_and_open(page, site):
+    page.goto(site("audit-ai.html"))
+    papers = page.locator(".workpapers .paper")
+    assert papers.count() == 13
+    assert papers.first.locator(".ref").inner_text() == "WP-01"
+    tax = papers.filter(has_text="Taxation Basics")
+    assert tax.locator(".stamp").inner_text() == "ON FILE"
+    page.keyboard.press("End")
+    page.wait_for_function("document.querySelector('.vouched-count').textContent === '13'", timeout=4000)
+    assert page.locator(".paper.stamped").count() == 13
+    opener = papers.filter(has_text="Introduction to Financial Accounting")
+    opener.click()
+    dlg = page.locator("dialog.room-detail[open]")
+    assert dlg.locator("a.cred-link").get_attribute("href") == "https://www.coursera.org/account/accomplishments/verify/EOB0P9RS8HCZ"
+    page.keyboard.press("Escape")
+    assert page.locator("dialog.room-detail[open]").count() == 0
+    assert opener.evaluate("el => el === document.activeElement")
+
+
+def test_audit_workpapers_without_gsap(offline_page, site):
+    offline_page.goto(site("audit-ai.html"))
+    assert offline_page.locator(".paper.stamped").count() == 13
+    assert offline_page.locator(".vouched-count").inner_text() == "13"
+
+
+PAPER_COLOURS = """() => [...document.querySelectorAll('.workpapers .paper')].map(p => ({
+  paper: getComputedStyle(p).backgroundColor,
+  text: ['.ref', '.wp-title', '.wp-meta', '.stamp'].map(s => getComputedStyle(p.querySelector(s)).color)
+}))"""
+
+
+def luminance(rgb):
+    channels = [int(v) / 255 for v in re.findall(r"\d+", rgb)[:3]]
+    r, g, b = [v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in channels]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+
+
+def test_audit_workpapers_stay_dark_on_paper_in_light_theme(page, site):
+    page.goto(site("audit-ai.html"))
+    page.locator(".workpapers .paper").first.wait_for()
+    in_dark_theme = page.evaluate(PAPER_COLOURS)
+    page.evaluate("localStorage.setItem('pf-theme', 'light')")
+    page.reload()
+    page.locator(".workpapers .paper").first.wait_for()
+    assert page.evaluate("document.documentElement.dataset.theme") == "light"
+    in_light_theme = page.evaluate(PAPER_COLOURS)
+    assert len(in_light_theme) == 13
+    assert in_light_theme == in_dark_theme  # paper and ink do not follow the theme
+    for p in in_light_theme:
+        paper = luminance(p["paper"])
+        assert paper > 0.7, p
+        for ink in p["text"]:
+            assert (paper + 0.05) / (luminance(ink) + 0.05) >= 4.5, (ink, p["paper"])
 
 
 def test_theme_carries_to_field_page(page, site):
