@@ -2,6 +2,26 @@
 (function () {
   var PF = (window.PF = window.PF || {});
 
+  /* Home page only: the highlighted link follows the section being read. */
+  function spy(nav) {
+    var marks = { home: nav.querySelector('a[href="index.html"]'), story: nav.querySelector('a[href="index.html#story"]'),
+      contact: nav.querySelector('a[href="index.html#contact"]') };
+    function update() {
+      var line = window.innerHeight * 0.5, id = "home";
+      ["story", "contact"].forEach(function (s) {
+        var el = document.getElementById(s);
+        if (el && el.offsetHeight && el.getBoundingClientRect().top <= line) id = s;
+      });
+      Object.keys(marks).forEach(function (k) {
+        if (k === id) marks[k].setAttribute("aria-current", "page");
+        else marks[k].removeAttribute("aria-current");
+      });
+    }
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    window.addEventListener("load", update);
+  }
+
   PF.initNav = function (data, activeId) {
     var host = document.getElementById("nav");
     if (!host) return;
@@ -12,6 +32,7 @@
         { id: "contact", label: "Contact", href: "index.html#contact" }
       ]);
     var current = activeId || "home";
+    var linkedin = (data.person.links || {}).linkedin;
 
     host.innerHTML =
       '<div class="container nav-inner">' +
@@ -23,6 +44,7 @@
           }).join("") +
         "</nav>" +
         '<span class="nav-clock" aria-label="Local time in Semarang"></span>' +
+        (linkedin ? '<a class="nav-cta" href="' + PF.lib.esc(linkedin) + '" target="_blank" rel="noopener">Say hi <span aria-hidden="true">↗</span></a>' : "") +
         '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>' +
       "</div>";
 
@@ -46,5 +68,7 @@
     nav.addEventListener("click", function (e) {
       if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
     });
+
+    if (!activeId && document.getElementById("story")) spy(nav);
   };
 })();

@@ -4,7 +4,8 @@ import re
 
 def test_nav_links_and_clock(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#nav a").count() == 8  # logo + 7 links
+    assert page.locator("#nav a").count() == 9  # logo + 7 links + Say hi
+    assert page.locator(".nav-cta").get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator(".nav-logo").get_attribute("href") == "index.html"
     assert page.locator(".nav-links a", has_text="Finance").get_attribute("href") == "finance.html"
     assert page.locator(".nav-links a", has_text="Home").get_attribute("aria-current") == "page"
@@ -36,3 +37,28 @@ def test_home_sections_in_order(page, site):
     style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
         e.className = 'serif'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
     assert style[0] == "italic" and "Instrument Serif" in style[1], style
+
+
+CURRENT = ".nav-links a[aria-current='page']"
+
+
+def test_nav_spy_follows_section(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_load_state("load")
+    page.wait_for_timeout(900)
+    for target, label in [("story", "My story"), ("contact", "Contact"), ("hero", "Home")]:
+        page.evaluate("id => { const y = document.getElementById(id).getBoundingClientRect().top + scrollY - 60;"
+                      " window.PF.jumpTo(Math.max(0, y)); }", target)
+        page.wait_for_function("t => document.querySelector(\".nav-links a[aria-current='page']\").textContent.trim() === t",
+                               arg=label, timeout=3000)
+        assert page.locator(CURRENT).count() == 1
+
+
+def test_nav_does_not_cover_lamp_cord(page, site):
+    page.goto(site("index.html"))
+    a = page.locator("#nav .nav-inner").bounding_box()
+    b = page.locator(".lamp-cord").bounding_box()
+    apart = (a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"]
+             or a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"])
+    assert apart, (a, b)
+    assert a["width"] < 1200 and a["x"] > 40, a  # a floating capsule, not a full-width bar

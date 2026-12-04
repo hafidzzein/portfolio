@@ -60,17 +60,19 @@ img { max-width: 100%; display: block; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
-/* ---------- Nav ---------- */
-#nav {
-  position: sticky; top: 0; z-index: 50; height: var(--nav-h);
-  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
-  background: color-mix(in srgb, var(--bg) 72%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+/* ---------- Nav: a floating capsule ---------- */
+#nav { position: sticky; top: 0; z-index: 50; height: var(--nav-h); display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.nav-inner {
+  pointer-events: auto; position: relative; height: 48px; width: max-content; max-width: calc(100% - 24px); margin: 0;
+  display: flex; align-items: center; gap: 24px; padding: 0 8px 0 20px; border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--line) 85%, transparent);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
 }
-.nav-inner { height: 100%; display: flex; align-items: center; gap: 28px; }
 .nav-logo { font-family: var(--font-head); font-weight: 700; text-decoration: none; letter-spacing: .01em; white-space: nowrap; }
 .nav-logo::before { content: "●"; color: var(--gold); font-size: .6em; margin-right: 8px; vertical-align: middle; }
-.nav-links { display: flex; gap: 22px; font-size: 14px; flex: 1; }
+.nav-links { display: flex; gap: 18px; font-size: 13.5px; }
 .nav-links a { text-decoration: none; color: var(--muted); transition: color .2s; white-space: nowrap; }
 .nav-links a:hover, .nav-links a[aria-current="page"] { color: var(--text); }
 .nav-links a[aria-current="page"] { text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 6px; }
@@ -78,18 +80,24 @@ html.lenis, html.lenis body { height: auto; }
   font-size: 12px; color: var(--muted); border: 1px solid var(--line);
   border-radius: 999px; padding: 4px 12px; white-space: nowrap; font-variant-numeric: tabular-nums;
 }
+.nav-cta {
+  font-size: 13px; font-weight: 600; text-decoration: none; white-space: nowrap; border-radius: 999px;
+  padding: 6px 14px; background: var(--text); color: var(--bg); transition: transform .2s var(--ease);
+}
+.nav-cta:hover { transform: translateY(-1px); }
 .nav-toggle {
   display: none; margin-left: auto; background: none; border: 1px solid var(--line); color: var(--text);
   border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer;
 }
-@media (max-width: 1023px) { .nav-links { gap: 14px; font-size: 13px; } }
+@media (max-width: 1099px) { .nav-clock { display: none; } .nav-inner { gap: 18px; } .nav-links { gap: 13px; font-size: 13px; } }
 @media (max-width: 767px) {
+  .nav-inner { width: calc(100% - 24px); }
   .nav-toggle { display: inline-block; }
-  .nav-clock { display: none; }
+  .nav-cta { display: none; }
   .nav-links {
-    display: none; position: absolute; top: var(--nav-h); left: 0; right: 0;
-    flex-direction: column; gap: 4px; padding: 12px 24px 20px;
-    background: var(--bg); border-bottom: 1px solid var(--line);
+    display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0;
+    flex-direction: column; gap: 4px; padding: 12px 24px 18px; border-radius: 22px;
+    background: var(--bg); border: 1px solid var(--line);
   }
   .nav-links.open { display: flex; }
   .nav-links a { padding: 10px 0; font-size: 16px; }
