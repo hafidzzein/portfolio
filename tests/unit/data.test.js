@@ -42,10 +42,14 @@ test("timeline ends with the 2024 UNDIP entry", () => {
   assertEqual(last.year, 2024);
   assert(last.title.includes("Universitas Diponegoro"), last.title);
 });
-test("30 certificates carry their own local image", () => {
+test("the taxation certificate carries no verify link", () => {
+  const item = D().fields.flatMap(f => f.items).find(i => i.title.startsWith("Taxation Basics"));
+  assertEqual(item.link, null);
+});
+test("31 certificates carry their own local image", () => {
   const certs = D().fields.flatMap(f => f.items).filter(i => i.kind === "cert" && i.image);
-  assertEqual(certs.length, 30);
-  assertEqual(new Set(certs.map(c => c.image.src)).size, 30);
+  assertEqual(certs.length, 31);
+  assertEqual(new Set(certs.map(c => c.image.src)).size, 31);
   certs.forEach(c => {
     assert(c.image.src.startsWith("assets/img/certs/"), c.image.src);
     assertEqual(c.image.alt, c.title + " certificate");
@@ -53,8 +57,8 @@ test("30 certificates carry their own local image", () => {
 });
 test("credential links are unique https urls", () => {
   const links = D().fields.flatMap(f => f.items).filter(i => i.kind === "cert" && i.link).map(i => i.link);
-  assertEqual(links.length, 31);
-  assertEqual(new Set(links).size, 31);
+  assertEqual(links.length, 30);
+  assertEqual(new Set(links).size, 30);
   links.forEach(l => assert(l.startsWith("https://") && !l.includes("utm_") && !l.includes("linkedin.com"), l));
 });
 test("contact links exact", () => {

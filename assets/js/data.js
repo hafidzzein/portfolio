@@ -84,7 +84,7 @@
             link: "https://github.com/hafidzzein/student-mental-health-sql",
             image: { src: "assets/img/sql-mental-health.svg", alt: "Bar chart of correlation with depression score among 201 international students: social connectedness r = −0.54, acculturative stress r = +0.41" }
           },
-          cert("Microsoft Excel VBA Training Program", "Decision Support System Laboratory, UNDIP", "Nov 2026", "Excel automation with VBA.", ["Excel", "VBA"]),
+          cert("Microsoft Excel VBA Training Program", "Decision Support System Laboratory, UNDIP", "Nov 2026", "Excel automation with VBA.", ["Excel", "VBA"], null, "dss-excel-vba.jpg"),
           cert("Intermediate SQL", "DataCamp", "Sep 2026", "Filtering, aggregation and grouping in SQL.", ["SQL"], DC + "2328a1ef360749b0dbf7964e088eff20e18b97c3", "datacamp-intermediate-sql.png"),
           cert("Joining Data in SQL", "DataCamp", "Sep 2026", "Joins, set operations and subqueries.", ["SQL"], DC + "f7caf5ba6b2cc995c4f747b6dbcd20cf184d41ec", "datacamp-joining-data-in-sql.png"),
           cert("Machine Learning for Finance in Python", "DataCamp", "May 2026", "Applying machine learning models to financial data.", ["Python", "Machine learning"], DC + "07a0c9feab39c38cd8d0fc4c7280171578b7f4ae", "datacamp-ml-for-finance-python.png"),
@@ -115,7 +115,7 @@
           cert("Auditing II: The Practice of Auditing", "University of Illinois Urbana-Champaign · Coursera", "Jul 2025", "How an audit is carried out in practice.", ["Auditing"], CR + "KUT702I2D2JI", "coursera-auditing-2.jpg"),
           cert("Auditing I: Conceptual Foundations of Auditing", "University of Illinois Urbana-Champaign · Coursera", "Jul 2025", "The concepts and standards behind auditing.", ["Auditing"], CR + "MDCX7AYYM8DC", "coursera-auditing-1.jpg"),
           cert("Introduction to Financial Accounting", "The Wharton School · Coursera", "Jul 2025", "Financial statements, accrual accounting and cash flows.", ["Accounting"], CR + "EOB0P9RS8HCZ", "coursera-financial-accounting.jpg"),
-          cert("Taxation Basics for the General Public (E-Learning)", "Kementerian Keuangan RI", "May 2025", "Basic Indonesian taxation.", ["Tax"], "https://klc2.kemenkeu.go.id/certificate/debf0491-2bd1-48e6-b0b3-29a96c33108d"),
+          cert("Taxation Basics for the General Public (E-Learning)", "Kementerian Keuangan RI", "May 2025", "Basic Indonesian taxation.", ["Tax"]),
           cert("Artificial Intelligence (AI) Strategy", "DataCamp", "Nov 2026", "Planning and governing AI adoption in a business.", ["AI"], DC + "096b6b3096d20153d4f3028f72eb533733d5bb18", "datacamp-ai-strategy.png"),
           cert("Large Language Models for Business", "DataCamp", "Nov 2026", "Where LLMs create value in business processes.", ["AI", "LLM"], DC + "67bffe6638f41007965f9e0eb318d7fbc9871752", "datacamp-llm-for-business.png"),
           cert("Generative AI for Business", "DataCamp", "Nov 2026", "Using generative AI responsibly at work.", ["AI"], DC + "333babcc416056a1b543cc1c2c1c4ee0bb6eb3d8", "datacamp-generative-ai-for-business.png"),

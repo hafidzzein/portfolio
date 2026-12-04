@@ -56,7 +56,7 @@ def test_certificate_cards_link_to_verification(page, site, fid, title, url):
     assert page.locator(".item-card .ph").count() == 0
 
 
-@pytest.mark.parametrize("fid,n_images", [("finance", 6), ("data", 12), ("audit-ai", 12)])
+@pytest.mark.parametrize("fid,n_images", [("finance", 6), ("data", 13), ("audit-ai", 12)])
 def test_certificate_images_load_uncropped(page, site, fid, n_images):
     page.goto(site(fid + ".html"))
     imgs = page.locator(".item-card img.item-img")
