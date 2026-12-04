@@ -18,29 +18,22 @@ Dobel klik `index.html`, dan website langsung terbuka di browser.
 - Untuk menggantinya, hapus `PH("...")` lalu tulis nilai aslinya di antara tanda kutip.
 - Gambar disimpan di folder `assets/img/`. Format **.webp** atau **.jpg** paling ringan.
 
-Contoh, foto di bagian hero:
+Contoh, mengisi CV:
 
 ```js
 // sebelum
-photo: { src: PH("Your photo (no background)"), alt: "Portrait of Ahmad Hafidz Zein" },
+cv: PH("CV PDF"),
 // sesudah
-photo: { src: "assets/img/hafidz.webp", alt: "Portrait of Ahmad Hafidz Zein" },
+cv: "assets/cv-hafidz.pdf",
 ```
 
-Tombol **Download CV** baru muncul setelah `person.cv` diisi, misalnya `cv: "assets/cv-hafidz.pdf"`. Alamat email juga baru tampil sebagai link setelah `person.links.email` diisi.
+Tombol **Download CV** baru muncul setelah `person.cv` diisi, misalnya `cv: "assets/cv-hafidz.pdf"`. Email sengaja disembunyikan (`person.links.email: null`); isi dengan alamat kalau mau ditampilkan. Foto hero ada di `assets/img/profile.jpg`.
 
 ### Daftar semua placeholder
 
 | Path di `data.js` | Yang perlu diisi |
 |---|---|
-| `person.photo.src` | Foto kamu, sebaiknya tanpa background (PNG/WebP transparan) |
 | `person.cv` | File CV (PDF) |
-| `person.links.email` | Alamat email untuk kontak |
-| `fields[1].items[0].image.src` | Screenshot proyek Student Mental Health Analysis |
-| `fields[2].items[0].date` | Tanggal proyek ClearAudit |
-| `fields[2].items[0].details` | Detail ClearAudit: masalah, fitur, teknologi, hasil |
-| `fields[2].items[0].link` | Link atau repo ClearAudit |
-| `fields[2].items[0].image.src` | Screenshot ClearAudit |
 
 Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit & AI, `3` = Leadership. `items[N]` adalah urutan item di bidang itu.
 

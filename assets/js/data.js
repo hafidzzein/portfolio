@@ -34,12 +34,12 @@
       location: "Semarang, Indonesia",
       timeZone: "Asia/Jakarta",
       roles: ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"],
-      photo: { src: PH("Your photo (no background)"), alt: "Portrait of Ahmad Hafidz Zein" },
+      photo: { src: "assets/img/profile.jpg", alt: "Portrait of Ahmad Hafidz Zein" },
       cv: PH("CV PDF"),
       links: {
         linkedin: "https://www.linkedin.com/in/hafidzzeinn",
         github: "https://github.com/hafidzzein",
-        email: PH("Email address")
+        email: null /* sengaja disembunyikan; isi alamat untuk menampilkannya */
       }
     },
 
@@ -81,10 +81,10 @@
           {
             kind: "project", title: "Student Mental Health Analysis", org: "SQL · PostgreSQL · DataCamp Workspace",
             date: "Nov 2026 – Present",
-            desc: "Survey data from 286 international students (50 variables) at a Japanese university, testing whether studying abroad affects mental health. Social connectedness showed the strongest link to depression (r = −0.54), followed by acculturative stress (r = 0.41). Length of stay alone did not clearly explain depression.",
+            desc: "Survey data from 286 students (50 variables) at a Japanese university; the 201 international students were analysed to test whether studying abroad affects mental health. Social connectedness showed the strongest link to depression (r = −0.54), followed by acculturative stress (r = 0.41). Length of stay alone did not clearly explain depression.",
             tags: ["SQL", "PostgreSQL", "CORR()", "GROUP BY"],
-            link: "https://github.com/hafidzzein/sql-datacamp-project",
-            image: { src: PH("Project screenshot"), alt: "Student Mental Health Analysis screenshot" }
+            link: "https://github.com/hafidzzein/student-mental-health-sql",
+            image: { src: "assets/img/sql-mental-health.svg", alt: "Bar chart of correlation with depression score among 201 international students: social connectedness r = −0.54, acculturative stress r = +0.41" }
           },
           cert("Microsoft Excel VBA Training Program", "Decision Support System Laboratory, UNDIP", "Nov 2026", "Excel automation with VBA.", ["Excel", "VBA"]),
           cert("Intermediate SQL", "DataCamp", "Sep 2026", "Filtering, aggregation and grouping in SQL.", ["SQL"], DC + "2328a1ef360749b0dbf7964e088eff20e18b97c3", "datacamp-intermediate-sql.png"),
@@ -103,23 +103,14 @@
       },
       {
         id: "audit-ai", label: "Audit & AI", page: "audit-ai.html", doorColor: "#5a7a63", plaque: "AUDIT & AI",
-        summary: "Accounting and auditing foundations, applied with AI tools for expense tracking and compliance.",
+        summary: "Accounting and auditing foundations, combined with practical AI skills for business.",
         highlights: [
-          "ClearAudit: AI-powered expense & compliance tracker",
           "Accounting, auditing & forensic credentials (Wharton, UIUC, WVU)",
           "AI Strategy, LLMs and Generative AI for Business (DataCamp)",
-          "Software development with Claude Code"
+          "Software development with Claude Code",
+          "Accounting data analytics and visualisation (UIUC)"
         ],
         items: [
-          {
-            kind: "project", title: "ClearAudit", org: "Personal project",
-            date: PH("Project date"),
-            desc: "An AI-powered expense and compliance tracker.",
-            details: PH("ClearAudit details: problem, features, tech stack, results"),
-            tags: ["AI", "Audit", "Compliance"],
-            link: PH("ClearAudit link or repo"),
-            image: { src: PH("ClearAudit screenshot"), alt: "ClearAudit screenshot" }
-          },
           cert("Introduction to Accounting Data Analytics and Visualization", "University of Illinois Urbana-Champaign · Coursera", "Sep 2025", "Using data analytics and visualisation in accounting.", ["Accounting", "Analytics"], CR + "24Z8164E40JI", "coursera-accounting-data-analytics.jpg"),
           cert("Accounting Analysis I: The Role of Accounting as an Information System", "University of Illinois Urbana-Champaign · Coursera", "Aug 2025", "How accounting records and reports business activity.", ["Accounting"], CR + "NUA8XBNDS7W3", "coursera-accounting-analysis-1.jpg"),
           cert("Forensic Accounting and Fraud Examination", "West Virginia University · Coursera", "Aug 2025", "How fraud happens and how it is examined.", ["Forensic", "Fraud"], CR + "06OF8VSSKZTH", "coursera-forensic-accounting.jpg"),

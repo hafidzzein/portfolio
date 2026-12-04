@@ -23,15 +23,16 @@ test("data field has SQL project with r value and repo", () => {
   const f = PF.lib.fieldById(D(), "data");
   const p = f.items.find(i => i.kind === "project" && i.desc.includes("−0.54"));
   assert(p, "SQL project missing");
-  assertEqual(p.link, "https://github.com/hafidzzein/sql-datacamp-project");
+  assertEqual(p.link, "https://github.com/hafidzzein/student-mental-health-sql");
+  assert(p.desc.includes("201 international") && !p.desc.includes("286 international"), p.desc);
 });
-test("audit-ai field has ClearAudit project", () => {
-  const f = PF.lib.fieldById(D(), "audit-ai");
-  assert(f.items.some(i => i.kind === "project" && i.title === "ClearAudit"));
+test("no ClearAudit anywhere", () => {
+  assert(!/clearaudit|expense/i.test(JSON.stringify(D())));
 });
-test("placeholders registered", () => {
-  const ph = PF.lib.listPlaceholders(D());
-  ["person.photo.src", "person.links.email", "person.cv"].forEach(p => assert(ph.includes(p), "missing " + p));
+test("only the CV is still a placeholder; email is hidden", () => {
+  assertEqual(PF.lib.listPlaceholders(D()), ["person.cv"]);
+  assertEqual(D().person.links.email, null);
+  assertEqual(D().person.photo.src, "assets/img/profile.jpg");
 });
 test("timeline ends with the 2024 UNDIP entry", () => {
   const last = D().timeline[D().timeline.length - 1];

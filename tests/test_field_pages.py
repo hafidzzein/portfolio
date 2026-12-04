@@ -1,7 +1,7 @@
 """Field pages: render from data, nav state, back links, theme carry-over, no-GSAP fallback."""
 import pytest
 
-FIELDS = [("finance", "Finance", 11), ("data", "Data", 14), ("audit-ai", "Audit & AI", 14), ("leadership", "Leadership", 5)]
+FIELDS = [("finance", "Finance", 11), ("data", "Data", 14), ("audit-ai", "Audit & AI", 13), ("leadership", "Leadership", 5)]
 
 
 @pytest.mark.parametrize("fid,label,n_items", FIELDS)
@@ -22,15 +22,23 @@ def test_data_page_sql_project(page, site):
     page.goto(site("data.html"))
     card = page.locator(".project-card", has_text="Student Mental Health Analysis")
     assert "−0.54" in card.inner_text()
-    assert card.locator('a[href="https://github.com/hafidzzein/sql-datacamp-project"]').count() == 1
+    assert card.locator('a[href="https://github.com/hafidzzein/student-mental-health-sql"]').count() == 1
 
 
-def test_clearaudit_placeholders_marked(page, site):
+def test_audit_page_has_no_unproven_project(page, site):
     page.goto(site("audit-ai.html"))
-    card = page.locator(".project-card", has_text="ClearAudit")
-    labels = [card.locator(".ph").nth(i).get_attribute("data-ph-label") for i in range(card.locator(".ph").count())]
-    for want in ["ClearAudit screenshot", "ClearAudit link or repo", "ClearAudit details: problem, features, tech stack, results"]:
-        assert want in labels, labels
+    assert page.locator(".project-card").count() == 0
+    assert page.locator("main .ph").count() == 0
+    assert "ClearAudit" not in page.locator("body").inner_text()
+
+
+def test_sql_project_chart_loads(page, site):
+    page.goto(site("data.html"))
+    img = page.locator(".project-card img.monitor-img")
+    img.scroll_into_view_if_needed()
+    page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=img.element_handle())
+    alt = img.get_attribute("alt")
+    assert "−0.54" in alt and "0.41" in alt and "201" in alt
 
 
 @pytest.mark.parametrize("fid,title,url", [

@@ -18,11 +18,13 @@ def test_role_card_cycles(page, site):
         "t => document.querySelector('.role-card').textContent.trim() !== t", arg=first, timeout=6000)
 
 
-def test_hero_photo_placeholder(page, site):
+def test_hero_photo_loads(page, site):
     page.goto(site("index.html"))
-    ph = page.locator("#hero .ph[data-ph-label]")
-    assert ph.count() == 1
-    assert ph.get_attribute("data-ph-label") == "Your photo (no background)"
+    img = page.locator("#hero img.hero-photo")
+    assert img.count() == 1
+    page.wait_for_function("el => el.complete && el.naturalWidth > 0", arg=img.element_handle())
+    assert img.get_attribute("alt") == "Portrait of Ahmad Hafidz Zein"
+    assert page.locator("#hero .ph").count() == 0
 
 
 def test_contact_links(page, site):
@@ -30,7 +32,9 @@ def test_contact_links(page, site):
     assert page.locator("#contact h2").inner_text().strip() == "Got a project? Let's talk."
     assert page.locator('#contact a[data-contact="linkedin"]').get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator('#contact a[data-contact="github"]').get_attribute("href") == "https://github.com/hafidzzein"
-    assert page.locator('#contact .ph[data-contact="email"]').count() == 1
+    assert page.locator('#contact [data-contact="email"]').count() == 0
+    assert page.locator('#contact a[href^="mailto:"]').count() == 0
+    assert page.locator("#contact .ph").count() == 0
     assert "+62" not in page.content()
 
 

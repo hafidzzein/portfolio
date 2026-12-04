@@ -332,7 +332,8 @@
     var host = document.getElementById("contact");
     if (!host) return;
     var lib = L(), links = data.person.links;
-    var email = lib.isPlaceholder(links.email)
+    var email = !links.email ? ""
+      : lib.isPlaceholder(links.email)
       ? lib.ph(links.email.label, "contact-link", 'data-contact="email"')
       : '<a class="contact-link" data-contact="email" href="mailto:' + lib.esc(links.email) + '">' + lib.esc(links.email) + "</a>";
     var cv = lib.isPlaceholder(data.person.cv) ? ""
