@@ -104,7 +104,7 @@
       var pick = cells[Math.floor(Math.random() * cells.length)];
       pick.classList.add("lit");
       setTimeout(function () { pick.classList.remove("lit"); }, 1400);
-    }, 1100);
+    }, 700);
   }
 
   var FLIP_EVERY = 5000; // ms between automatic turns
