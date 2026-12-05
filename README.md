@@ -121,6 +121,7 @@ assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
 assets/js/*.js              logika (navbar, tema, transisi tema, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)
 assets/css/*.css            tampilan
 assets/img/                 taruh foto & gambar di sini
+tools/make_og.py            gambar preview saat link dibagikan (assets/img/og.jpg); jalankan lagi kalau foto atau logo ganti
 tools/bump_version.py       perbarui penanda versi CSS/JS sebelum push
 tests/                      tes otomatis
 docs/superpowers/           dokumen desain & rencana kerja
