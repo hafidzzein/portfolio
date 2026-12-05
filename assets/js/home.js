@@ -17,7 +17,7 @@
     var city = p.location.split(",")[0];
 
     host.innerHTML =
-      '<span class="hero-mark" aria-hidden="true">' + lib.esc(p.shortName) + "</span>" +
+      '<span class="hero-glyphs" aria-hidden="true"></span>' +
       '<div class="container hero-grid">' +
         '<div class="hero-copy">' +
           '<p class="sec-label" data-hero-in><span>01</span> / Portfolio \'26</p>' +
@@ -59,6 +59,8 @@
 
     wireFlip(host.querySelector(".flip"), !!(PF.animEnabled && PF.animEnabled()));
 
+    heroGlyphs(host.querySelector(".hero-glyphs"), !!(PF.animEnabled && PF.animEnabled()));
+
     var card = host.querySelector(".role-card");
     var i = 0, anim = PF.animEnabled && PF.animEnabled();
     setInterval(function () {
@@ -78,6 +80,32 @@
       if (window.ScrollTrigger) heroScroll(host);
     }
   };
+
+  /* A sparse, dim scatter of monospace characters behind the hero copy. At rest they barely show;
+     with motion allowed, one glints gold every second or so. Deliberately kept thin, never a dense grid. */
+  function heroGlyphs(el, anim) {
+    if (!el) return;
+    var chars = "01ABXZ+-=#".split("");
+    var cols = 16, rows = 7, cells = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (Math.random() > 0.3) continue;
+        var span = document.createElement("span");
+        span.textContent = chars[Math.floor(Math.random() * chars.length)];
+        span.style.left = (c * (100 / cols) + Math.random() * 2) + "%";
+        span.style.top = (r * (100 / rows) + Math.random() * 2) + "%";
+        el.appendChild(span);
+        cells.push(span);
+      }
+    }
+    if (!anim || !cells.length) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      var pick = cells[Math.floor(Math.random() * cells.length)];
+      pick.classList.add("lit");
+      setTimeout(function () { pick.classList.remove("lit"); }, 1400);
+    }, 1100);
+  }
 
   var FLIP_EVERY = 5000; // ms between automatic turns
   var SWIPE = 30;        // px sideways that counts as a swipe
@@ -180,7 +208,7 @@
         .to(q(".hero-copy"), { y: -140 }, 0)
         .to(q(".hero-copy"), { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.05)
         .to(q(".hang-drift"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
-        .to(q(".hero-mark"), { x: -220, y: 150 }, 0)
+        .to(q(".hero-glyphs"), { y: 60, opacity: 0.4 }, 0)
         .to(q(".hero-foot span"), { opacity: 0, duration: 0.2 }, 0);
     });
   }
