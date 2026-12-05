@@ -98,8 +98,8 @@ span.hero-photo { min-height: 320px; }
 .about-text { color: var(--muted); font-size: 17px; line-height: 1.75; margin-bottom: 26px; }
 
 /* ================= Rooms ================= */
-/* Default (phones, touch, reduced motion, no GSAP): stacked cards with everything visible.
-   The expanding columns are an enhancement for wide screens with a pointer. */
+/* Without JavaScript hooks (reduced motion or no GSAP on a wide screen) the cards stack with everything visible.
+   .compact (phones, tablets, narrow windows) shows one room at a time; wide screens with a pointer get hover columns. */
 .rooms-head { margin-bottom: clamp(28px, 4vw, 48px); }
 .room-cols { display: flex; flex-direction: column; gap: 14px; }
 .room-col {
@@ -149,6 +149,30 @@ span.hero-photo { min-height: 320px; }
   #doors .col-body h3 { font-size: 34px; margin-bottom: 6px; }
   #doors .col-summary { font-size: 13px; line-height: 1.5; }
   #doors .col-counts { margin-bottom: 10px; }
+}
+
+/* Compact: a stack on phones, columns from 700px. One room open; a tap opens, the next tap enters. */
+.room-cols.compact { gap: 10px; }
+.compact .room-col { gap: 14px; transition: border-color .3s; -webkit-tap-highlight-color: transparent; }
+.compact .room-col.is-open { border-color: rgba(255,255,255,.34); }
+.compact .room-col:not(.is-open) { flex-direction: row; align-items: center; min-height: 68px; padding: 18px 22px; }
+.compact .room-col:not(.is-open) .col-preview, .compact .room-col:not(.is-open) .col-body { display: none; }
+.compact .room-col:not(.is-open) .col-name { display: block; font-size: 26px; line-height: 1.1; color: #fff; }
+.compact .room-col:not(.is-open)::after { content: "+"; margin-left: auto; font-size: 22px; font-weight: 300; color: #d9d3c5; }
+.anim .compact .is-open .col-preview, .anim .compact .is-open .col-body { animation: room-in .45s var(--ease) both; }
+@keyframes room-in { from { opacity: 0; translate: 0 12px; } }
+
+@media (min-width: 700px) {
+  .room-cols.compact { flex-direction: row; height: 480px; }
+  .compact .room-col, .compact .room-col:not(.is-open) { display: block; flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; transition: flex-grow .5s var(--ease), border-color .3s; }
+  .compact .room-col.is-open { flex-grow: 4; }
+  .compact .col-num { position: absolute; left: 20px; top: 20px; }
+  .compact .room-col:not(.is-open) .col-name { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%) rotate(180deg); writing-mode: vertical-rl; white-space: nowrap; font-size: 22px; }
+  .compact .room-col:not(.is-open)::after { position: absolute; top: 38px; left: 20px; }
+  .compact .is-open .col-preview { position: absolute; left: 20px; right: 20px; top: 48px; height: 150px; min-height: 0; overflow: hidden; }
+  .compact .is-open .col-preview img { width: auto; height: auto; max-width: 38%; max-height: 100%; }
+  .compact .is-open .col-body { position: absolute; left: 20px; right: 20px; bottom: 20px; }
+  .compact .col-body h3 { font-size: 34px; }
 }
 
 /* The colour that fills the screen when entering a room */
@@ -229,15 +253,6 @@ span.hero-photo { min-height: 320px; }
 .closing-inner { position: relative; display: flex; flex-direction: column; align-items: center; }
 #contact h2 { font-size: clamp(38px, 6vw, 76px); max-width: 13em; margin-bottom: 18px; }
 .contact-lead { color: var(--muted); font-size: 16px; max-width: 520px; margin-bottom: 40px; }
-.pass-card {
-  --rx: 0deg; --ry: 0deg;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; text-decoration: none;
-  width: min(360px, 100%); padding: 24px 26px; margin-bottom: 36px; border-radius: 20px; color: #ece6d8;
-  background: #17171a linear-gradient(150deg, #2a2416, #17171a 55%, #1f2a44);
-  border: 1px solid rgba(231, 207, 124, .35); box-shadow: 0 30px 60px rgba(0,0,0,.35);
-  transform: perspective(800px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .18s ease-out, border-color .2s;
-}
-.pass-card:hover { border-color: rgba(231, 207, 124, .8); }
 .pass-name { font-size: 36px; line-height: 1.05; color: #fff; margin: 22px 0 8px; }
 .pass-meta { font: 500 11px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #d9d3c5; }
 .contact-links { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }

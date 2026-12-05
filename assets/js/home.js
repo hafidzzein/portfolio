@@ -323,19 +323,52 @@
     var cols = Array.prototype.slice.call(row.querySelectorAll("a.room-col"));
     var anim = animated();
 
+    // Phones, tablets and narrow windows: one tap opens a room, the next one enters it.
+    var wide = window.matchMedia("(min-width: 900px) and (hover: hover)");
+    var compact = function () { return !wide.matches; };
+    function layout() { row.classList.toggle("compact", compact()); }
+    layout();
+    if (wide.addEventListener) wide.addEventListener("change", layout);
+    else wide.addListener(layout);
+
     function open(col) {
       row.dataset.active = col.dataset.field;
       cols.forEach(function (c) { c.classList.toggle("is-open", c === col); });
     }
     if (cols.length) open(cols[0]);
 
+    // Opening a room in the phone stack: heights ease over, and the opened room stays below the header.
+    function openCompact(col) {
+      var before = cols.map(function (c) { return c.offsetHeight; });
+      open(col);
+      var stacked = getComputedStyle(row).flexDirection === "column";
+      function settle() {
+        if (stacked && col.getBoundingClientRect().top < 70) col.scrollIntoView({ block: "start" });
+        if (anim) window.ScrollTrigger.refresh();
+      }
+      if (!anim || !stacked) { settle(); return; }
+      cols.forEach(function (c, i) {
+        if (c.offsetHeight === before[i]) return;
+        window.gsap.killTweensOf(c, "height");
+        window.gsap.fromTo(c, { height: before[i] }, { height: c.offsetHeight, duration: 0.4, ease: "power2.inOut", clearProps: "height", onComplete: c === col ? settle : null });
+      });
+    }
+
     cols.forEach(function (col) {
       // pointermove, not mouseenter: a column that slides under a resting pointer must not steal the keyboard's choice.
-      col.addEventListener("pointermove", function () { if (row.dataset.active !== col.dataset.field) open(col); });
-      col.addEventListener("focus", function () { open(col); });
+      col.addEventListener("pointermove", function (e) { if (!compact() && e.pointerType !== "touch" && row.dataset.active !== col.dataset.field) open(col); });
+      // A tap focuses the link before it clicks it, so remember how the room was when the finger came down.
+      var pressedOpen = null;
+      col.addEventListener("pointerdown", function () { pressedOpen = col.classList.contains("is-open"); });
+      col.addEventListener("pointercancel", function () { pressedOpen = null; });
+      col.addEventListener("focus", function () { if (pressedOpen === null) { if (compact()) openCompact(col); else open(col); } });
+      col.addEventListener("blur", function () { pressedOpen = null; });
       col.addEventListener("click", function (e) {
+        var wasOpen = pressedOpen === null ? col.classList.contains("is-open") : pressedOpen;
+        pressedOpen = null;
         if (e.metaKey || e.ctrlKey || e.shiftKey) return;
         e.preventDefault();
+        if (compact() && !wasOpen) { openCompact(col); return; }
         var href = col.getAttribute("href");
         if (anim) { enterRoom(col, href); return; }
         // Reduced motion / no GSAP: a short fade instead of the transition.
@@ -363,7 +396,7 @@
     host.innerHTML =
       '<div class="container story-grid">' +
         '<div class="story-side">' +
-          '<p class="sec-label"><span>05</span> / My story</p>' +
+          '<p class="sec-label"><span>07</span> / My story</p>' +
           "<h2 class=\"display\">How I <span class=\"serif\">got here.</span></h2>" +
           '<p class="story-year" aria-hidden="true">' + yearText(groups[0]) + "</p>" +
         "</div>" +
@@ -446,16 +479,24 @@
       '<div class="marquee serif" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +
       '<div class="closing"><span class="stars" aria-hidden="true"></span>' +
         '<div class="container closing-inner">' +
-          '<p class="sec-label"><span>06</span> / Contact</p>' +
+          '<p class="sec-label"><span>08</span> / Contact</p>' +
           '<h2 class="display">Let\'s build something <span class="serif">together</span>.</h2>' +
           '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
+          '<p class="tear-hint">Drag or click the stub to write a collab note</p>' +
+          '<div class="ticket">' +
           '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
+            '<img class="pass-logo" src="assets/img/logo.svg" alt="" width="40" height="40">' +
             '<span class="pass-meta">Collaboration pass · \'26</span>' +
             '<span class="pass-name serif">' + lib.esc(p.shortName) + "</span>" +
             '<span class="pass-meta">Accounting @ UNDIP</span>' +
             '<span class="pass-meta">' + lib.esc(p.location) + "</span>" +
           "</a>" +
+          '<button class="pass-stub" type="button" aria-haspopup="dialog" aria-label="Tear off the stub and write a collaboration note">' +
+            '<span class="pass-meta">Admit one</span><span class="stub-name serif">Collab</span><span class="pass-meta">Tear ⇢</span>' +
+          "</button>" +
+          "</div>" +
           '<div class="contact-links">' +
+            '<button class="btn-ghost" type="button" data-collab aria-haspopup="dialog">Send a message <span aria-hidden="true">✎</span></button>' +
             '<a class="btn-gold" data-contact="linkedin" href="' + lib.esc(links.linkedin) + '"' + out + '>Connect on LinkedIn <span aria-hidden="true">↗</span></a>' +
             '<a class="btn-ghost" data-contact="instagram" href="' + lib.esc(links.instagram) + '"' + out + '>Instagram <span aria-hidden="true">↗</span></a>' +
             '<a class="btn-ghost" data-contact="github" href="' + lib.esc(links.github) + '"' + out + '>GitHub <span aria-hidden="true">↗</span></a>' +
@@ -464,7 +505,7 @@
         "</div>" +
       "</div>";
 
-    tilt(host.querySelector(".pass-card"));
+    tilt(host.querySelector(".ticket"));
     if (animated()) reveal(host.querySelectorAll(".closing-inner > *"), host.querySelector(".closing"));
   };
 })();

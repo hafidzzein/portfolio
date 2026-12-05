@@ -120,7 +120,39 @@
     return { kind: "roles", items: newest(ofKind(field, "role")).slice(0, n) };
   }
 
+  /* Every certificate with the room it belongs to, newest first. */
+  function allCerts(data) {
+    var out = [];
+    data.fields.forEach(function (f) { ofKind(f, "cert").forEach(function (it) { out.push({ field: f, item: it }); }); });
+    return out.sort(function (a, b) { return itemTime(b.item) - itemTime(a.item); });
+  }
+
+  /* Where each tool in data.tools is really used: items carrying its tag, or issued by its platform. */
+  function toolUsage(data) {
+    return (data.tools || []).map(function (tool) {
+      var uses = [], fields = [];
+      data.fields.forEach(function (f) {
+        f.items.forEach(function (it) {
+          var hit = (tool.tag && (it.tags || []).indexOf(tool.tag) >= 0) || (tool.org && String(it.org).indexOf(tool.org) >= 0);
+          if (!hit) return;
+          uses.push({ field: f, item: it });
+          if (fields.indexOf(f.id) < 0) fields.push(f.id);
+        });
+      });
+      uses.sort(function (a, b) { return itemTime(b.item) - itemTime(a.item); });
+      return { tool: tool, uses: uses, fields: fields };
+    }).filter(function (u) { return u.uses.length > 0; });
+  }
+
+  /* The collaboration form's note, ready to paste into a LinkedIn message. */
+  function collabText(to, f) {
+    var t = function (v) { return String(v || "").trim(); };
+    return "Hi " + to + ", I'm " + t(f.name) + (t(f.org) ? " from " + t(f.org) : "") + ".\n" +
+      "Topic: " + t(f.topic) + "\n\n" + t(f.message);
+  }
+
   PF.lib = {
+    allCerts: allCerts, toolUsage: toolUsage, collabText: collabText,
     itemTime: itemTime, fieldCounts: fieldCounts, homeStats: homeStats, roomPreview: roomPreview,
     mergeImported: mergeImported,
     esc: esc, ph: ph, textOrPh: textOrPh,

@@ -1,4 +1,4 @@
-"""Rooms on the home page: expanding columns on desktop, stacked cards elsewhere, enter on click/tap."""
+"""Rooms on the home page: expanding columns on desktop, one tap-to-open accordion on phones and tablets."""
 
 IDS = ["finance", "data", "audit-ai", "leadership"]
 PAGES = [i + ".html" for i in IDS]
@@ -71,22 +71,117 @@ def test_counts_text(page, site):
     assert page.locator(COL % "leadership" + " .col-counts").text_content() == "5 roles"
 
 
-def test_mobile_stack_and_tap(mobile_page, site):
-    p = mobile_page
+def compact(p, site, wait=900):
     p.goto(site("index.html"))
-    p.wait_for_timeout(900)
-    assert p.locator(".pin-spacer").count() == 0
-    bodies = p.locator("#doors .col-body")
-    for i in range(4):
-        bodies.nth(i).scroll_into_view_if_needed()
-        p.wait_for_timeout(700)
-        assert bodies.nth(i).is_visible()
-        assert bodies.nth(i).evaluate("e => getComputedStyle(e).opacity") == "1"
+    p.wait_for_timeout(wait)
+    p.evaluate("document.getElementById('doors').scrollIntoView({block: 'start'})")
+    p.wait_for_timeout(1300)
+
+
+def boxes(p):
+    return [p.locator(COL % f).bounding_box() for f in IDS]
+
+
+def only_open(p, field):
+    for f in IDS:
+        assert is_open(p, f) == (f == field), f
+        assert p.locator(COL % f + " .col-body").is_visible() == (f == field), f
+
+
+def test_phone_rooms_are_one_accordion(mobile_page, site):
+    p = mobile_page
+    compact(p, site)
+    only_open(p, "finance")
+    b = boxes(p)
+    assert all(abs(x["x"] - b[0]["x"]) < 2 for x in b)  # stacked
+    assert all(x["height"] < 90 for x in b[1:]), b      # closed rooms are short strips
+    assert b[3]["y"] + b[3]["height"] - b[0]["y"] < 800, b
+    for f in IDS[1:]:
+        assert p.locator(COL % f + " .col-name").is_visible()
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    col = p.locator(COL % "finance")
-    col.scroll_into_view_if_needed()
-    col.tap()
-    p.wait_for_url("**/finance.html", timeout=3000)
+
+
+def test_phone_first_tap_opens_second_enters(mobile_page, site):
+    p = mobile_page
+    compact(p, site)
+    p.locator(COL % "data").tap()
+    p.wait_for_timeout(900)
+    assert p.url.endswith("index.html")
+    only_open(p, "data")
+    assert p.locator(COL % "data").bounding_box()["y"] >= 0
+    p.locator(COL % "data" + " .col-enter").tap()
+    p.wait_for_url("**/data.html", timeout=4000)
+
+
+def _columns(p, site):
+    compact(p, site)
+    only_open(p, "finance")
+    b = boxes(p)
+    assert all(abs(x["y"] - b[0]["y"]) < 6 for x in b), b  # side by side
+    assert b[0]["width"] > 2.5 * b[1]["width"], b
+    p.locator(COL % "audit-ai").tap()
+    p.wait_for_timeout(900)
+    assert p.url.endswith("index.html")
+    only_open(p, "audit-ai")
+    assert p.locator(COL % "audit-ai").bounding_box()["width"] > 2.5 * p.locator(COL % "data").bounding_box()["width"]
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    p.locator(COL % "audit-ai").tap()
+    p.wait_for_url("**/audit-ai.html", timeout=4000)
+
+
+def test_tablet_upright_columns(_browser, site):
+    ctx = _browser.new_context(viewport={"width": 768, "height": 1024}, has_touch=True, is_mobile=True)
+    ctx.add_init_script("window.PF_NO_LINKEDIN = true")
+    try:
+        _columns(ctx.new_page(), site)
+    finally:
+        ctx.close()
+
+
+def test_tablet_sideways_columns(_browser, site):
+    ctx = _browser.new_context(viewport={"width": 1180, "height": 820}, has_touch=True, is_mobile=True)
+    ctx.add_init_script("window.PF_NO_LINKEDIN = true")
+    try:
+        _columns(ctx.new_page(), site)
+    finally:
+        ctx.close()
+
+
+def test_compact_rooms_from_the_keyboard(page, site):
+    page.set_viewport_size({"width": 600, "height": 900})
+    compact(page, site)
+    page.evaluate("PF.navigate = h => { window.__nav = h; }")
+    page.locator(COL % "leadership").focus()
+    page.wait_for_timeout(600)
+    only_open(page, "leadership")
+    page.keyboard.press("Enter")
+    page.wait_for_function("window.__nav === 'leadership.html'", timeout=3000)
+
+
+def test_phone_accordion_without_gsap(_browser, site):
+    ctx = _browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    ctx.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
+    ctx.add_init_script("window.PF_NO_LINKEDIN = true")
+    try:
+        p = ctx.new_page()
+        compact(p, site, 1500)
+        only_open(p, "finance")
+        p.locator(COL % "data").tap()
+        p.wait_for_timeout(500)
+        only_open(p, "data")
+        p.locator(COL % "data").tap()
+        p.wait_for_url("**/data.html", timeout=4000)
+    finally:
+        ctx.close()
+
+
+def test_rotating_the_screen_back_to_desktop_drops_the_accordion(page, site):
+    page.set_viewport_size({"width": 600, "height": 900})
+    compact(page, site)
+    assert "compact" in page.locator("#doors .room-cols").get_attribute("class")
+    page.set_viewport_size({"width": 1440, "height": 900})
+    page.wait_for_timeout(500)
+    assert "compact" not in page.locator("#doors .room-cols").get_attribute("class")
 
 
 def test_no_gsap_everything_visible(offline_page, site):

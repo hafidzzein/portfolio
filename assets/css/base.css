@@ -90,9 +90,11 @@ html.lenis, html.lenis body { height: auto; }
   border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer;
 }
 @media (max-width: 1099px) { .nav-clock { display: none; } .nav-inner { gap: 18px; } .nav-links { gap: 13px; font-size: 13px; } }
+@media (min-width: 768px) and (max-width: 899px) { .nav-inner { gap: 12px; padding-left: 14px; } .nav-links { gap: 9px; font-size: 12px; } .nav-cta { display: none; } }
 @media (max-width: 767px) {
   .nav-inner { width: calc(100% - 24px); }
-  .nav-toggle { display: inline-block; }
+  .nav-toggle { display: inline-block; margin-left: 0; }
+  .nav-inner .theme-switch { margin-left: auto; }
   .nav-cta { display: none; }
   .nav-links {
     display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0;
@@ -124,23 +126,17 @@ html.lenis, html.lenis body { height: auto; }
 .ph::after { content: attr(data-ph-label); }
 .ph-inline { display: inline-flex; min-height: 0; padding: 2px 10px; border-radius: 6px; }
 
-/* ---------- Lamp cord (theme switch) ---------- */
-.lamp-cord {
-  position: fixed; top: var(--nav-h); right: clamp(16px, 3vw, 36px); z-index: 60;
-  width: 28px; height: 150px; padding: 0; border: 0; background: none; cursor: grab;
-  display: flex; flex-direction: column; align-items: center;
-  touch-action: none; /* let a finger drag the cord without scrolling the page */
+/* ---------- Theme switch: crescent on the left at night, full sun on the right by day ---------- */
+.theme-switch {
+  position: relative; flex: none; width: 52px; height: 28px; padding: 0; border-radius: 999px; cursor: pointer;
+  border: 1px solid color-mix(in srgb, var(--gold) 70%, var(--line)); background: var(--bg);
 }
-.lamp-cord:active { cursor: grabbing; }
-.cord-line { width: 2px; flex: 1; background: linear-gradient(var(--gold-2), var(--gold)); border-radius: 2px; }
-.cord-knob {
-  width: 13px; height: 20px; border-radius: 7px; margin-top: -1px;
-  background: linear-gradient(160deg, var(--gold-2), var(--gold) 60%, #7a6427);
-  box-shadow: 0 0 14px color-mix(in srgb, var(--gold) 55%, transparent);
-  transition: transform .2s var(--ease);
-}
-.lamp-cord:hover .cord-knob { transform: translateY(4px); }
-@media (max-width: 767px) { .lamp-cord { height: 64px; right: 4px; width: 24px; } }
+.theme-switch:hover { border-color: var(--gold); }
+.switch-knob { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; background: var(--gold-2); transition: transform .45s cubic-bezier(.3, 1.4, .5, 1); }
+.switch-knob i { position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); transform: translate(8px, -5px); transition: transform .45s var(--ease); }
+.theme-switch[aria-checked="true"] .switch-knob { transform: translateX(24px); background: var(--gold); }
+.theme-switch[aria-checked="true"] .switch-knob i { transform: translate(22px, -19px); }
+@media (prefers-reduced-motion: reduce) { .switch-knob, .switch-knob i { transition: none; } }
 
 /* ---------- Gentle fallbacks (reduced motion / no GSAP) ---------- */
 html.theme-fade body, html.theme-fade body * {

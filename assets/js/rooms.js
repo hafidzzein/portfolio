@@ -84,6 +84,23 @@
     return dialog;
   };
 
+  /* The same dialog, listing several items (used by the tool cards on the home page). */
+  rooms.openList = function (title, uses, from) {
+    var lib = PF.lib;
+    if (!dialog) createDialog();
+    opener = from;
+    dialog.innerHTML = '<div class="detail-body">' +
+      '<button type="button" class="detail-close">Close <span aria-hidden="true">×</span></button>' +
+      '<h3 id="room-detail-title">' + lib.esc(title) + "</h3>" +
+      '<ul class="use-list">' + uses.map(function (u) {
+        return '<li><a href="' + lib.esc(u.field.page) + '"><b>' + lib.textOrPh(u.item.title) + "</b>" +
+          "<small>" + lib.esc(u.field.label) + " · " + lib.textOrPh(u.item.org) + " · " + lib.textOrPh(u.item.date) + "</small></a></li>";
+      }).join("") + "</ul></div>";
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector(".detail-close").focus();
+    return dialog;
+  };
+
   /* ---------- Data: SQL Lab ----------
      Not a section kind: field.js draws it inside a project card that has a `lab`. */
   var TYPE_MS = 5, TYPE_MAX = 1100; // per character, and the cap for a whole query

@@ -1,4 +1,4 @@
-/* Theme controller + lamp cord. Theme lives on <html data-theme>, persisted as localStorage "pf-theme". */
+/* Theme controller + the sun-moon switch in the header. Theme lives on <html data-theme>, persisted as localStorage "pf-theme". */
 (function () {
   var PF = (window.PF = window.PF || {});
   var KEY = "pf-theme";
@@ -43,56 +43,27 @@
     return { get: get, toggle: toggle, isAnimating: function () { return !!inflight; } };
   };
 
-  PF.initLampCord = function (controller) {
+  /* A sun-moon switch inside the header capsule. The ink spreads from wherever it sits. */
+  PF.initThemeSwitch = function (controller) {
     var btn = document.createElement("button");
     btn.type = "button";
-    btn.className = "lamp-cord";
-    btn.setAttribute("aria-label", "Toggle light/dark theme");
-    btn.innerHTML = '<span class="cord-line" aria-hidden="true"></span><span class="cord-knob" aria-hidden="true"></span>';
-    document.body.appendChild(btn);
-    var knob = btn.querySelector(".cord-knob");
-    var PULL = 30, MAX = 70; // px: drag past PULL toggles, cord stretches at most MAX
-    var drag = null, suppressClick = false;
+    btn.className = "theme-switch";
+    btn.setAttribute("role", "switch");
+    btn.setAttribute("aria-label", "Light theme");
+    btn.innerHTML = '<span class="switch-knob" aria-hidden="true"><i></i></span>';
+    var nav = document.querySelector("#nav .nav-inner");
+    if (nav) nav.insertBefore(btn, nav.querySelector(".nav-cta, .nav-toggle"));
+    else document.body.appendChild(btn);
 
-    function knobCenter() {
-      var r = knob.getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-    }
+    function show(theme) { btn.setAttribute("aria-checked", theme === "light" ? "true" : "false"); }
+    show(controller.get());
 
     btn.addEventListener("click", function () {
-      if (suppressClick) { suppressClick = false; return; } // the drag already toggled
-      if (PF.animEnabled && PF.animEnabled() && !controller.isAnimating()) {
-        window.gsap.fromTo(btn, { y: 0 }, { y: 22, duration: 0.16, ease: "power2.in", yoyo: true, repeat: 1 });
-      }
-      controller.toggle(knobCenter());
+      if (controller.isAnimating()) return;
+      var r = btn.getBoundingClientRect();
+      show(controller.get() === "dark" ? "light" : "dark"); // the knob answers at once; the ink follows
+      controller.toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 }).then(show);
     });
-
-    // Drag the cord down like a real lamp pull (spec §5.3: click or drag down).
-    btn.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0) return;
-      drag = { y0: e.clientY, dy: 0, id: e.pointerId };
-      try { btn.setPointerCapture(e.pointerId); } catch (err) { /* not all pointers support capture */ }
-    });
-    btn.addEventListener("pointermove", function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.dy = Math.max(0, Math.min(MAX, e.clientY - drag.y0));
-      btn.style.transition = "none";
-      btn.style.transform = "translateY(" + drag.dy + "px)";
-    });
-    function release(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var pulled = drag.dy >= PULL;
-      drag = null;
-      btn.style.transition = "transform .25s cubic-bezier(.2,.7,.2,1)";
-      btn.style.transform = "";
-      if (pulled) {
-        suppressClick = true;
-        setTimeout(function () { suppressClick = false; }, 400); // no click follows if released off the button
-        controller.toggle(knobCenter());
-      }
-    }
-    btn.addEventListener("pointerup", release);
-    btn.addEventListener("pointercancel", release);
     return btn;
   };
 
@@ -103,6 +74,6 @@
       ? function (o, t, apply) { return PF.playInk({ x: o.x, y: o.y, color: BG[t] }, apply); }
       : PF.fadeAnimate;
     PF.theme = PF.createThemeController({ storage: storage, animate: animate });
-    PF.initLampCord(PF.theme);
+    PF.initThemeSwitch(PF.theme);
   };
 })();

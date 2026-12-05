@@ -342,11 +342,11 @@ def test_audit_workpapers_stay_dark_on_paper_in_light_theme(page, site):
 
 def test_theme_carries_to_field_page(page, site):
     page.goto(site("index.html"))
-    page.locator(".lamp-cord").click()
+    page.locator(".theme-switch").click()
     page.wait_for_function("document.documentElement.dataset.theme === 'light'", timeout=3000)
     page.goto(site("finance.html"))
     assert page.evaluate("document.documentElement.dataset.theme") == "light"
-    assert page.locator(".lamp-cord").count() == 1
+    assert page.locator(".theme-switch").count() == 1
 
 
 def test_field_page_no_gsap(offline_page, site):

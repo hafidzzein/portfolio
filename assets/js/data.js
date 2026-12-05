@@ -29,7 +29,25 @@
   var BB = "https://portal.bloombergforeducation.com/certificates/";
   var CR = "https://www.coursera.org/account/accomplishments/verify/";
 
+  /* tools: pita logo dan kartu "Tools" di beranda. Pemakaiannya dihitung otomatis: item yang punya tag = tag,
+     atau penerbit yang memuat = org. Tool yang tidak dipakai item mana pun tidak ditampilkan.
+     icon = logo di assets/img/tools/ (Simple Icons, CC0); tanpa logo, mark = huruf pengganti. */
+  var TI = "assets/img/tools/";
+  var tools = [
+    { name: "Python", tag: "Python", icon: TI + "python.svg" },
+    { name: "SQL", tag: "SQL", mark: "SQL", color: "#e7cf7c" },
+    { name: "PostgreSQL", tag: "PostgreSQL", icon: TI + "postgresql.svg" },
+    { name: "R", tag: "R", icon: TI + "r.svg" },
+    { name: "Excel", tag: "Excel", mark: "XL", color: "#33a867" },
+    { name: "Excel VBA", tag: "VBA", mark: "VBA", color: "#5fbf8a" },
+    { name: "Bloomberg Terminal", tag: "Bloomberg Terminal", mark: "BB", color: "#ff9d3c" },
+    { name: "Claude Code", tag: "Claude Code", icon: TI + "claude.svg" },
+    { name: "DataCamp", org: "DataCamp", icon: TI + "datacamp.svg" },
+    { name: "Coursera", org: "Coursera", icon: TI + "coursera.svg" }
+  ];
+
   window.PORTFOLIO = {
+    tools: tools,
     person: {
       name: "Ahmad Hafidz Zein",
       shortName: "Zein",
@@ -206,7 +224,7 @@
           cert("Large Language Models for Business", "DataCamp", "Nov 2026", "Where LLMs create value in business processes.", ["AI", "LLM"], DC + "67bffe6638f41007965f9e0eb318d7fbc9871752", "datacamp-llm-for-business.png"),
           cert("Generative AI for Business", "DataCamp", "Nov 2026", "Using generative AI responsibly at work.", ["AI"], DC + "333babcc416056a1b543cc1c2c1c4ee0bb6eb3d8", "datacamp-generative-ai-for-business.png"),
           cert("Introduction to AI for Work", "DataCamp", "Oct 2026", "Practical AI fundamentals for everyday work.", ["AI"], DC + "4ab9fba552dfd33bf4cebafb4cbc9529fd873439", "datacamp-intro-ai-for-work.png"),
-          cert("Software Development with Claude Code", "DataCamp", "May 2026", "Building software with an AI coding agent.", ["AI", "Software"], DC + "ac2bf64ce218244c63de0814d5ab791f39076cf0", "datacamp-claude-code.png"),
+          cert("Software Development with Claude Code", "DataCamp", "May 2026", "Building software with an AI coding agent.", ["AI", "Software", "Claude Code"], DC + "ac2bf64ce218244c63de0814d5ab791f39076cf0", "datacamp-claude-code.png"),
           cert("Cleaning Data with Generative AI", "DataCamp", "May 2026", "Using generative AI to find and fix data quality problems.", ["AI", "Data quality"], DC + "8eede9d7491fdaf2a4a7cdbf4fbb1c5c885850fb", "datacamp-cleaning-data-genai.png")
         ]
       },

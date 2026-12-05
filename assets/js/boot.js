@@ -39,8 +39,11 @@
       call("initStats", data);
       call("initAbout", data);
       call("initDoors", data);
+      call("initCerts", data);
+      call("initTools", data);
       call("initTimeline", data);
       call("initContact", data);
+      call("initClosing", data);
     }
 
     if (decided) call("initAnchors");

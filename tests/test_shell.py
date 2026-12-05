@@ -33,7 +33,7 @@ def test_mobile_nav_toggle(mobile_page, site):
 def test_home_sections_in_order(page, site):
     page.goto(site("index.html"))
     ids = page.evaluate("[...document.querySelectorAll('main section[id]')].map(s => s.id)")
-    assert ids == ["hero", "stats", "about", "doors", "story", "contact"]
+    assert ids == ["hero", "stats", "about", "doors", "certs", "tools", "story", "contact"]
     style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
         e.className = 'serif'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
     assert style[0] == "italic" and "Instrument Serif" in style[1], style
@@ -54,11 +54,14 @@ def test_nav_spy_follows_section(page, site):
         assert page.locator(CURRENT).count() == 1
 
 
-def test_nav_does_not_cover_lamp_cord(page, site):
-    page.goto(site("index.html"))
-    a = page.locator("#nav .nav-inner").bounding_box()
-    b = page.locator(".lamp-cord").bounding_box()
-    apart = (a["x"] + a["width"] <= b["x"] or b["x"] + b["width"] <= a["x"]
-             or a["y"] + a["height"] <= b["y"] or b["y"] + b["height"] <= a["y"])
-    assert apart, (a, b)
-    assert a["width"] < 1200 and a["x"] > 40, a  # a floating capsule, not a full-width bar
+def test_switch_sits_inside_the_capsule_at_every_width(page, site):
+    for width in (390, 768, 834, 1024, 1366):
+        page.set_viewport_size({"width": width, "height": 800})
+        page.goto(site("index.html"))
+        page.wait_for_timeout(600)
+        nav = page.locator("#nav .nav-inner").bounding_box()
+        assert nav["x"] >= 0 and nav["x"] + nav["width"] <= width, (width, nav)
+        for sel in (".theme-switch", ".nav-logo"):
+            b = page.locator("#nav " + sel).bounding_box()
+            assert b["x"] >= nav["x"] and b["x"] + b["width"] <= nav["x"] + nav["width"] + 0.5, (width, sel, b, nav)
+        assert page.evaluate("document.querySelector('.nav-inner').scrollWidth <= document.querySelector('.nav-inner').clientWidth + 1"), width

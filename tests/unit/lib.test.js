@@ -57,3 +57,19 @@ test("roomPreview: newest certificate images, else newest roles", () => {
 test("fieldCounts counts certificates and roles", () => {
   assertEqual(PF.lib.fieldCounts(PF.lib.fieldById(window.PORTFOLIO, "finance")), {certs: 6, roles: 4});
 });
+test("allCerts: every certificate with its room, newest first", () => {
+  const data = {fields: [{id: "a", items: [{kind: "cert", title: "old", date: "Jan 2025"}, {kind: "role", title: "r"}]},
+                         {id: "b", items: [{kind: "cert", title: "new", date: "Mar 2026"}]}]};
+  assertEqual(PF.lib.allCerts(data).map(x => [x.item.title, x.field.id]), [["new", "b"], ["old", "a"]]);
+});
+test("toolUsage: matches tags or issuer, drops unused tools", () => {
+  const data = {tools: [{name: "Py", tag: "Python"}, {name: "Camp", org: "DataCamp"}, {name: "Unused", tag: "Nope"}],
+    fields: [{id: "a", items: [{kind: "cert", title: "c", org: "DataCamp", date: "Jan 2025", tags: ["Python"]},
+                               {kind: "role", title: "r", org: "X", date: "Mar 2026", tags: ["Python"]}]}]};
+  const u = PF.lib.toolUsage(data);
+  assertEqual(u.map(x => [x.tool.name, x.uses.map(y => y.item.title), x.fields]), [["Py", ["r", "c"], ["a"]], ["Camp", ["c"], ["a"]]]);
+});
+test("collabText: the note a visitor pastes into LinkedIn", () => {
+  assertEqual(PF.lib.collabText("Zein", {name: " Sari ", org: "", topic: "Internship", message: " Hello. "}),
+    "Hi Zein, I'm Sari.\nTopic: Internship\n\nHello.");
+});
