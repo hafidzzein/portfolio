@@ -14,6 +14,34 @@
     return '<a class="btn-gold" href="' + lib.esc(link) + '" target="_blank" rel="noopener">' + text + ' <span aria-hidden="true">↗</span></a>';
   }
 
+  var FIELD_CHARS = { finance: "$%01", data: "01{}", "audit-ai": "✓≡·", leadership: "··°" };
+
+  /* A sparse, dim scatter of characters behind a field's hero band, tinted to its own door colour.
+     Mirrors the home hero's glyph treatment (assets/js/home.js); one glint turns gold every second or so. */
+  function fieldGlyphs(el, fieldId, anim) {
+    if (!el) return;
+    var chars = (FIELD_CHARS[fieldId] || "··°").split("");
+    var cols = 14, rows = 5, cells = [];
+    for (var r = 0; r < rows; r++) {
+      for (var c = 0; c < cols; c++) {
+        if (Math.random() > 0.3) continue;
+        var span = document.createElement("span");
+        span.textContent = chars[Math.floor(Math.random() * chars.length)];
+        span.style.left = (c * (100 / cols) + Math.random() * 2) + "%";
+        span.style.top = (r * (100 / rows) + Math.random() * 2) + "%";
+        el.appendChild(span);
+        cells.push(span);
+      }
+    }
+    if (!anim || !cells.length) return;
+    setInterval(function () {
+      if (document.hidden) return;
+      var pick = cells[Math.floor(Math.random() * cells.length)];
+      pick.classList.add("lit");
+      setTimeout(function () { pick.classList.remove("lit"); }, 1400);
+    }, 700);
+  }
+
   function monitorHTML(it) {
     var shows = it.image && !PF.lib.isPlaceholder(it.image.src);
     return '<div class="monitor" aria-hidden="' + (shows ? "false" : "true") + '">' +
@@ -78,6 +106,7 @@
 
     host.innerHTML =
       '<section class="field-hero" style="--door:' + lib.esc(f.doorColor) + '">' +
+        '<span class="field-glyphs" aria-hidden="true"></span>' +
         '<div class="container">' + back +
           '<p class="eyebrow">Room 0' + (idx + 1) + " / 0" + n + "</p>" +
           "<h1>" + lib.esc(f.label) + "</h1>" +
@@ -98,6 +127,8 @@
     });
 
     document.title = f.label + " · Ahmad Hafidz Zein";
+
+    fieldGlyphs(host.querySelector(".field-glyphs"), f.id, !!(PF.animEnabled && PF.animEnabled()));
 
     if (PF.animEnabled && PF.animEnabled()) {
       var gsap = window.gsap;

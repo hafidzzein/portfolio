@@ -8,6 +8,13 @@
     linear-gradient(180deg, color-mix(in srgb, var(--door) 22%, transparent), transparent);
   border-bottom: 1px solid var(--line);
 }
+.field-hero > .container { position: relative; z-index: 1; }
+.field-glyphs { /* a sparse, dim scatter tinted to this room's own door colour; mirrors the home hero's treatment */
+  position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; overflow: clip;
+  font: 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em;
+}
+.field-glyphs span { position: absolute; color: color-mix(in srgb, var(--door) 65%, var(--text) 45%); opacity: .55; transition: opacity 1.4s ease, color 1.4s ease, text-shadow 1.4s ease; }
+.field-glyphs span.lit { color: var(--gold-2); opacity: 1; text-shadow: 0 0 6px color-mix(in srgb, var(--gold-2) 55%, transparent); }
 .back-to-doors {
   display: inline-flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none;
   color: var(--muted); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; margin-bottom: 40px;
