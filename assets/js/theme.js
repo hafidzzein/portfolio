@@ -2,7 +2,6 @@
 (function () {
   var PF = (window.PF = window.PF || {});
   var KEY = "pf-theme";
-  var BG = { dark: "#0e0e10", light: "#f3ede2" };
 
   PF.instantAnimate = function (origin, toTheme, apply) { apply(); return Promise.resolve(); };
 
@@ -14,6 +13,22 @@
     return new Promise(function (res) {
       setTimeout(function () { root.classList.remove("theme-fade"); res(); }, 350);
     });
+  };
+
+  /* The new theme opens in a circle from the switch while the old one stays visible around it.
+     The browser does the compositing (View Transitions), so nothing blanks out. Others get the crossfade. */
+  PF.revealAnimate = function (origin, toTheme, apply) {
+    if (!document.startViewTransition) return PF.fadeAnimate(origin, toTheme, apply);
+    var root = document.documentElement;
+    var far = Math.hypot(Math.max(origin.x, window.innerWidth - origin.x), Math.max(origin.y, window.innerHeight - origin.y));
+    root.style.setProperty("--vt-x", origin.x + "px");
+    root.style.setProperty("--vt-y", origin.y + "px");
+    root.style.setProperty("--vt-r", Math.ceil(far) + "px");
+    root.classList.add("theme-vt");
+    var transition = document.startViewTransition(apply);
+    transition.ready.catch(function () {}); // skipped (e.g. hidden tab): the theme is applied anyway
+    var done = function () { root.classList.remove("theme-vt"); };
+    return transition.finished.then(done, done);
   };
 
   PF.createThemeController = function (opts) {
@@ -43,7 +58,7 @@
     return { get: get, toggle: toggle, isAnimating: function () { return !!inflight; } };
   };
 
-  /* A sun-moon switch inside the header capsule. The ink spreads from wherever it sits. */
+  /* A sun-moon switch inside the header capsule. The new theme opens from wherever it sits. */
   PF.initThemeSwitch = function (controller) {
     var btn = document.createElement("button");
     btn.type = "button";
@@ -61,7 +76,7 @@
     btn.addEventListener("click", function () {
       if (controller.isAnimating()) return;
       var r = btn.getBoundingClientRect();
-      show(controller.get() === "dark" ? "light" : "dark"); // the knob answers at once; the ink follows
+      show(controller.get() === "dark" ? "light" : "dark"); // the knob answers at once
       controller.toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 }).then(show);
     });
     return btn;
@@ -70,9 +85,7 @@
   PF.initTheme = function () {
     var storage = null;
     try { storage = window.localStorage; } catch (e) { storage = null; }
-    var animate = PF.animEnabled && PF.animEnabled() && PF.playInk
-      ? function (o, t, apply) { return PF.playInk({ x: o.x, y: o.y, color: BG[t] }, apply); }
-      : PF.fadeAnimate;
+    var animate = PF.animEnabled && PF.animEnabled() ? PF.revealAnimate : PF.fadeAnimate;
     PF.theme = PF.createThemeController({ storage: storage, animate: animate });
     PF.initThemeSwitch(PF.theme);
   };

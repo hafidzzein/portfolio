@@ -1,4 +1,4 @@
-"""Header theme switch, ink transition, reduced motion, rapid clicks, keyboard."""
+"""Header theme switch, reveal transition, reduced motion, rapid clicks, keyboard."""
 import time
 
 THEME = "document.documentElement.dataset.theme"
@@ -12,12 +12,50 @@ def test_switch_toggles_and_persists(page, site):
     assert page.evaluate(THEME) == "light"
 
 
-def test_ink_canvas_appears_then_removed(page, site):
-    page.goto(site("index.html"))
-    page.wait_for_function("document.documentElement.classList.contains('anim')", timeout=5000)
+VT = "document.documentElement.classList.contains('theme-vt')"
+TIME_SWITCH = """window.__t1 = undefined;
+  document.querySelector('.theme-switch').addEventListener('click', () => { window.__t0 = performance.now(); }, {capture: true});
+  new MutationObserver(() => { if (window.__t1 === undefined && document.documentElement.dataset.theme === 'light') window.__t1 = performance.now(); })
+    .observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});"""
+
+
+def ready(p, site):
+    p.goto(site("index.html"))
+    p.wait_for_function("document.documentElement.classList.contains('anim')", timeout=5000)
+    p.wait_for_timeout(600)
+
+
+def test_new_theme_opens_from_the_switch_without_a_pause(page, site):
+    ready(page, site)
+    page.evaluate(TIME_SWITCH)
     page.locator(".theme-switch").click()
-    page.wait_for_selector("canvas.ink", state="attached", timeout=1000)
-    page.wait_for_selector("canvas.ink", state="detached", timeout=3000)
+    page.wait_for_function("document.getAnimations().some(a => a.animationName === 'theme-reveal')", timeout=1000)
+    assert page.evaluate("window.__t1 - window.__t0") < 250  # the new colours are there at once, not after a wipe
+    box = page.locator(".theme-switch").bounding_box()
+    at = page.evaluate("[parseFloat(document.documentElement.style.getPropertyValue('--vt-x')), parseFloat(document.documentElement.style.getPropertyValue('--vt-y'))]")
+    assert abs(at[0] - (box["x"] + box["width"] / 2)) < 2 and abs(at[1] - (box["y"] + box["height"] / 2)) < 2
+    assert page.locator("canvas.ink").count() == 0
+    page.wait_for_function(f"!{VT}", timeout=1200)  # over in about half a second
+    assert page.console_errors == []
+
+
+def test_both_directions_open_the_same_way(page, site):
+    ready(page, site)
+    for want in ("light", "dark"):
+        page.locator(".theme-switch").click()
+        page.wait_for_function("document.getAnimations().some(a => a.animationName === 'theme-reveal')", timeout=1000)
+        page.wait_for_function(f"!{VT} && {THEME} === '{want}'", timeout=1500)
+
+
+def test_browser_without_view_transitions_fades(page, site):
+    page.add_init_script("Document.prototype.startViewTransition = undefined")
+    ready(page, site)
+    page.evaluate(TIME_SWITCH)
+    page.locator(".theme-switch").click()
+    assert page.evaluate("document.documentElement.classList.contains('theme-fade')")
+    page.wait_for_function(f"{THEME} === 'light'", timeout=1000)
+    assert page.evaluate("window.__t1 - window.__t0") < 200
+    assert page.console_errors == []
 
 
 def test_reduced_motion_theme_instant(reduced_page, site):
@@ -35,6 +73,7 @@ def test_reduced_motion_theme_instant(reduced_page, site):
     assert p.evaluate("window.__t1 - window.__t0") < 200  # plan: switch within 200 ms
     p.wait_for_timeout(300)
     assert p.evaluate("window.__inkSeen") is False
+    assert not p.evaluate("document.documentElement.classList.contains('theme-vt')")
 
 
 def test_reduced_motion_theme_crossfades(reduced_page, site):
@@ -82,7 +121,7 @@ def test_rapid_switch_clicks_consistent(page, site):
     theme = page.evaluate(THEME)
     stored = page.evaluate("localStorage.getItem('pf-theme')")
     assert theme == stored
-    assert page.locator("canvas.ink").count() == 0
+    assert not page.evaluate(VT)
 
 
 def test_switch_keyboard(page, site):

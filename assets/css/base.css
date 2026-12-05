@@ -139,6 +139,15 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) { .switch-knob, .switch-knob i { transition: none; } }
 
 /* ---------- Gentle fallbacks (reduced motion / no GSAP) ---------- */
+/* Theme change: the new colours open in a circle from the switch, over the old ones. */
+html.theme-vt *:not(.switch-knob):not(.switch-knob i) { transition: none !important; }
+html.theme-vt::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html.theme-vt::view-transition-new(root) { mix-blend-mode: normal; animation: theme-reveal .5s cubic-bezier(.22, .7, .3, 1) both; }
+@keyframes theme-reveal {
+  from { clip-path: circle(0 at var(--vt-x) var(--vt-y)); }
+  to { clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y)); }
+}
+
 html.theme-fade body, html.theme-fade body * {
   transition: background-color .3s ease, color .3s ease, border-color .3s ease, fill .3s ease !important;
 }

@@ -1,6 +1,6 @@
 # Portfolio · Ahmad Hafidz Zein
 
-Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "ruangan" (Finance, Data, Audit & AI, Leadership) dalam kolom yang melebar, kartu sertifikat terbaru, pita dan kartu tools (daftarnya di `tools` pada `data.js`), tiket penutup yang bisa disobek untuk menulis pesan kolaborasi lewat LinkedIn, saklar matahari-bulan di header buat ganti tema gelap/terang dengan efek tinta, dan timeline "How I got here".
+Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "ruangan" (Finance, Data, Audit & AI, Leadership) dalam kolom yang melebar, kartu sertifikat terbaru, pita dan kartu tools (daftarnya di `tools` pada `data.js`), tiket penutup yang bisa disobek untuk menulis pesan kolaborasi lewat LinkedIn, saklar matahari-bulan di header buat ganti tema gelap/terang dengan warna baru yang melebar dari saklar, dan timeline "How I got here".
 
 Dibuat pakai HTML, CSS, dan JavaScript biasa, plus [GSAP](https://gsap.com) untuk animasi dan [Lenis](https://lenis.darkroom.engineering) untuk scroll halus di desktop. Tidak perlu install apa pun untuk menjalankannya.
 
@@ -118,7 +118,7 @@ index.html                  halaman utama (hero, angka, about, ruangan, timeline
 finance.html, data.html,
 audit-ai.html, leadership.html   halaman tiap ruangan
 assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
-assets/js/*.js              logika (navbar, tema, efek tinta, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)
+assets/js/*.js              logika (navbar, tema, transisi tema, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)
 assets/css/*.css            tampilan
 assets/img/                 taruh foto & gambar di sini
 tools/bump_version.py       perbarui penanda versi CSS/JS sebelum push
