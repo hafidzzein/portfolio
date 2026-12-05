@@ -49,7 +49,7 @@
       '<div class="collab-grid">' +
         '<div class="collab-side">' +
           '<p class="sec-label">Direct note</p>' +
-          '<h2 class="display" id="collab-title">Start a <span class="serif">conversation.</span></h2>' +
+          '<h2 class="display" id="collab-title">Start a <span class="punch">conversation.</span></h2>' +
           "<p>This site sends nothing by itself. Your note is copied as ready-to-paste text and my LinkedIn opens: paste it into a message there.</p>" +
           "<p>Not connected yet? Send a connection request first. Its note holds 300 characters, so keep it short or send the rest after.</p>" +
           "<p>" + lib.esc(p.location) + "</p>" +

@@ -35,8 +35,8 @@ def test_home_sections_in_order(page, site):
     ids = page.evaluate("[...document.querySelectorAll('main section[id]')].map(s => s.id)")
     assert ids == ["hero", "stats", "about", "doors", "certs", "tools", "story", "contact"]
     style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
-        e.className = 'serif'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
-    assert style[0] == "italic" and "Instrument Serif" in style[1], style
+        e.className = 'punch'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
+    assert style[0] == "normal" and "Archivo" in style[1], style
 
 
 CURRENT = ".nav-links a[aria-current='page']"

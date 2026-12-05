@@ -74,7 +74,7 @@
 
     fields: [
       {
-        id: "finance", label: "Finance", page: "finance.html", doorColor: "#1f3a6b", plaque: "FINANCE",
+        id: "finance", label: "Finance", page: "finance.html", doorColor: "#3e5b87", plaque: "FINANCE",
         display: { certs: "terminal", roles: "ticker" },
         summary: "Market and company analysis grounded in Bloomberg training: macro indicators, valuation, fixed income, ESG and technical analysis.",
         highlights: [
@@ -97,7 +97,7 @@
         ]
       },
       {
-        id: "data", label: "Data", page: "data.html", doorColor: "#4a3d5c", plaque: "DATA",
+        id: "data", label: "Data", page: "data.html", doorColor: "#654f7f", plaque: "DATA",
         display: { certs: "grid", roles: "grid" },
         summary: "Turning raw data into decisions with SQL, Python, R and Excel VBA.",
         highlights: [
@@ -203,7 +203,7 @@
         ]
       },
       {
-        id: "audit-ai", label: "Audit & AI", page: "audit-ai.html", doorColor: "#5a7a63", plaque: "AUDIT & AI",
+        id: "audit-ai", label: "Audit & AI", page: "audit-ai.html", doorColor: "#316847", plaque: "AUDIT & AI",
         display: { certs: "workpapers", roles: "grid" },
         summary: "Accounting and auditing foundations, combined with practical AI skills for business.",
         highlights: [
@@ -229,7 +229,7 @@
         ]
       },
       {
-        id: "leadership", label: "Leadership", page: "leadership.html", doorColor: "#a4532a", plaque: "LEADERSHIP",
+        id: "leadership", label: "Leadership", page: "leadership.html", doorColor: "#804b33", plaque: "LEADERSHIP",
         display: { certs: "grid", roles: "gantt" },
         summary: "Organising people, paperwork and events: secretary roles and event committees at FEB UNDIP.",
         highlights: [

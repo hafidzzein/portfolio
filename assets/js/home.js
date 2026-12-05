@@ -21,11 +21,11 @@
       '<div class="container hero-grid">' +
         '<div class="hero-copy">' +
           '<p class="sec-label" data-hero-in><span>01</span> / Portfolio \'26</p>' +
-          '<h1 class="serif" data-hero-in>Hi, I\'m ' + lib.esc(p.shortName) + ".</h1>" +
+          '<h1 class="punch" data-hero-in>Hi, I\'m ' + lib.esc(p.shortName) + ".</h1>" +
           '<p class="hero-role" data-hero-in>Aspiring ' +
-            '<span class="role-wrap"><span class="role-card serif" aria-hidden="true">' + lib.esc(p.roles[0]) + "</span>" +
+            '<span class="role-wrap"><span class="role-card punch" aria-hidden="true">' + lib.esc(p.roles[0]) + "</span>" +
             '<span class="visually-hidden">' + lib.esc(p.roles.join(", ")) + "</span></span>" +
-            ' <span class="hero-city">· ' + lib.esc(city) + ", Indonesia</span></p>" +
+            ' <span class="hero-city">' + lib.esc(city) + ", Indonesia</span></p>" +
           '<p class="hero-lead" data-hero-in>' + lib.esc(p.lead || p.headline) + "</p>" +
           '<div class="hero-ctas" data-hero-in>' +
             '<a class="btn-gold" href="#contact">Let\'s talk <span aria-hidden="true">→</span></a>' +
@@ -48,7 +48,7 @@
           '<div class="card-back" aria-hidden="true">' +
             '<span class="slot"></span>' +
             '<img class="card-logo" src="assets/img/logo.svg" alt="" width="112" height="112" draggable="false">' +
-            '<span class="back-name serif">' + lib.esc(p.shortName) + "</span>" +
+            '<span class="back-name punch">' + lib.esc(p.shortName) + "</span>" +
             '<span class="back-meta">Portfolio · \'26</span>' +
           "</div>" +
           "</div></div>" +
@@ -61,17 +61,8 @@
 
     heroGlyphs(host.querySelector(".hero-glyphs"), !!(PF.animEnabled && PF.animEnabled()));
 
-    var card = host.querySelector(".role-card");
-    var i = 0, anim = PF.animEnabled && PF.animEnabled();
-    setInterval(function () {
-      i = lib.nextIndex(i, p.roles.length);
-      var next = p.roles[i];
-      if (!anim) { card.textContent = next; return; }
-      window.gsap.timeline()
-        .to(card, { rotationX: -90, opacity: 0, duration: 0.28, ease: "power2.in", transformOrigin: "50% 0%" })
-        .add(function () { card.textContent = next; })
-        .fromTo(card, { rotationX: 90, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.42, ease: "back.out(1.6)" });
-    }, 2600);
+    var anim = PF.animEnabled && PF.animEnabled();
+    typeRoles(host.querySelector(".role-card"), p.roles, !!anim);
 
     if (anim) {
       window.gsap.from(host.querySelectorAll("[data-hero-in]"), {
@@ -80,6 +71,31 @@
       if (window.ScrollTrigger) heroScroll(host);
     }
   };
+
+  var TYPE = 75, WIPE = 40, HOLD = 1800, GAP = 250; // ms per typed letter, per wiped letter, full word, empty line
+
+  /* "Aspiring ..." types one role, rests with a blinking caret, wipes it and types the next.
+     Without animation the whole word is simply swapped. */
+  function typeRoles(card, roles, anim) {
+    var i = 0;
+    if (!anim) {
+      setInterval(function () { i = L().nextIndex(i, roles.length); card.textContent = roles[i]; }, 2600);
+      return;
+    }
+    var n = roles[0].length, wiping = true;
+    card.classList.add("resting");
+    function step() {
+      if (document.hidden) { setTimeout(step, HOLD); return; }
+      card.classList.remove("resting");
+      n += wiping ? -1 : 1;
+      card.textContent = roles[i].slice(0, n);
+      var wait = wiping ? WIPE : TYPE;
+      if (wiping && n === 0) { wiping = false; i = L().nextIndex(i, roles.length); wait = GAP; }
+      else if (!wiping && n === roles[i].length) { wiping = true; wait = HOLD; card.classList.add("resting"); }
+      setTimeout(step, wait);
+    }
+    setTimeout(step, HOLD);
+  }
 
   /* A sparse, dim scatter of monospace characters behind the hero copy. At rest they barely show;
      with motion allowed, one glints gold every second or so. Deliberately kept thin, never a dense grid. */
@@ -243,7 +259,7 @@
     host.innerHTML =
       '<div class="container"><p class="sec-label"><span>02</span> / In numbers</p><div class="stat-grid">' +
         lib.homeStats(data).map(function (s) {
-          return '<div class="stat"><p class="stat-num serif" data-value="' + s.value + '">' + s.value + "</p>" +
+          return '<div class="stat"><p class="stat-num punch" data-value="' + s.value + '">' + s.value + "</p>" +
             '<p class="stat-label">' + lib.esc(s.label) + "</p></div>";
         }).join("") +
       "</div></div>";
@@ -263,7 +279,7 @@
       '<div class="container about-grid">' +
         "<div>" +
           '<p class="sec-label"><span>03</span> / About</p>' +
-          '<h2 class="display">' + lib.esc(about.title) + ' <span class="serif">' + lib.esc(about.titleEm) + "</span></h2>" +
+          '<h2 class="display">' + lib.esc(about.title) + ' <span class="punch">' + lib.esc(about.titleEm) + "</span></h2>" +
         "</div>" +
         '<div class="about-side"><p class="about-text">' + lib.esc(about.text) + "</p>" +
           '<a class="btn-ghost" data-about-linkedin href="' + lib.esc(data.person.links.linkedin) + '" target="_blank" rel="noopener">Connect on LinkedIn <span aria-hidden="true">↗</span></a>' +
@@ -294,7 +310,7 @@
       '<span class="col-num">0' + (i + 1) + "</span>" +
       '<span class="col-name" aria-hidden="true">' + lib.esc(f.label) + "</span>" +
       previewHTML(f) +
-      '<div class="col-body"><h3 class="serif">' + lib.esc(f.label) + "</h3>" +
+      '<div class="col-body"><h3 class="punch">' + lib.esc(f.label) + "</h3>" +
         '<p class="col-summary">' + lib.esc(f.summary) + "</p>" +
         '<p class="col-counts">' + counts + "</p>" +
         '<span class="col-enter">Enter room <span aria-hidden="true">→</span></span>' +
@@ -343,7 +359,7 @@
     host.innerHTML =
       '<div class="container">' +
         '<div class="rooms-head"><p class="sec-label"><span>04</span> / What I do</p>' +
-          '<h2 class="display">Pick a <span class="serif">room</span></h2></div>' +
+          '<h2 class="display">Pick a <span class="punch">room</span></h2></div>' +
         '<div class="room-cols">' + data.fields.map(columnHTML).join("") + "</div>" +
       "</div>";
 
@@ -425,7 +441,7 @@
       '<div class="container story-grid">' +
         '<div class="story-side">' +
           '<p class="sec-label"><span>07</span> / My story</p>' +
-          "<h2 class=\"display\">How I <span class=\"serif\">got here.</span></h2>" +
+          "<h2 class=\"display\">How I <span class=\"punch\">got here.</span></h2>" +
           '<p class="story-year" aria-hidden="true">' + yearText(groups[0]) + "</p>" +
         "</div>" +
         '<div class="story-rail">' +
@@ -504,23 +520,23 @@
     var phrase = "<span>" + new Array(4).join("ANALYZING THE FUTURE • ") + "</span>";
 
     host.innerHTML =
-      '<div class="marquee serif" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +
+      '<div class="marquee punch" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +
       '<div class="closing"><span class="stars" aria-hidden="true"></span>' +
         '<div class="container closing-inner">' +
           '<p class="sec-label"><span>08</span> / Contact</p>' +
-          '<h2 class="display">Let\'s build something <span class="serif">together</span>.</h2>' +
+          '<h2 class="display">Let\'s build something <span class="punch">together</span>.</h2>' +
           '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
           '<p class="tear-hint">Drag or click the stub to write a collab note</p>' +
           '<div class="ticket">' +
           '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
             '<img class="pass-logo" src="assets/img/logo.svg" alt="" width="40" height="40">' +
             '<span class="pass-meta">Collaboration pass · \'26</span>' +
-            '<span class="pass-name serif">' + lib.esc(p.shortName) + "</span>" +
+            '<span class="pass-name punch">' + lib.esc(p.shortName) + "</span>" +
             '<span class="pass-meta">Accounting @ UNDIP</span>' +
             '<span class="pass-meta">' + lib.esc(p.location) + "</span>" +
           "</a>" +
           '<button class="pass-stub" type="button" aria-haspopup="dialog" aria-label="Tear off the stub and write a collaboration note">' +
-            '<span class="pass-meta">Admit one</span><span class="stub-name serif">Collab</span><span class="pass-meta">Tear ⇢</span>' +
+            '<span class="pass-meta">Admit one</span><span class="stub-name punch">Collab</span><span class="pass-meta">Tear ⇢</span>' +
           "</button>" +
           "</div>" +
           '<div class="contact-links">' +

@@ -1,4 +1,5 @@
-.eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.eyebrow, .kind { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 
 /* ---------- Header band ---------- */
 .field-hero {
@@ -7,6 +8,11 @@
     radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 55%, transparent), transparent 70%),
     linear-gradient(180deg, color-mix(in srgb, var(--door) 22%, transparent), transparent);
   border-bottom: 1px solid var(--line);
+}
+[data-theme="light"] .field-hero {
+  background:
+    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 28%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--door) 9%, transparent), transparent);
 }
 .field-hero > .container { position: relative; z-index: 1; }
 .field-glyphs { /* a sparse, dim scatter tinted to this room's own door colour; mirrors the home hero's treatment */
@@ -76,6 +82,27 @@ span.item-img { min-height: 0; }
 .field-foot .back-to-doors { margin-bottom: 0; }
 .next-door { font-weight: 700; text-decoration: none; color: var(--gold); }
 .next-door:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Tablets and phones: certificates are a side note, so several small cards share a row, as on the desktop. */
+@media (max-width: 1099px) {
+  .item-grid:has([data-kind="cert"]) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .item-card[data-kind="cert"] { padding: 12px; border-radius: 14px; }
+  .item-card[data-kind="cert"] .item-img { aspect-ratio: 2 / 1; padding: 6px; margin-bottom: 10px; }
+  .item-card[data-kind="cert"] .kind { display: none; }
+  .item-card[data-kind="cert"] h3 { font-size: 15px; overflow-wrap: anywhere; }
+  .item-card[data-kind="cert"] .meta { font-size: 12px; line-height: 1.45; }
+  .item-card[data-kind="cert"] .date { font-size: 12px; margin-bottom: 6px; }
+  .item-card[data-kind="cert"] .desc { font-size: 12.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .item-card[data-kind="cert"] .chips { display: none; }
+  .item-card[data-kind="cert"] .cred-link { padding-block: 8px 2px; font-size: 13px; }
+}
+@media (max-width: 699px) {
+  .item-grid:has([data-kind="cert"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .item-card[data-kind="cert"] { padding: 10px; }
+  .item-card[data-kind="cert"] h3 { font-size: 13.5px; }
+  .item-card[data-kind="cert"] .meta, .item-card[data-kind="cert"] .date { font-size: 11px; }
+  .item-card[data-kind="cert"] .desc { font-size: 12px; }
+}
 
 @media (max-width: 767px) {
   .project-card { grid-template-columns: 1fr; }

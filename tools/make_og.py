@@ -12,21 +12,21 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "assets/img/og.jpg"
 
 HTML = """<!DOCTYPE html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Instrument+Serif:ital@1&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Inter:wght@300;400;500&display=block" rel="stylesheet">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { width: 1200px; height: 630px; overflow: hidden; position: relative; color: #ece6d8; font-family: Inter, sans-serif;
-         background: radial-gradient(circle at 78% 8%, #3a3018, transparent 55%), #0e0e10; }
+         background: radial-gradient(circle at 78% 8%, #3a3018, transparent 55%), #0f0e0b; }
   .brand { position: absolute; left: 72px; top: 60px; display: flex; align-items: center; gap: 16px; }
   .brand img { width: 52px; height: 52px; }
   .mono { font: 500 17px/1.6 Consolas, "Cascadia Mono", monospace; letter-spacing: .2em; text-transform: uppercase; color: #c9a54a; }
   .text { position: absolute; left: 72px; top: 176px; width: 680px; }
-  h1 { font: italic 400 138px/1 "Instrument Serif", serif; margin-bottom: 22px; white-space: nowrap; }
+  h1 { font: 900 100px/1.05 Archivo, sans-serif; letter-spacing: -.035em; margin-bottom: 22px; white-space: nowrap; }
   p { font-size: 34px; font-weight: 300; line-height: 1.4; }
   .rooms { position: absolute; left: 72px; bottom: 62px; display: flex; gap: 12px; }
   .rooms span { font-size: 19px; font-weight: 500; padding: 12px 20px; border-radius: 99px; border: 1px solid rgba(255,255,255,.18); }
   .card { position: absolute; right: 86px; top: 104px; width: 334px; padding: 40px 12px 12px; border-radius: 26px; transform: rotate(4deg);
-          background: linear-gradient(160deg, #2a261c, #121114 60%); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 40px 70px rgba(0,0,0,.55); }
+          background: linear-gradient(160deg, #2a261c, #13110d 60%); border: 1px solid rgba(255,255,255,.16); box-shadow: 0 40px 70px rgba(0,0,0,.55); }
   .card::before { content: ""; position: absolute; left: 50%; top: 14px; width: 62px; height: 11px; margin-left: -31px; border-radius: 99px; background: #050505; }
   .card img { display: block; width: 100%; height: 388px; object-fit: cover; border-radius: 16px; }
   .strap { position: absolute; right: 236px; top: -40px; width: 36px; height: 164px; transform: rotate(4deg); z-index: 2;

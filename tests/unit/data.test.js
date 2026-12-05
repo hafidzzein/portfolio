@@ -5,7 +5,7 @@ test("fields: ids in order, pages match ids", () => {
   D().fields.forEach(f => assertEqual(f.page, f.id + ".html", f.id));
 });
 test("fields: door colors", () => {
-  assertEqual(D().fields.map(f => f.doorColor), ["#1f3a6b", "#4a3d5c", "#5a7a63", "#a4532a"]);
+  assertEqual(D().fields.map(f => f.doorColor), ["#3e5b87", "#654f7f", "#316847", "#804b33"]);
 });
 test("roles", () => {
   assertEqual(D().person.roles, ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"]);

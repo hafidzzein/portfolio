@@ -1,21 +1,22 @@
 /* ---------- Tokens ---------- */
 :root {
-  --font-head: "Sora", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --radius: 14px;
   --nav-h: 64px;
+  --ink-panel: #13110d; /* the warm black behind passes, rooms and pictures, in both themes */
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --c-finance: #1f3a6b;
-  --c-data: #4a3d5c;
-  --c-audit-ai: #5a7a63;
-  --c-leadership: #a4532a;
+  --c-finance: #3e5b87;
+  --c-data: #654f7f;
+  --c-audit-ai: #316847;
+  --c-leadership: #804b33;
 }
 [data-theme="dark"] {
-  --bg: #0e0e10;
+  --bg: #0f0e0b;
   --bg-glow: #2a2416;
-  --surface: #17171a;
-  --surface-2: #1f1f23;
-  --line: #2c2a26;
+  --surface: #181611;
+  --surface-2: #211e17;
+  --line: #312c21;
   --text: #ece6d8;
   --muted: #9a9488;
   --gold: #c9a54a;
@@ -48,7 +49,7 @@ body {
   background: radial-gradient(ellipse 80% 60% at 70% 0%, var(--bg-glow) 0%, var(--bg) 60%) fixed, var(--bg);
   -webkit-font-smoothing: antialiased;
 }
-h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; margin: 0; letter-spacing: -0.01em; }
+h1, h2, h3, h4 { font-family: var(--font-head); line-height: 1.1; margin: 0; letter-spacing: -0.015em; }
 p { margin: 0; }
 a { color: inherit; }
 img { max-width: 100%; display: block; }
@@ -160,10 +161,10 @@ body.leaving { opacity: 0; transition: opacity .2s ease; }
 .footer-links a { text-decoration: none; }
 .footer-links a:hover { color: var(--text); }
 
-/* Home section frame: numbered label, thin display heading with an italic serif accent. */
-.serif { font-family: "Instrument Serif", Georgia, serif; font-style: italic; font-weight: 400; letter-spacing: 0; }
+/* Home section frame: numbered label and a heavy upright heading with one gold accent word. */
+.punch { font-family: var(--font-head); font-style: normal; font-weight: 800; letter-spacing: -0.025em; }
 .sec-label { font: 500 11px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 14px; }
 .sec-label span { color: var(--gold); }
-.display { font-family: var(--font-body); font-weight: 400; font-size: clamp(34px, 5vw, 62px); line-height: 1.08; letter-spacing: -0.025em; }
-.display .serif { font-size: 1.1em; }
+.display { font-family: var(--font-head); font-weight: 800; font-size: clamp(32px, 4.6vw, 58px); line-height: 1.06; letter-spacing: -0.03em; }
+.display .punch { color: var(--gold); }
 .home-section { padding-block: clamp(72px, 11vw, 150px); }

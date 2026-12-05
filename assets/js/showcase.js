@@ -51,7 +51,7 @@
       '<p class="cert-tag">' + pad(i + 1) + " · " + lib.esc(x.field.label) + (year ? " · " + year : "") + "</p>" +
       '<div class="cert-body">' +
         '<p class="cert-org">' + lib.textOrPh(it.org) + " · " + lib.textOrPh(it.date) + "</p>" +
-        '<h3 class="serif">' + lib.textOrPh(it.title) + "</h3>" +
+        '<h3 class="punch">' + lib.textOrPh(it.title) + "</h3>" +
         '<p class="cert-desc">' + lib.textOrPh(it.desc) + "</p>" +
         (it.tags && it.tags.length ? '<p class="cert-tags">' + it.tags.map(lib.esc).join(" · ") + "</p>" : "") +
         '<div class="cert-actions"><button class="cert-open" type="button" aria-label="Details: ' + lib.esc(it.title) + '">Inspect <span aria-hidden="true">↗</span></button>' +
@@ -68,7 +68,7 @@
     host.innerHTML =
       '<div class="container">' +
         '<p class="sec-label"><span>05</span> / Certificates</p>' +
-        '<h2 class="display">Proof of the <span class="serif">work</span></h2>' +
+        '<h2 class="display">Proof of the <span class="punch">work</span></h2>' +
         pillsHTML(options(data, function (f) { return lib.fieldCounts(f).certs; }, all.length)) +
         '<div class="cert-grid"></div><p class="cert-more"></p>' +
       "</div>";
@@ -129,13 +129,13 @@
       '<div class="belt" aria-hidden="true"><div class="belt-track"><div>' + half + "</div><div>" + half + "</div></div></div>" +
       '<div class="container">' +
         '<p class="sec-label"><span>06</span> / Tools</p>' +
-        '<h2 class="display">Tools I <span class="serif">work with</span></h2>' +
+        '<h2 class="display">Tools I <span class="punch">work with</span></h2>' +
         pillsHTML(options(data, function (f) { return usage.filter(function (u) { return u.fields.indexOf(f.id) >= 0; }).length; }, usage.length)) +
         '<div class="tool-grid">' + usage.map(function (u) {
           return '<button class="tool-card" type="button" data-tool="' + lib.esc(u.tool.name) + '" data-fields="' + lib.esc(u.fields.join(" ")) + '" aria-haspopup="dialog">' +
             '<span class="tool-top">' + iconHTML(u.tool) + '<span class="tool-inspect">Inspect <span aria-hidden="true">↗</span></span></span>' +
             '<span class="tool-rooms">' + u.fields.map(labelOf).join(" · ") + "</span>" +
-            '<h3 class="serif">' + lib.esc(u.tool.name) + "</h3>" +
+            '<h3 class="punch">' + lib.esc(u.tool.name) + "</h3>" +
             '<span class="tool-count">' + countText(u.uses) + "</span>" +
           "</button>";
         }).join("") + "</div>" +

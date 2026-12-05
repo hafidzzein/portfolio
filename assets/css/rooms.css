@@ -71,9 +71,9 @@
 /* ---------- Finance · terminal board ---------- */
 /* A black screen in both themes, so it brings its own tokens: the verify link, focus rings and placeholders follow. */
 .terminal {
-  --text: #f0a830; --muted: #b99a55; --gold: #ffbd45; --line: #3a2f12;
+  --text: #e3bd5c; --muted: #b39c62; --gold: #e7cf7c; --line: #37301a;
   position: relative; overflow: hidden; color-scheme: dark;
-  background: #050505; color: var(--text); border: 1px solid var(--line); border-radius: 14px;
+  background: #080705; color: var(--text); border: 1px solid var(--line); border-radius: 14px;
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", Menlo, monospace;
   font-size: 14px; overflow-wrap: anywhere; box-shadow: 0 24px 60px rgba(0,0,0,.35);
 }
@@ -100,7 +100,7 @@
 .term-detail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-content: start; padding: 18px; }
 .term-big { margin-bottom: 12px; font-size: clamp(22px, 3vw, 28px); font-weight: 700; color: #fff3d6; }
 .term-rows { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 18px; margin: 0; }
-.term-rows dt { color: #b88a2a; }
+.term-rows dt { color: #b0924a; }
 .term-rows dd { margin: 0; color: #f6dfab; }
 .term-rows .term-ok { font-weight: 700; color: #69d18b; }
 .term-ok::before { content: "● "; }
@@ -168,6 +168,25 @@
 }
 .paper .stamp.on-file { color: var(--ink-rust); }
 .paper.stamped .tick, .paper.stamped .stamp { opacity: 1; }
+
+/* Tablets and phones: smaller sheets, more of them per row. */
+@media (max-width: 1099px) {
+  .paper-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .paper { min-height: 170px; gap: 6px; padding: 12px 12px 10px 36px; }
+  .wp-title { font-size: 14px; }
+  .wp-meta { font-size: 12px; }
+  .paper .tick { top: 8px; right: 10px; font-size: 18px; }
+  .paper .stamp { font-size: 12px; margin: auto 0 0 0; padding: 2px 7px; }
+}
+@media (max-width: 699px) {
+  .paper-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .paper { min-height: 150px; padding: 10px 8px 8px 20px;
+    background-image: linear-gradient(90deg, transparent 13px, rgba(176, 60, 48, .35) 13px, rgba(176, 60, 48, .35) 14px, transparent 14px),
+      repeating-linear-gradient(transparent 0 23px, rgba(70, 96, 140, .16) 23px 24px); }
+  .wp-title { font-size: 12.5px; line-height: 1.3; }
+  .wp-meta { font-size: 11px; line-height: 1.4; }
+  .paper .stamp { font-size: 10.5px; letter-spacing: .1em; }
+}
 
 /* ---------- Leadership room: Gantt chart ---------- */
 .gantt {

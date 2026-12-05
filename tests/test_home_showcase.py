@@ -48,15 +48,16 @@ def test_six_newest_certificates_then_filtering(page, site):
     assert page.locator("#certs .cert-more a").count() == 3
 
 
-def test_certificate_columns_zigzag_on_desktop_and_stack_on_mobile(page, mobile_page, site):
+def test_certificate_columns_zigzag_on_desktop_and_mobile(page, mobile_page, site):
     ready(page, site)
     show(page, "#certs .cert-grid")
     a, b = [page.locator("#certs .cert-card").nth(i).bounding_box() for i in (0, 1)]
-    assert b["x"] > a["x"] + a["width"] and b["y"] - a["y"] >= 40
+    assert b["x"] > a["x"] + a["width"] and b["y"] - a["y"] >= 30
     ready(mobile_page, site)
     show(mobile_page, "#certs .cert-grid")
     a, b = [mobile_page.locator("#certs .cert-card").nth(i).bounding_box() for i in (0, 1)]
-    assert abs(a["x"] - b["x"]) < 2 and b["y"] >= a["y"] + a["height"]
+    assert b["x"] > a["x"] + a["width"] and 16 <= b["y"] - a["y"] <= 40  # the desktop positions, smaller
+    assert a["height"] < 290, a  # compact: certificates are a side note
     assert mobile_page.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 
