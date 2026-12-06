@@ -79,19 +79,32 @@ img.tool-icon { filter: grayscale(1) brightness(1.5); opacity: .7; transition: f
 
 /* ================= Tear-off pass ================= */
 .tear-hint { color: var(--muted); margin-bottom: 16px; }
-.ticket { --rx: 0deg; --ry: 0deg; position: relative; display: flex; align-items: stretch; width: min(470px, 100%); margin-bottom: 36px; text-align: left; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .18s ease-out; }
-.ticket.tearing { --rx: 0deg !important; --ry: 0deg !important; }
-.pass-card, .pass-stub { color: #ece6d8; background: var(--ink-panel) linear-gradient(150deg, #2e2716, var(--ink-panel) 55%, #2a2314); border: 1px solid rgba(231, 207, 124, .35); box-shadow: 0 30px 60px rgba(0,0,0,.35); }
-.pass-card { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; padding: 24px 26px; border-radius: 20px 8px 8px 20px; border-right: 0; transition: border-color .2s; }
+/* The pass is two paper pieces joined by a perforation. --tear (0 = joined, 1 = torn) opens up a jagged edge on both
+   pieces (clip-path polygons built in closing.js, so the teeth fit each other) and a pale paper fibre along it. */
+@property --tear { syntax: "<number>"; inherits: true; initial-value: 0; }
+.ticket { --rx: 0deg; --ry: 0deg; --tear: 0; position: relative; display: flex; align-items: stretch; width: min(470px, 100%); margin-bottom: 36px; text-align: left; transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)); transition: transform .18s ease-out, --tear .3s ease-out; }
+.ticket.tearing { --rx: 0deg !important; --ry: 0deg !important; transition: transform .18s ease-out, --tear 0s; }
+.piece-card, .piece-stub { display: flex; }
+.piece-card { flex: 1; min-width: 0; filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .3)) drop-shadow(calc(var(--tear) * 1.6px) 0 0 #ddd3b8); }
+.piece-stub { position: relative; z-index: 1; flex: none; width: 126px; margin-left: -8px; transform-origin: 0 100%; filter: drop-shadow(0 26px 26px rgba(0, 0, 0, .3)) drop-shadow(calc(var(--tear) * -1.6px) 0 0 #ddd3b8); }
+.piece-stub::before { content: ""; position: absolute; z-index: 2; left: -1px; top: 16px; bottom: 16px; width: 2px; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(231, 207, 124, .7) 0 6px, transparent 6px 12px); opacity: calc(1 - var(--tear) * 1.5); }
+.pass-card, .pass-stub { color: #ece6d8; background: var(--ink-panel) linear-gradient(150deg, #2e2716, var(--ink-panel) 55%, #2a2314); border: 1px solid rgba(231, 207, 124, .35); }
+.pass-card { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-decoration: none; padding: 24px 26px; border-radius: 20px 0 0 20px; border-right: 0; clip-path: var(--edge-card, none); transition: border-color .2s; }
 .pass-card:hover, .pass-stub:hover { border-color: rgba(231, 207, 124, .8); }
 .pass-logo { width: 40px; height: 40px; }
-.pass-stub { position: relative; z-index: 1; width: 118px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 24px 10px; font: inherit; text-align: center; border-radius: 8px 20px 20px 8px; border-left: 2px dashed rgba(231, 207, 124, .6); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; transform-origin: 0 100%; }
-.anim .pass-stub { transition: transform .35s cubic-bezier(.3, 1.4, .5, 1), opacity .35s, border-color .2s; }
-.ticket.tearing .pass-stub { transition: none; cursor: grabbing; }
+.pass-stub { width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 24px 10px; font: inherit; text-align: center; border-radius: 0 20px 20px 0; border-left: 0; clip-path: var(--edge-stub, none); cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.anim .piece-stub { transition: transform .38s cubic-bezier(.3, 1.4, .5, 1), opacity .35s; }
+.ticket.tearing .piece-stub { transition: none; }
+.ticket.tearing .pass-stub { cursor: grabbing; }
 .stub-name { font-size: 22px; line-height: 1; color: #fff; }
-.ticket.torn .pass-stub { transform: translate(90px, 70px) rotate(24deg); opacity: 0; pointer-events: none; }
-.anim .ticket.torn .pass-stub { transition: transform .65s cubic-bezier(.5, 0, .75, .4), opacity .65s ease-in; }
-.shred { position: absolute; z-index: 2; width: 5px; height: 5px; background: var(--gold-2); pointer-events: none; animation: shred .75s ease-out forwards; }
+.ticket.torn { --tear: 1; }
+.ticket.torn .piece-stub { transform: translate(150px, 170px) rotate(52deg); opacity: 0; pointer-events: none; }
+.anim .ticket.torn .piece-stub { transition: transform .8s cubic-bezier(.45, 0, .8, .35), opacity .8s ease-in; }
+.anim .ticket.torn .piece-card { animation: recoil .45s ease-out; }
+@keyframes recoil { 20% { transform: translateX(-5px) rotate(-.5deg); } 55% { transform: translateX(2px); } }
+/* Bits of paper that come away with the tear. */
+.shred { position: absolute; z-index: 2; width: var(--s, 4px); height: var(--s, 4px); background: #ddd3b8; pointer-events: none; animation: shred .9s ease-out forwards; }
+.shred.gold { background: var(--gold-2); }
 @keyframes shred { to { transform: translate(var(--x), var(--y)) rotate(260deg) scale(.2); opacity: 0; } }
 
 /* ================= Collaboration note ================= */
@@ -155,5 +168,5 @@ img.tool-icon { filter: grayscale(1) brightness(1.5); opacity: .7; transition: f
   .collab-side { border-right: 0; border-bottom: 1px solid var(--line); padding: 24px 20px 12px; }
   .collab-form, .collab-done { padding: 22px 20px; }
   .pass-card { padding: 20px 18px; }
-  .pass-stub { width: 90px; }
+  .piece-stub { width: 98px; }
 }

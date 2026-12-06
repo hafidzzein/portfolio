@@ -128,3 +128,34 @@ def test_form_opens_without_gsap(offline_page, site):
     ready(offline_page, site, 1500)
     offline_page.locator(STUB).click()
     offline_page.locator(DIALOG).wait_for(state="visible", timeout=4000)
+
+
+def test_the_tear_opens_a_jagged_edge_on_both_pieces(page, site):
+    ready(page, site)
+    to_pass(page)
+    get = """() => { const t = document.querySelector('#contact .ticket'), cs = getComputedStyle(t);
+        return {tear: Number(cs.getPropertyValue('--tear')),
+                card: getComputedStyle(t.querySelector('.pass-card')).clipPath.startsWith('polygon'),
+                stub: getComputedStyle(t.querySelector('.pass-stub')).clipPath.startsWith('polygon'),
+                rot: getComputedStyle(t.querySelector('.piece-stub')).transform}; }"""
+    assert page.evaluate(get)["tear"] == 0  # joined: a clean perforation
+    b = page.locator(STUB).bounding_box()
+    x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 70, y + 4, steps=6)
+    mid = page.evaluate(get)
+    assert mid["tear"] > 0.9 and mid["card"] and mid["stub"] and mid["rot"] != "none", mid  # teeth open, stub peeled
+    page.mouse.up()
+    page.wait_for_function("Number(getComputedStyle(document.querySelector('#contact .ticket')).getPropertyValue('--tear')) < 0.05", timeout=3000)
+
+
+def test_the_ticket_fits_a_phone_with_the_tear_edges(mobile_page, site):
+    ready(mobile_page, site)
+    mobile_page.evaluate("document.querySelector('#contact .ticket').scrollIntoView({block: 'center'})")
+    mobile_page.wait_for_timeout(900)
+    box = mobile_page.locator("#contact .ticket").bounding_box()
+    assert box["x"] >= 0 and box["x"] + box["width"] <= 390
+    stub = mobile_page.locator(STUB).bounding_box()
+    assert stub["width"] >= 80 and stub["height"] >= 44
+    assert mobile_page.evaluate("document.documentElement.scrollWidth <= innerWidth")

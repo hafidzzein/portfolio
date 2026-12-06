@@ -108,17 +108,38 @@
   }
 
   /* ---------- The tear-off stub ---------- */
-  function burst(ticket) {
-    var stub = ticket.querySelector(".pass-stub");
-    for (var i = 0; i < 18; i++) {
+  /* The jagged tear line. Both pieces use the same teeth, so they fit back together: the card is clipped on the right,
+     the stub on the left, and each point moves by --tear (0 joined, 1 torn). Fixed pseudo-random teeth, same on every visit. */
+  var OVERLAP = 8; // px the stub box reaches back into the card (matches .piece-stub margin-left)
+  function tearEdges(ticket) {
+    var n = 16, card = ["0 0"], stub = [], ys = [], us = [];
+    for (var i = 0; i <= n; i++) {
+      var k = Math.sin((i + 1) * 91.7) * 10000;
+      us.push(i === 0 || i === n ? OVERLAP / 2 : 1 + (k - Math.floor(k)) * (OVERLAP - 2));
+      ys.push((i / n * 100).toFixed(2) + "%");
+    }
+    us.forEach(function (u, i) {
+      card.push("calc(100% - " + OVERLAP + "px + var(--tear) * " + u.toFixed(2) + "px) " + ys[i]);
+      stub.push("calc(var(--tear) * " + u.toFixed(2) + "px) " + ys[i]);
+    });
+    card.push("0 100%");
+    stub.push("100% 100%", "100% 0");
+    ticket.style.setProperty("--edge-card", "polygon(" + card.join(",") + ")");
+    ticket.style.setProperty("--edge-stub", "polygon(" + stub.join(",") + ")");
+  }
+
+  /* Flecks of paper along the seam. */
+  function burst(ticket, wrap) {
+    for (var i = 0; i < 26; i++) {
       var s = document.createElement("i");
-      s.className = "shred";
-      s.style.left = stub.offsetLeft + "px";
+      s.className = "shred" + (i % 5 === 0 ? " gold" : "");
+      s.style.left = (wrap.offsetLeft + Math.random() * 8) + "px";
       s.style.top = (Math.random() * ticket.offsetHeight) + "px";
-      s.style.setProperty("--x", (Math.random() * 120 - 30) + "px");
-      s.style.setProperty("--y", (Math.random() * 120 - 40) + "px");
+      s.style.setProperty("--s", (2 + Math.random() * 4).toFixed(1) + "px");
+      s.style.setProperty("--x", (Math.random() * 150 - 30) + "px");
+      s.style.setProperty("--y", (Math.random() * 150 - 20) + "px");
       ticket.appendChild(s);
-      setTimeout(s.remove.bind(s), 800);
+      setTimeout(s.remove.bind(s), 950);
     }
   }
 
@@ -130,6 +151,8 @@
     if (!host) return;
     var ticket = host.querySelector(".ticket"), stub = host.querySelector(".pass-stub");
     if (!ticket || !stub) return;
+    var wrap = stub.parentNode; // the piece that moves; the button inside it is what you grab
+    tearEdges(ticket);
     var form = null, opener = null, drag = null, dragged = false, pending = false;
 
     function open(from) {
@@ -138,7 +161,8 @@
         form = createForm(data);
         form.addEventListener("close", function () {
           ticket.classList.remove("torn");
-          stub.style.transform = "";
+          ticket.style.removeProperty("--tear");
+          wrap.style.transform = "";
           if (PF.lenis) PF.lenis.start();
           if (opener) opener.focus({ preventScroll: true });
         });
@@ -149,12 +173,20 @@
 
     function tear() {
       if (pending || ticket.classList.contains("torn")) return;
-      ticket.classList.add("torn");
-      stub.style.transform = "";
-      if (!animated()) { open(stub); return; }
-      burst(ticket);
+      if (!animated()) { ticket.classList.add("torn"); open(stub); return; }
       pending = true;
-      setTimeout(function () { pending = false; open(stub); }, 650); // let the stub fall away first
+      // The last strip rips: the stub swings right open for a beat, then comes away and falls.
+      ticket.classList.add("tearing");
+      ticket.style.setProperty("--tear", "1");
+      wrap.style.transform = "translate(14px, -6px) rotate(28deg)";
+      setTimeout(function () {
+        ticket.classList.remove("tearing");
+        ticket.classList.add("torn"); // .torn holds --tear at 1 from here on
+        ticket.style.removeProperty("--tear");
+        wrap.style.transform = "";
+        burst(ticket, wrap);
+      }, 120);
+      setTimeout(function () { pending = false; open(stub); }, 920); // let the stub fall away first
     }
 
     stub.addEventListener("pointerdown", function (e) {
@@ -169,8 +201,10 @@
       if (Math.abs(e.clientX - drag.x) > 6) dragged = true;
       if (!dragged) return;
       ticket.classList.add("tearing");
+      // The stub peels away from the top while its bottom corner still holds, and the teeth open along the seam.
       var pull = Math.min(drag.dx, 160);
-      stub.style.transform = "translate(" + pull * 0.35 + "px, " + pull * 0.06 + "px) rotate(" + pull * 0.09 + "deg)";
+      ticket.style.setProperty("--tear", Math.min(1, pull / 24).toFixed(2));
+      wrap.style.transform = "translate(" + pull * 0.1 + "px, " + -pull * 0.03 + "px) rotate(" + pull * 0.17 + "deg)";
     });
     function release(e) {
       if (!drag || e.pointerId !== drag.id) return;
@@ -178,7 +212,8 @@
       drag = null;
       ticket.classList.remove("tearing");
       if (dragged) setTimeout(function () { dragged = false; }, 300); // swallow the click that ends a drag
-      if (far) tear(); else stub.style.transform = "";
+      if (far) tear();
+      else { wrap.style.transform = ""; ticket.style.removeProperty("--tear"); } // springs back, teeth close
     }
     stub.addEventListener("pointerup", release);
     stub.addEventListener("pointercancel", release);

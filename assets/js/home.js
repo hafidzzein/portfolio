@@ -531,16 +531,16 @@
           '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
           '<p class="tear-hint">Drag or click the stub to write a collab note</p>' +
           '<div class="ticket">' +
-          '<a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
+          '<div class="piece-card"><a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
             '<img class="pass-logo" src="assets/img/logo.svg" alt="" width="40" height="40">' +
             '<span class="pass-meta">Collaboration pass · \'26</span>' +
             '<span class="pass-name punch">' + lib.esc(p.shortName) + "</span>" +
             '<span class="pass-meta">Accounting @ UNDIP</span>' +
             '<span class="pass-meta">' + lib.esc(p.location) + "</span>" +
-          "</a>" +
-          '<button class="pass-stub" type="button" aria-haspopup="dialog" aria-label="Tear off the stub and write a collaboration note">' +
+          "</a></div>" +
+          '<div class="piece-stub"><button class="pass-stub" type="button" aria-haspopup="dialog" aria-label="Tear off the stub and write a collaboration note">' +
             '<span class="pass-meta">Admit one</span><span class="stub-name punch">Collab</span><span class="pass-meta">Tear ⇢</span>' +
-          "</button>" +
+          "</button></div>" +
           "</div>" +
           '<div class="contact-links">' +
             '<button class="btn-ghost" type="button" data-collab aria-haspopup="dialog">Send a message <span aria-hidden="true">✎</span></button>' +
