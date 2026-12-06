@@ -6,11 +6,16 @@
       <stop offset=".55" stop-color="#c9a54a"/>
       <stop offset="1" stop-color="#8f6f22"/>
     </linearGradient>
+    <radialGradient id="b" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#2a2416"/>
+      <stop offset="1" stop-color="#0d0c09"/>
+    </radialGradient>
   </defs>
-  <!-- A Z whose bottom stroke is a rising price line -->
-  <g fill="none" stroke="url(#g)" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M14 14 H50 L16 48" stroke-width="6"/>
-    <path d="M16 48 L27 48 L34 40 L40 45 L52 31" stroke-width="6"/>
-    <path d="M44 30.5 L52.5 30.5 L52.5 39" stroke-width="5"/>
+  <!-- A round badge; inside it a Z drawn as one sweeping stroke with a dot at each end -->
+  <circle cx="32" cy="32" r="30.5" fill="url(#b)" stroke="#c9a54a" stroke-opacity=".55" stroke-width="1.5"/>
+  <g transform="translate(32 32) scale(.9) translate(-33 -31.5)">
+    <path d="M13 18C27 9 44 10 51 17C47 29 24 37 14 47C27 55 43 53 53 44" fill="none" stroke="url(#g)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="13" cy="18" r="3.4" fill="#fff4cf"/>
+    <circle cx="53" cy="44" r="3.4" fill="#fff4cf"/>
   </g>
 </svg>
