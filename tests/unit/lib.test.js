@@ -73,3 +73,11 @@ test("collabText: the note a visitor pastes into LinkedIn", () => {
   assertEqual(PF.lib.collabText("Zein", {name: " Sari ", org: "", topic: "Internship", message: " Hello. "}),
     "Hi Zein, I'm Sari.\nTopic: Internship\n\nHello.");
 });
+
+test("filterJump: all words must match, label hits first, empty query keeps all", () => {
+  const items = [{label: "Tools", keys: "stack skills"}, {label: "Certificates", keys: "proof tools"}, {label: "Contact", keys: "hire"}];
+  assertEqual(PF.lib.filterJump(items, "").length, 3);
+  assertEqual(PF.lib.filterJump(items, "tools").map(i => i.label), ["Tools", "Certificates"]);
+  assertEqual(PF.lib.filterJump(items, "con hire").map(i => i.label), ["Contact"]);
+  assertEqual(PF.lib.filterJump(items, "zzz").length, 0);
+});

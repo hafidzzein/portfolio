@@ -1,0 +1,72 @@
+/* ---------- Opening screen (home, once per tab session) ---------- */
+.intro { display: none; }
+html.intro-on, html.intro-on body { overflow: hidden; }
+html.intro-on .intro, .intro.leaving {
+  display: grid; place-items: center; position: fixed; inset: 0; z-index: 200; background: #13110d; color: #ece6d8; cursor: pointer;
+  animation: intro-failsafe .01s 7s forwards; /* if scripts never finish, the screen still goes away */
+}
+@keyframes intro-failsafe { to { visibility: hidden; opacity: 0; pointer-events: none; } }
+.intro-ticket { display: flex; align-items: stretch; width: min(440px, calc(100% - 40px)); text-align: left; opacity: 0; }
+.anim .intro-ticket, html.intro-on .intro-ticket { opacity: 1; }
+.intro-card, .intro-stub { background: #1a160e linear-gradient(150deg, #2e2716, #1a160e 55%, #2a2314); border: 1px solid rgba(231, 207, 124, .35); box-shadow: 0 30px 60px rgba(0, 0, 0, .45); }
+.intro-card { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 24px 26px; border-radius: 20px 8px 8px 20px; border-right: 0; }
+.intro-stub { position: relative; width: 104px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; padding: 24px 10px; border-radius: 8px 20px 20px 8px; border-left: 2px dashed rgba(231, 207, 124, .6); text-align: center; transform-origin: 0 100%; }
+.intro-meta { font: 500 11px/1.5 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; color: #d9d3c5; }
+.intro-name { font: 800 30px/1.05 var(--font-head); letter-spacing: -.02em; color: #fff; margin: 14px 0 4px; }
+.intro-count { font: 800 34px/1 var(--font-head); letter-spacing: -.02em; color: #e7cf7c; font-variant-numeric: tabular-nums; }
+.intro-bar { height: 3px; margin-top: 16px; background: rgba(231, 207, 124, .18); border-radius: 2px; overflow: hidden; }
+.intro-line { display: block; height: 100%; background: linear-gradient(90deg, #c9a54a, #e7cf7c); transform: scaleX(0); transform-origin: 0 50%; }
+@media (max-width: 480px) { .intro-card { padding: 20px 18px; } .intro-stub { width: 84px; } .intro-name { font-size: 24px; } .intro-count { font-size: 28px; } }
+
+/* ---------- Back-to-top ring (every page): the ring fills as you read down the page ---------- */
+.totop {
+  position: fixed; z-index: 40; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom));
+  width: 48px; height: 48px; padding: 0; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  color: var(--text); background: color-mix(in srgb, var(--surface) 86%, transparent); border: 0;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 10px 26px rgba(0, 0, 0, .25);
+  visibility: hidden; opacity: 0; transform: translateY(10px);
+  transition: opacity .25s, transform .25s var(--ease), visibility 0s .25s;
+}
+.totop.show { visibility: visible; opacity: 1; transform: none; transition-delay: 0s; }
+.totop svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.totop .ring-track { fill: none; stroke: var(--line); stroke-width: 2; }
+.totop .ring-fill { fill: none; stroke: var(--gold); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 125.66; stroke-dashoffset: 125.66; transform: rotate(-90deg); transform-origin: 24px 24px; }
+.totop .ring-arrow { position: relative; width: 20px; height: 20px; }
+.totop:hover .ring-track { stroke: var(--gold); }
+.totop:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+/* ---------- Quick Jump ---------- */
+.jump-open { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.hero-socials .jump-open, .footer-links .jump-open { display: inline-flex; align-items: center; gap: 8px; }
+.hero-socials .jump-open { color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 3px; transition: color .2s, border-color .2s; }
+.hero-socials .jump-open:hover { color: var(--text); border-color: var(--gold); }
+.jump-open kbd, .jump-hint kbd {
+  font: 500 10.5px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .04em;
+  padding: 3px 6px; border: 1px solid var(--line); border-radius: 5px; color: var(--muted);
+}
+@media (pointer: coarse) { .jump-open kbd { display: none; } }
+
+.jump {
+  width: min(560px, calc(100% - 24px)); margin: 12vh auto auto; padding: 0; overflow: hidden;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+}
+.jump::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); }
+.anim .jump[open] { animation: jump-in .22s var(--ease); }
+@keyframes jump-in { from { opacity: 0; transform: translateY(-12px) scale(.98); } }
+.jump-input {
+  display: block; width: 100%; padding: 18px 22px; font: 500 18px/1.3 var(--font-body); color: var(--text);
+  background: transparent; border: 0; border-bottom: 1px solid var(--line); outline: 0;
+}
+.jump-input::placeholder { color: var(--muted); }
+.jump:has(.jump-input:focus-visible) { border-color: var(--gold); }
+.jump-list { list-style: none; margin: 0; padding: 8px; max-height: min(52vh, 420px); overflow-y: auto; }
+.jump-group { padding: 10px 14px 4px; font: 500 11px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.jump-item { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 14px; border-radius: 12px; cursor: pointer; }
+.jump-item[aria-selected="true"] { background: color-mix(in srgb, var(--gold) 16%, transparent); box-shadow: inset 3px 0 0 var(--gold); }
+.jump-label { font-weight: 600; }
+.jump-meta { font: 500 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.jump-empty { padding: 18px 14px; color: var(--muted); }
+.jump-hint { display: flex; gap: 18px; margin: 0; padding: 12px 22px; border-top: 1px solid var(--line); font-size: 12px; color: var(--muted); }
+.jump-hint kbd { margin-right: 3px; }
+@media (max-width: 767px) { .jump { margin-top: 8vh; } .jump-hint { display: none; } .jump-input { font-size: 16px; } }
+@media (prefers-reduced-motion: reduce) { .totop { transition: none; } }

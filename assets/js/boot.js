@@ -29,6 +29,7 @@
       if (typeof fn === "function") fn.apply(null, Array.prototype.slice.call(arguments, 1));
     };
 
+    if (!fieldId) call("runIntro", decided, data); // before the hero, which waits for the curtain
     call("initNav", data, fieldId);
     call("initTheme");
 
@@ -46,6 +47,7 @@
       call("initClosing", data);
     }
 
+    call("initExtras", data);
     if (decided) call("initAnchors");
     // After the pins exist, so Lenis measures the final page height.
     if (decided && PF.lenisReady) PF.lenisReady.then(function (ok) { if (ok) call("initSmooth"); });

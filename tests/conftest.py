@@ -30,6 +30,8 @@ def _make_page(browser, block_cdn=False, **ctx_opts):
         ctx.route("**/cdn.jsdelivr.net/**", lambda route: route.abort())
     # Imported LinkedIn items change with every import, so the site tests run without them.
     ctx.add_init_script("window.PF_NO_LINKEDIN = true")
+    # The opening screen plays once per tab session; every test but its own starts as if it already had.
+    ctx.add_init_script("try { sessionStorage.setItem('pf-intro', '1') } catch (e) {}")
     page = ctx.new_page()
     page.set_default_timeout(5000)
     page.set_default_navigation_timeout(20000)  # fonts + GSAP come from CDNs; slow networks must not flake

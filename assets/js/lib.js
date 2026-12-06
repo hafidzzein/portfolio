@@ -57,6 +57,24 @@
       .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
   }
 
+  /* Quick Jump search: every typed word must appear in an item's label or keywords. Label hits (starting with the
+     word first) rank above keyword hits; ties keep the original order. */
+  function filterJump(items, query) {
+    var words = String(query || "").toLowerCase().split(/\s+/).filter(Boolean);
+    if (!words.length) return items.slice();
+    var scored = [];
+    items.forEach(function (it, i) {
+      var label = it.label.toLowerCase(), hay = label + " " + (it.keys || "").toLowerCase(), score = 0;
+      for (var w = 0; w < words.length; w++) {
+        if (hay.indexOf(words[w]) < 0) return;
+        score += label.indexOf(words[w]) === 0 ? 0 : label.indexOf(words[w]) > 0 ? 1 : 2;
+      }
+      scored.push({ it: it, score: score, i: i });
+    });
+    scored.sort(function (a, b) { return a.score - b.score || a.i - b.i; });
+    return scored.map(function (s) { return s.it; });
+  }
+
   function ph(label, cls, attrs) {
     return '<span class="ph' + (cls ? " " + cls : "") + '" data-ph-label="' + esc(label) + '"' +
       (attrs ? " " + attrs : "") + "></span>";
@@ -155,7 +173,7 @@
     allCerts: allCerts, toolUsage: toolUsage, collabText: collabText,
     itemTime: itemTime, fieldCounts: fieldCounts, homeStats: homeStats, roomPreview: roomPreview,
     mergeImported: mergeImported,
-    esc: esc, ph: ph, textOrPh: textOrPh,
+    esc: esc, filterJump: filterJump, ph: ph, textOrPh: textOrPh,
     PH: PH, isPlaceholder: isPlaceholder, listPlaceholders: listPlaceholders,
     groupTimelineByYear: groupTimelineByYear, formatClock: formatClock,
     nextIndex: nextIndex, fieldById: fieldById

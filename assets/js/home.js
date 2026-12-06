@@ -65,9 +65,12 @@
     typeRoles(host.querySelector(".role-card"), p.roles, !!anim);
 
     if (anim) {
-      window.gsap.from(host.querySelectorAll("[data-hero-in]"), {
-        y: 28, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity"
+      // Held back while the opening screen plays, then released as the curtain lifts.
+      var held = !!PF.introActive;
+      var enter = window.gsap.from(host.querySelectorAll("[data-hero-in]"), {
+        y: 28, opacity: 0, duration: 0.9, ease: "power3.out", stagger: 0.08, clearProps: "transform,opacity", paused: held
       });
+      if (held && PF.afterIntroLift) PF.afterIntroLift(function () { enter.play(); });
       if (window.ScrollTrigger) heroScroll(host);
     }
   };

@@ -120,6 +120,7 @@ audit-ai.html, leadership.html   halaman tiap ruangan
 assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
 assets/js/*.js              logika (navbar, tema, transisi tema, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)
 assets/css/*.css            tampilan
+assets/js/intro.js, extras.js  layar pembuka (kartu pass jatuh, sekali per tab), cincin kembali-ke-atas, Quick Jump (Ctrl/Cmd+K atau "/")
 assets/img/                 taruh foto & gambar di sini
 tools/make_og.py            gambar preview saat link dibagikan (assets/img/og.jpg); jalankan lagi kalau foto atau logo ganti
 tools/bump_version.py       perbarui penanda versi CSS/JS sebelum push
