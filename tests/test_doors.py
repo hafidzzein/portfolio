@@ -88,16 +88,17 @@ def only_open(p, field):
         assert p.locator(COL % f + " .col-body").is_visible() == (f == field), f
 
 
-def test_phone_rooms_are_one_accordion(mobile_page, site):
+def test_phone_rooms_are_the_same_four_columns_as_the_desktop(mobile_page, site):
     p = mobile_page
     compact(p, site)
     only_open(p, "finance")
     b = boxes(p)
-    assert all(abs(x["x"] - b[0]["x"]) < 2 for x in b)  # stacked
-    assert all(x["height"] < 90 for x in b[1:]), b      # closed rooms are short strips
-    assert b[3]["y"] + b[3]["height"] - b[0]["y"] < 800, b
+    assert all(abs(x["y"] - b[0]["y"]) < 6 for x in b), b  # side by side, like the laptop
+    assert b[0]["width"] > 3 * b[1]["width"], b           # one open, three slim
+    assert b[3]["x"] + b[3]["width"] <= 390, b
     for f in IDS[1:]:
         assert p.locator(COL % f + " .col-name").is_visible()
+    assert p.evaluate("getComputedStyle(document.querySelector('#doors .room-col:not(.is-open) .col-name')).writingMode") == "vertical-rl"
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
 

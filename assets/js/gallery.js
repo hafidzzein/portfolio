@@ -100,22 +100,18 @@
 
     if (!animated()) return;
     var gsap = window.gsap, cards = host.querySelectorAll(".gal-item");
-    gsap.matchMedia()
-      .add("(min-width: 1100px)", function () { // scrubbed: each photo slides in from its own side as you scroll
-        Array.prototype.forEach.call(cards, function (li, i) {
-          gsap.from(li, {
-            x: i % 2 ? 150 : -150, y: 70, opacity: 0, ease: "none",
-            scrollTrigger: { trigger: li, start: "top 96%", end: "top 62%", scrub: 0.5 }
-          });
-        });
-      })
-      .add("(max-width: 1099px)", function () {
-        Array.prototype.forEach.call(cards, function (li) {
-          gsap.from(li, {
-            y: 40, opacity: 0, duration: 0.6, ease: "power3.out", clearProps: "transform,opacity",
-            scrollTrigger: { trigger: li, start: "top 92%", once: true }
-          });
+    // Scrubbed on every screen: each photo slides in from its own side as you scroll. The phone travels less.
+    var drift = function (dx, dy) {
+      Array.prototype.forEach.call(cards, function (li, i) {
+        gsap.from(li, {
+          x: i % 2 ? dx : -dx, y: dy, opacity: 0, ease: "none",
+          scrollTrigger: { trigger: li, start: "top 96%", end: "top 66%", scrub: 0.5 }
         });
       });
+    };
+    gsap.matchMedia()
+      .add("(min-width: 1100px)", function () { drift(150, 70); })
+      .add("(min-width: 768px) and (max-width: 1099px)", function () { drift(100, 50); })
+      .add("(max-width: 767px)", function () { drift(56, 36); });
   };
 })();

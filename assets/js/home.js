@@ -219,17 +219,21 @@
   function heroScroll(host) {
     var gsap = window.gsap;
     var q = function (s) { return host.querySelector(s); };
-    gsap.matchMedia().add("(min-width: 768px)", function () {
+    // Same movement on every screen; the phone just travels less.
+    var move = function (k) {
       gsap.timeline({
         defaults: { ease: "none", duration: 1 },
         scrollTrigger: { trigger: host, start: 0, end: "bottom top", scrub: 0.5 }
       })
-        .to(q(".hero-copy"), { y: -140 }, 0)
+        .to(q(".hero-copy"), { y: -140 * k }, 0)
         .to(q(".hero-copy"), { opacity: 0, duration: 0.75, ease: "power1.in" }, 0.05)
-        .to(q(".hang-drift"), { y: 110, scale: 0.9, rotation: 2.5 }, 0)
-        .to(q(".hero-glyphs"), { y: 60, opacity: 0.4 }, 0)
+        .to(q(".hang-drift"), { y: 110 * k, scale: 0.9, rotation: 2.5 }, 0)
+        .to(q(".hero-glyphs"), { y: 60 * k, opacity: 0.4 }, 0)
         .to(q(".hero-foot span"), { opacity: 0, duration: 0.2 }, 0);
-    });
+    };
+    gsap.matchMedia()
+      .add("(min-width: 768px)", function () { move(1); })
+      .add("(max-width: 767px)", function () { move(0.5); });
   }
 
   /* Count a number up once when it scrolls into view. The final value is what the markup already says. */
