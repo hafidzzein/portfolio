@@ -56,12 +56,12 @@ def test_hero_layers_separate_on_scroll(page, site):
     open_home(page, site)
     page.wait_for_timeout(1300)  # entrance animation
     get = """() => ({copy: gsap.getProperty('#hero .hero-copy', 'y'), photo: gsap.getProperty('#hero .hang-drift', 'y'),
-                     mark: gsap.getProperty('#hero .hero-mark', 'x'),
+                     glyphs: gsap.getProperty('#hero .hero-glyphs', 'y'),
                      op: Number(getComputedStyle(document.querySelector('#hero .hero-copy')).opacity)})"""
     page.evaluate("PF.lenis ? PF.lenis.scrollTo(500, {immediate: true, force: true}) : scrollTo(0, 500)")
     page.wait_for_timeout(900)
     s = page.evaluate(get)
-    assert s["copy"] < -30 and s["photo"] > 20 and s["mark"] < -30, s
+    assert s["copy"] < -30 and s["photo"] > 20 and s["glyphs"] > 10, s
     assert s["op"] < 0.8, s
     page.evaluate("PF.lenis ? PF.lenis.scrollTo(0, {immediate: true, force: true}) : scrollTo(0, 0)")
     page.wait_for_timeout(900)

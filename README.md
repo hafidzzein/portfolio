@@ -117,6 +117,7 @@ git push
 index.html                  halaman utama (hero, angka, about, ruangan, timeline, penutup)
 finance.html, data.html,
 audit-ai.html, leadership.html   halaman tiap ruangan
+404.html, sitemap.xml         halaman "tidak ditemukan" (mandiri, tanpa path relatif) dan peta situs; robots.txt sengaja tidak ada karena situs proyek tidak bisa menaruhnya di root domain
 assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
 assets/js/*.js              logika (navbar, tema, transisi tema, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)
 assets/css/*.css            tampilan
