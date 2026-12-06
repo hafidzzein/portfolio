@@ -4,11 +4,11 @@
 
   /* Home page only: the highlighted link follows the section being read. */
   function spy(nav) {
-    var marks = { home: nav.querySelector('a[href="index.html"]'), story: nav.querySelector('a[href="index.html#story"]'),
+    var marks = { home: nav.querySelector('a[href="index.html"]'), story: nav.querySelector('a[href="index.html#story"]'), gallery: nav.querySelector('a[href="index.html#gallery"]'),
       contact: nav.querySelector('a[href="index.html#contact"]') };
     function update() {
       var line = window.innerHeight * 0.5, id = "home";
-      ["story", "contact"].forEach(function (s) {
+      ["story", "gallery", "contact"].forEach(function (s) {
         var el = document.getElementById(s);
         if (el && el.offsetHeight && el.getBoundingClientRect().top <= line) id = s;
       });
@@ -29,6 +29,7 @@
       .concat(data.fields.map(function (f) { return { id: f.id, label: f.label, href: f.page }; }))
       .concat([
         { id: "story", label: "My story", href: "index.html#story" },
+        { id: "gallery", label: "Gallery", href: "index.html#gallery" },
         { id: "contact", label: "Contact", href: "index.html#contact" }
       ]);
     var current = activeId || "home";

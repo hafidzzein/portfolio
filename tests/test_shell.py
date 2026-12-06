@@ -4,7 +4,7 @@ import re
 
 def test_nav_links_and_clock(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#nav a").count() == 9  # logo + 7 links + Say hi
+    assert page.locator("#nav a").count() == 10  # logo + 8 links + Say hi
     assert page.locator(".nav-cta").get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator(".nav-logo").get_attribute("href") == "index.html"
     assert page.locator(".nav-links a", has_text="Finance").get_attribute("href") == "finance.html"
@@ -46,7 +46,7 @@ def test_nav_spy_follows_section(page, site):
     page.goto(site("index.html"))
     page.wait_for_load_state("load")
     page.wait_for_timeout(900)
-    for target, label in [("story", "My story"), ("contact", "Contact"), ("hero", "Home")]:
+    for target, label in [("story", "My story"), ("gallery", "Gallery"), ("contact", "Contact"), ("hero", "Home")]:
         page.evaluate("id => { const y = document.getElementById(id).getBoundingClientRect().top + scrollY - 60;"
                       " window.PF.jumpTo(Math.max(0, y)); }", target)
         page.wait_for_function("t => document.querySelector(\".nav-links a[aria-current='page']\").textContent.trim() === t",
