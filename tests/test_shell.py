@@ -33,7 +33,7 @@ def test_mobile_nav_toggle(mobile_page, site):
 def test_home_sections_in_order(page, site):
     page.goto(site("index.html"))
     ids = page.evaluate("[...document.querySelectorAll('main section[id]')].map(s => s.id)")
-    assert ids == ["hero", "stats", "about", "doors", "certs", "tools", "story", "contact"]
+    assert ids == ["hero", "stats", "about", "doors", "certs", "tools", "story", "gallery", "contact"]
     style = page.evaluate("""() => { const e = document.body.appendChild(document.createElement('span'));
         e.className = 'punch'; const cs = getComputedStyle(e); return [cs.fontStyle, cs.fontFamily]; }""")
     assert style[0] == "normal" and "Archivo" in style[1], style

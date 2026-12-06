@@ -13,3 +13,8 @@ Positions.csv
 
 # Video promo (berkas besar, tidak ikut website)
 promo-video/
+promo-video-v2/
+
+# Personal LinkedIn data export, never publish
+Complete_LinkedInData*/
+assets/img/_originals/

@@ -268,6 +268,36 @@
       { year: 2025, month: "Apr", title: "Secretary, Anjangsana Fakultas · Company Visit", org: "EECC FEB UNDIP", fieldId: "leadership" },
       { year: 2025, month: "Feb", title: "Secretary, EECC FEB UNDIP", org: "EECC FEB UNDIP", fieldId: "leadership" },
       { year: 2024, month: "Jul", title: "Started Accounting at Universitas Diponegoro", org: "FEB UNDIP", fieldId: null }
+    ],
+
+    /* Foto di bagian "Events & milestones" (beranda). Urutan = urutan di lightbox; ganjil tampil di kiri, genap di kanan.
+       w/h = ukuran file asli (mencegah layout melompat); pos = bagian foto yang tetap terlihat saat dipotong; fieldId = ruangan terkait.
+       Keterangan hanya menyebut apa yang terlihat di foto atau sudah tercatat di timeline. */
+    gallery: [
+      { src: "assets/img/gallery/bloomberg-terminal.jpg", w: 1600, h: 1200, pos: "30% 60%", fieldId: "finance",
+        when: "Bloomberg Lab", title: "Inside the Bloomberg Lab",
+        text: "A watchlist and a financial analysis screen on the Terminal, with a Bloomberg Market Concepts module open on the second display.",
+        alt: "Two Bloomberg monitors on a lab desk: a Terminal watchlist and financial analysis on the left, a Bloomberg Market Concepts lesson on the right." },
+      { src: "assets/img/gallery/bloomberg-bootcamp-2026.jpg", w: 1500, h: 1000, pos: "50% 45%", fieldId: "finance",
+        when: "2026", title: "Bloomberg University Bootcamp",
+        text: "A bootcamp at the Bloomberg Lab with speakers from Bloomberg Singapore.",
+        alt: "Group photo of the Bloomberg University Bootcamp 2026 in a computer lab, in front of a slide reading Bloomberg University Bootcamp 2026." },
+      { src: "assets/img/gallery/bloomberg-training-2026.jpg", w: 1280, h: 983, pos: "50% 55%", fieldId: "finance",
+        when: "Mar 2026", title: "Bloomberg Training 2026",
+        text: "Exploring global commodities, currencies and Islamic finance with the Bloomberg Terminal, at the Bloomberg Financial Market Laboratory, FEB UNDIP.",
+        alt: "Group photo after Bloomberg Training 2026 in the Bloomberg Financial Market Laboratory, with the training slide on a screen." },
+      { src: "assets/img/gallery/anjangsana-fakultas-team.jpg", w: 1600, h: 900, pos: "45% 40%", fieldId: "leadership",
+        when: "2025", title: "Anjangsana Fakultas team",
+        text: "The EECC FEB UNDIP crew at Anjangsana Fakultas 2025, held together with Species FISIP.",
+        alt: "Four members of the EECC team in matching black and lilac jackets in front of the Anjangsana Fakultas 2025 screen." },
+      { src: "assets/img/gallery/anjangsana-fakultas-collage.jpg", w: 1070, h: 737, pos: "50% 50%", fieldId: "leadership",
+        when: "Apr – May 2025", title: "Anjangsana Fakultas",
+        text: "EECC FEB × Species FISIP: sharing, discussion and games, and learning each other's work programmes. I served as secretary.",
+        alt: "Collage of four photos from Anjangsana Fakultas, EECC FEB and Species FISIP: group photos, a games session and the event screen." },
+      { src: "assets/img/gallery/anjangsana-universitas-collage.jpg", w: 1074, h: 712, pos: "50% 50%", fieldId: "leadership",
+        when: "Sep – Nov 2025", title: "Anjangsana Universitas",
+        text: "EECC UNDIP × SAFEL UNY: sharing, discussion and games, and learning each other's work programmes. I worked on equipment and logistics.",
+        alt: "Collage of four photos from Anjangsana Universitas 2025, EECC UNDIP and SAFEL UNY: a large group photo, two hosts on stage, a discussion circle and a group posing outdoors." }
     ]
   };
 })();

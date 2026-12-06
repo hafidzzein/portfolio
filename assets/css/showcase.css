@@ -71,6 +71,11 @@ img.tool-icon { filter: grayscale(1) brightness(1.5); opacity: .7; transition: f
 [data-theme="light"] .rain i::after { background: var(--gold); box-shadow: 0 0 5px color-mix(in srgb, var(--gold) 60%, transparent); }
 .anim .rain i { will-change: transform; animation: fall var(--d) linear var(--delay) infinite; }
 @keyframes fall { from { transform: translateY(-100%); } to { transform: translateY(5%); } }
+/* Rising variant (gallery): the star leads at the top of its streak and climbs. */
+.rain.rise i::before { bottom: auto; top: 0; background: linear-gradient(var(--gold), transparent); }
+.rain.rise i::after { bottom: auto; top: -1px; }
+.anim .rain.rise i { animation-name: rise; }
+@keyframes rise { from { transform: translateY(100%); } to { transform: translateY(-5%); } }
 
 /* ================= Tear-off pass ================= */
 .tear-hint { color: var(--muted); margin-bottom: 16px; }

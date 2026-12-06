@@ -45,7 +45,7 @@
   var SECTIONS = [
     ["Home", "hero", "top start landing"], ["About", "about", "me"], ["Pick a room", "doors", "rooms what i do"],
     ["Certificates", "certs", "proof credentials courses"], ["Tools", "tools", "stack skills software"],
-    ["My story", "story", "timeline experience history"], ["Contact", "contact", "hire collaborate message reach"]
+    ["My story", "story", "timeline experience history"], ["Gallery", "gallery", "photos events milestones bloomberg eecc"], ["Contact", "contact", "hire collaborate message reach"]
   ];
 
   function jumpItems(data) {

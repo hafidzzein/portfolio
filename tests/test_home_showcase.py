@@ -1,6 +1,6 @@
 """Certificates and tools on the home page."""
 
-ORDER = ["hero", "stats", "about", "doors", "certs", "tools", "story", "contact"]
+ORDER = ["hero", "stats", "about", "doors", "certs", "tools", "story", "gallery", "contact"]
 
 
 def ready(page, site, wait=900):
@@ -21,7 +21,7 @@ def test_section_order_and_numbers(page, site):
     ready(page, site)
     assert page.eval_on_selector_all("main section[id]", "els => els.map(e => e.id)") == ORDER
     nums = page.eval_on_selector_all(".sec-label span", "els => els.map(e => e.textContent)")
-    assert nums == ["01", "02", "03", "04", "05", "06", "07", "08"]
+    assert nums == ["01", "02", "03", "04", "05", "06", "07", "08", "09"]
 
 
 def test_certificate_filters_count_the_data(page, site):

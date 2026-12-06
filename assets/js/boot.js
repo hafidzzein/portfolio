@@ -43,6 +43,7 @@
       call("initCerts", data);
       call("initTools", data);
       call("initTimeline", data);
+      call("initGallery", data);
       call("initContact", data);
       call("initClosing", data);
     }

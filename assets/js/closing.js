@@ -8,9 +8,10 @@
   var animated = function () { return !!(PF.animEnabled && PF.animEnabled()); };
 
   /* ---------- Falling stars ---------- */
-  function addRain(host) {
+  /* rise = true makes the stars climb instead of fall (the gallery uses that). */
+  function addRain(host, rise) {
     var rain = document.createElement("div");
-    rain.className = "rain";
+    rain.className = "rain" + (rise ? " rise" : "");
     rain.setAttribute("aria-hidden", "true");
     var html = "";
     for (var i = 0; i < STARS; i++) {
@@ -23,6 +24,8 @@
     rain.innerHTML = html;
     host.insertBefore(rain, host.firstChild);
   }
+
+  PF.addRain = addRain;
 
   /* ---------- Collaboration note ---------- */
   function copy(text, area) {
