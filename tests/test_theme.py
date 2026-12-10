@@ -129,3 +129,38 @@ def test_switch_keyboard(page, site):
     page.locator(".theme-switch").focus()
     page.keyboard.press("Enter")
     page.wait_for_function(f"{THEME} === 'light'", timeout=3000)
+
+
+# ---------- The knob: moon and stars by night, a rayed sun by day, stretching as it slides ----------
+
+KNOB = """() => {
+  const o = s => Number(getComputedStyle(document.querySelector('.theme-switch ' + s)).opacity);
+  return {moon: o('.knob-moon'), sun: o('.knob-sun'), stars: o('.knob-moon .stars'), rays: o('.knob-sun .rays')};
+}"""
+STRETCH = "document.getAnimations().filter(a => (a.animationName || '').startsWith('knob-stretch')).map(a => a.animationName)"
+
+
+def test_knob_shows_moon_and_stars_at_night_and_a_rayed_sun_by_day(page, site):
+    ready(page, site)
+    assert page.evaluate(KNOB) == {"moon": 1, "sun": 0, "stars": 1, "rays": 0}
+    page.locator(".theme-switch").click()
+    page.wait_for_timeout(1500)
+    assert page.evaluate(KNOB) == {"moon": 0, "sun": 1, "stars": 0, "rays": 1}
+    assert page.console_errors == []
+
+
+def test_knob_stretches_each_way_but_not_on_load(page, site):
+    ready(page, site)
+    assert page.evaluate(STRETCH) == []
+    for name in ("knob-stretch-day", "knob-stretch-night"):
+        page.locator(".theme-switch").click()
+        page.wait_for_function(f"{STRETCH}.includes('{name}')", timeout=1000)
+        page.wait_for_timeout(1200)
+
+
+def test_reduced_motion_knob_changes_without_stretching(reduced_page, site):
+    p = reduced_page
+    p.goto(site("index.html"))
+    p.locator(".theme-switch").click()
+    assert p.evaluate(STRETCH) == []
+    assert p.evaluate(KNOB) == {"moon": 0, "sun": 1, "stars": 0, "rays": 1}

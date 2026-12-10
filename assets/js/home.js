@@ -368,6 +368,10 @@
         '<div class="rooms-head"><p class="sec-label"><span>04</span> / What I do</p>' +
           '<h2 class="display">Pick a <span class="punch">room</span></h2></div>' +
         '<div class="room-cols">' + data.fields.map(columnHTML).join("") + "</div>" +
+        '<div class="room-nav">' +
+          '<button type="button" class="room-prev" aria-label="Previous room">‹</button>' +
+          '<button type="button" class="room-next" aria-label="Next room">›</button>' +
+        "</div>" +
       "</div>";
 
     var row = host.querySelector(".room-cols");
@@ -375,17 +379,49 @@
     var anim = animated();
 
     // Phones, tablets and narrow windows: one tap opens a room, the next one enters it.
+    // Phones show the rooms as a card carousel; tablets and narrow windows keep the columns.
     var wide = window.matchMedia("(min-width: 900px) and (hover: hover)");
+    var phone = window.matchMedia("(max-width: 767px)");
     var compact = function () { return !wide.matches; };
-    function layout() { row.classList.toggle("compact", compact()); }
+    function layout() {
+      row.classList.toggle("carousel", phone.matches);
+      row.classList.toggle("compact", compact() && !phone.matches);
+    }
     layout();
-    if (wide.addEventListener) wide.addEventListener("change", layout);
-    else wide.addListener(layout);
+    [wide, phone].forEach(function (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", layout);
+      else mq.addListener(layout);
+    });
 
     function open(col) {
+      var at = cols.indexOf(col), n = cols.length;
       row.dataset.active = col.dataset.field;
-      cols.forEach(function (c) { c.classList.toggle("is-open", c === col); });
+      cols.forEach(function (c, i) {
+        c.classList.toggle("is-open", c === col);
+        // Place in the carousel: 0 in front, -1 and 1 at the sides, the rest hidden behind (wraps around).
+        var d = ((i - at) % n + n) % n;
+        if (d > n / 2) d -= n;
+        c.dataset.offset = Math.abs(d) > 1 ? "far" : String(d);
+      });
     }
+    function step(by) {
+      var at = cols.indexOf(row.querySelector(".is-open"));
+      open(cols[(at + by + cols.length) % cols.length]);
+    }
+    host.querySelector(".room-prev").addEventListener("click", function () { step(-1); });
+    host.querySelector(".room-next").addEventListener("click", function () { step(1); });
+
+    // A sideways swipe on the carousel turns it; a swipe never counts as a tap on a card.
+    var swipe = null, swiped = false;
+    row.addEventListener("pointerdown", function (e) { swiped = false; swipe = row.classList.contains("carousel") ? { x: e.clientX, y: e.clientY } : null; });
+    row.addEventListener("pointerup", function (e) {
+      if (!swipe) return;
+      var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { swiped = true; step(dx < 0 ? 1 : -1); }
+    });
+    row.addEventListener("pointercancel", function () { swipe = null; });
+    row.addEventListener("click", function (e) { if (swiped) { swiped = false; e.preventDefault(); e.stopPropagation(); } }, true);
     if (cols.length) open(cols[0]);
 
     // Opening a room in the phone stack: heights ease over, and the opened room stays below the header.
@@ -429,7 +465,7 @@
     });
 
     if (!anim) return;
-    reveal(cols, row);
+    reveal(phone.matches ? [row] : cols, row); // carousel cards keep their places; the whole stage rises
     // boot may run after "load" already fired (it waits for GSAP), so refresh now in that case.
     if (document.readyState === "complete") window.ScrollTrigger.refresh();
     else window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });

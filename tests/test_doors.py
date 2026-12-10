@@ -1,4 +1,4 @@
-"""Rooms on the home page: expanding columns on desktop, one tap-to-open accordion on phones and tablets."""
+"""Rooms on the home page: expanding columns on desktop and tablets, a card carousel on phones."""
 
 IDS = ["finance", "data", "audit-ai", "leadership"]
 PAGES = [i + ".html" for i in IDS]
@@ -88,28 +88,57 @@ def only_open(p, field):
         assert p.locator(COL % f + " .col-body").is_visible() == (f == field), f
 
 
-def test_phone_rooms_are_the_same_four_columns_as_the_desktop(mobile_page, site):
+def offsets(p):
+    return [p.locator(COL % f).get_attribute("data-offset") for f in IDS]
+
+
+def tap_side(p, field, side):
+    """Tap the part of a side card that peeks out from behind the front card."""
+    b = p.locator(COL % field).bounding_box()
+    x = b["x"] + 12 if side < 0 else b["x"] + b["width"] - 12
+    p.touchscreen.tap(x, b["y"] + b["height"] / 2)
+
+
+def test_phone_rooms_are_a_card_carousel(mobile_page, site):
     p = mobile_page
     compact(p, site)
+    assert "carousel" in p.locator("#doors .room-cols").get_attribute("class")
     only_open(p, "finance")
-    b = boxes(p)
-    assert all(abs(x["y"] - b[0]["y"]) < 6 for x in b), b  # side by side, like the laptop
-    assert b[0]["width"] > 3 * b[1]["width"], b           # one open, three slim
-    assert b[3]["x"] + b[3]["width"] <= 390, b
-    for f in IDS[1:]:
-        assert p.locator(COL % f + " .col-name").is_visible()
-    assert p.evaluate("getComputedStyle(document.querySelector('#doors .room-col:not(.is-open) .col-name')).writingMode") == "vertical-rl"
+    assert offsets(p) == ["0", "1", "far", "-1"]  # neighbours on both sides, wrapping around
+    front, right, left = (p.locator(COL % f).bounding_box() for f in ("finance", "data", "leadership"))
+    assert right["width"] < front["width"] and left["width"] < front["width"]
+    assert right["x"] + right["width"] > front["x"] + front["width"] and left["x"] < front["x"]
+    assert p.locator(COL % "audit-ai").evaluate("e => getComputedStyle(e).opacity") == "0"
+    assert p.locator("#doors .room-nav").is_visible()
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_phone_carousel_buttons_and_swipe(mobile_page, site):
+    p = mobile_page
+    compact(p, site)
+    p.locator("#doors .room-next").tap()
+    only_open(p, "data")
+    p.locator("#doors .room-prev").tap()
+    p.locator("#doors .room-prev").tap()
+    only_open(p, "leadership")
+    b = p.locator("#doors .room-cols").bounding_box()
+    y = b["y"] + b["height"] / 2
+    p.evaluate("""([x0, x1, y]) => {
+      const row = document.querySelector('#doors .room-cols');
+      const ev = (type, x) => row.dispatchEvent(new PointerEvent(type, {clientX: x, clientY: y, bubbles: true, pointerType: 'touch'}));
+      ev('pointerdown', x0); ev('pointerup', x1);
+    }""", [b["x"] + b["width"] * 0.8, b["x"] + b["width"] * 0.2, y])
+    only_open(p, "finance")  # swiped left: the next room, wrapping around
+    assert p.url.endswith("index.html")
 
 
 def test_phone_first_tap_opens_second_enters(mobile_page, site):
     p = mobile_page
     compact(p, site)
-    p.locator(COL % "data").tap()
+    tap_side(p, "data", 1)
     p.wait_for_timeout(900)
     assert p.url.endswith("index.html")
     only_open(p, "data")
-    assert p.locator(COL % "data").bounding_box()["y"] >= 0
     p.locator(COL % "data" + " .col-enter").tap()
     p.wait_for_url("**/data.html", timeout=4000)
 
@@ -167,7 +196,7 @@ def test_phone_accordion_without_gsap(_browser, site):
         p = ctx.new_page()
         compact(p, site, 1500)
         only_open(p, "finance")
-        p.locator(COL % "data").tap()
+        tap_side(p, "data", 1)
         p.wait_for_timeout(500)
         only_open(p, "data")
         p.locator(COL % "data").tap()
@@ -179,10 +208,15 @@ def test_phone_accordion_without_gsap(_browser, site):
 def test_rotating_the_screen_back_to_desktop_drops_the_accordion(page, site):
     page.set_viewport_size({"width": 600, "height": 900})
     compact(page, site)
-    assert "compact" in page.locator("#doors .room-cols").get_attribute("class")
+    assert "carousel" in page.locator("#doors .room-cols").get_attribute("class")
+    page.set_viewport_size({"width": 800, "height": 900})
+    page.wait_for_timeout(500)
+    cls = page.locator("#doors .room-cols").get_attribute("class")
+    assert "compact" in cls and "carousel" not in cls
     page.set_viewport_size({"width": 1440, "height": 900})
     page.wait_for_timeout(500)
-    assert "compact" not in page.locator("#doors .room-cols").get_attribute("class")
+    cls = page.locator("#doors .room-cols").get_attribute("class")
+    assert "compact" not in cls and "carousel" not in cls
 
 
 def test_no_gsap_everything_visible(offline_page, site):

@@ -58,6 +58,16 @@
     return { get: get, toggle: toggle, isAnimating: function () { return !!inflight; } };
   };
 
+  /* Icons for the switch: a crescent with stars, and a sun whose rays grow out. */
+  function svg(cls, inner) { return '<svg class="' + cls + '" viewBox="0 0 24 24" focusable="false">' + inner + "</svg>"; }
+  var CRESCENT = '<path class="crescent" d="M13.6 5.2a7 7 0 1 0 5.9 10.3 5.9 5.9 0 0 1-5.9-10.3z"/>';
+  var STARS = '<g class="stars"><circle cx="18" cy="6.2" r="1.2"/><circle cx="20.4" cy="11" r=".8"/><circle cx="15.8" cy="10" r=".6"/></g>';
+  var SUN = '<circle class="core" cx="12" cy="12" r="4.6"/>';
+  var RAYS = '<g class="rays"><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.8 1.8M16.8 16.8l1.8 1.8M5.4 18.6l1.8-1.8M16.8 7.2l1.8-1.8"/></g>';
+  var SWITCH_HTML =
+    '<span class="switch-ghosts" aria-hidden="true">' + svg("ghost-moon", CRESCENT) + svg("ghost-sun", SUN + RAYS) + "</span>" +
+    '<span class="switch-knob" aria-hidden="true">' + svg("knob-moon", CRESCENT + STARS) + svg("knob-sun", SUN + RAYS) + "</span>";
+
   /* A sun-moon switch inside the header capsule. The new theme opens from wherever it sits. */
   PF.initThemeSwitch = function (controller) {
     var btn = document.createElement("button");
@@ -65,7 +75,7 @@
     btn.className = "theme-switch";
     btn.setAttribute("role", "switch");
     btn.setAttribute("aria-label", "Light theme");
-    btn.innerHTML = '<span class="switch-knob" aria-hidden="true"><i></i></span>';
+    btn.innerHTML = SWITCH_HTML;
     var nav = document.querySelector("#nav .nav-inner");
     if (nav) nav.insertBefore(btn, nav.querySelector(".nav-cta, .nav-toggle"));
     else document.body.appendChild(btn);
@@ -76,6 +86,7 @@
     btn.addEventListener("click", function () {
       if (controller.isAnimating()) return;
       var r = btn.getBoundingClientRect();
+      btn.classList.add("moved"); // the stretch plays on clicks, never on page load
       show(controller.get() === "dark" ? "light" : "dark"); // the knob answers at once
       controller.toggle({ x: r.left + r.width / 2, y: r.top + r.height / 2 }).then(show);
     });

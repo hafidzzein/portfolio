@@ -22,6 +22,36 @@
     window.addEventListener("load", update);
   }
 
+  /* A pill behind the links: it sits on the current page or section and slides to the link under the pointer. */
+  function pill(nav) {
+    var el = document.createElement("span");
+    el.className = "nav-pill";
+    el.setAttribute("aria-hidden", "true");
+    nav.insertBefore(el, nav.firstChild);
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a")), hovered = null;
+    function place() {
+      var a = hovered || nav.querySelector('a[aria-current="page"]');
+      links.forEach(function (l) { l.classList.toggle("lit", l === a); });
+      if (!a || !a.offsetWidth) { el.style.opacity = "0"; return; }
+      el.style.opacity = "1";
+      el.style.width = a.offsetWidth + "px";
+      el.style.transform = "translateX(" + a.offsetLeft + "px)";
+    }
+    links.forEach(function (a) {
+      a.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") { hovered = a; place(); } });
+      a.addEventListener("focus", function () { hovered = a; place(); });
+      a.addEventListener("blur", function () { if (hovered === a) { hovered = null; place(); } });
+    });
+    nav.addEventListener("pointerleave", function () { hovered = null; place(); });
+    // The scroll spy moves aria-current; the pill follows it.
+    new MutationObserver(place).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+    window.addEventListener("resize", place);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    place();
+    requestAnimationFrame(function () { el.classList.add("ready"); }); // no slide on page load
+    return place;
+  }
+
   PF.initNav = function (data, activeId) {
     var host = document.getElementById("nav");
     if (!host) return;
@@ -74,6 +104,7 @@
       if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
     });
 
+    pill(nav);
     if (!activeId && document.getElementById("story")) spy(nav);
   };
 })();
