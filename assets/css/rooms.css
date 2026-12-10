@@ -63,7 +63,7 @@
 }
 @media (max-width: 767px) {
   /* One swipeable row of questions; the padding leaves room for the focus ring. */
-  .sql-tabs { flex-wrap: nowrap; overflow-x: auto; padding: 5px; margin: -5px -5px 13px; }
+  .sql-tabs { margin-bottom: 13px; }
   .sql-code { padding: 12px 10px; font-size: 11px; min-height: calc(14.4em + 26px); } /* 11px keeps most lines unbroken */
   .sql-row { grid-template-columns: 96px minmax(0, 1fr) 44px; gap: 8px; }
 }

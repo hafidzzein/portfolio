@@ -11,7 +11,7 @@
   function cardHTML(it, i, data) {
     var lib = PF.lib, f = it.fieldId ? lib.fieldById(data, it.fieldId) : null;
     var meta = [it.when, f && f.label].filter(Boolean).join(" · ");
-    return '<li class="gal-item"><button class="gal-card" type="button" data-i="' + i + '" aria-haspopup="dialog">' +
+    return '<li class="gal-item"><button class="gal-card" type="button" data-i="' + i + '" aria-haspopup="dialog" aria-label="' + lib.esc("Open photo: " + it.title + (meta ? ", " + meta.replace(/ · /g, ", ") : "")) + '">' +
       '<span class="gal-frame"><img src="' + lib.esc(it.src) + '" alt="" width="' + it.w + '" height="' + it.h + '" loading="lazy" decoding="async" style="object-position:' + lib.esc(it.pos || "50% 50%") + '"></span>' +
       '<span class="gal-cap"><span class="gal-meta">' + lib.esc(meta) + '</span><span class="gal-title">' + lib.esc(it.title) + '</span>' +
       '<span class="gal-open" aria-hidden="true">Open <span>↗</span></span></span></button></li>';

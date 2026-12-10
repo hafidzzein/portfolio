@@ -465,7 +465,7 @@
     var TOP = -320, REST = 72, L = REST - TOP, N = 16;       // strap from y = -320 down to the clip at y = 72
     var G = 2400, K = 420, L0 = L - G / K;                   // spring: the card's weight stretches it to L at rest
     var C = 0.9, CR = 26, MAXPULL = L * 1.3, VMAX = 2600;    // swing damping, bounce damping, how far it gives
-    var tilt = 9 * Math.PI / 180;                            // it drops in from the side and swings to rest
+    var tilt = (window.matchMedia && window.matchMedia("(max-width: 767px)").matches ? 4 : 9) * Math.PI / 180;                            // it drops in from the side and swings to rest
     var end = { x: Math.sin(tilt) * L, y: TOP + Math.cos(tilt) * L, vx: 0, vy: 0 };
     var rope = [], i;
     for (i = 0; i < N; i++) {
@@ -479,7 +479,7 @@
       var p0 = rope[0];
       if (!grab) {
         var dx = end.x - p0.x, dy = end.y - p0.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d;
-        var ax = Math.sin(time * 2 * Math.PI / 6.2) * 34 - C * end.vx, ay = G - C * end.vy;  // a breath of wind
+        var ax = Math.sin(time * 2 * Math.PI / 6.2) * 16 - C * end.vx, ay = G - C * end.vy;  // a breath of wind
         if (d > L0) {
           var vr = end.vx * ux + end.vy * uy;
           ax -= (K * (d - L0) + CR * vr) * ux;

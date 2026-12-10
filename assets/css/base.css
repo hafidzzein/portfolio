@@ -207,4 +207,4 @@ body.leaving { opacity: 0; transition: opacity .2s ease; }
 .sec-label span { color: var(--gold); }
 .display { font-family: var(--font-head); font-weight: 800; font-size: clamp(32px, 4.6vw, 58px); line-height: 1.06; letter-spacing: -0.03em; }
 .display .punch { color: var(--gold); }
-.home-section { padding-block: clamp(72px, 11vw, 150px); }
+.home-section { padding-block: clamp(64px, 7vw, 104px); }

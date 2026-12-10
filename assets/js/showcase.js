@@ -132,7 +132,8 @@
         '<h2 class="display">Tools I <span class="punch">work with</span></h2>' +
         pillsHTML(options(data, function (f) { return usage.filter(function (u) { return u.fields.indexOf(f.id) >= 0; }).length; }, usage.length)) +
         '<div class="tool-grid">' + usage.map(function (u) {
-          return '<button class="tool-card" type="button" data-tool="' + lib.esc(u.tool.name) + '" data-fields="' + lib.esc(u.fields.join(" ")) + '" aria-haspopup="dialog">' +
+          return '<button class="tool-card" type="button" data-tool="' + lib.esc(u.tool.name) + '" data-fields="' + lib.esc(u.fields.join(" ")) + '" aria-haspopup="dialog" aria-label="' +
+            lib.esc(u.tool.name + ": " + countText(u.uses).replace(/ · /g, ", ") + ". Used in " + u.fields.map(function (id) { return lib.fieldById(data, id).label; }).join(", ")) + '">' +
             '<span class="tool-top">' + iconHTML(u.tool) + '<span class="tool-inspect">Inspect <span aria-hidden="true">↗</span></span></span>' +
             '<span class="tool-rooms">' + u.fields.map(labelOf).join(" · ") + "</span>" +
             '<h3 class="punch">' + lib.esc(u.tool.name) + "</h3>" +

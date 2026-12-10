@@ -24,14 +24,17 @@
     document.body.appendChild(top);
     var fill = top.querySelector(".ring-fill");
 
-    var queued = false;
+    var queued = false, lastY = window.scrollY, goingUp = false;
+    var phone = window.matchMedia ? window.matchMedia("(max-width: 767px)") : { matches: false };
     function update() {
       queued = false;
       var max = document.documentElement.scrollHeight - window.innerHeight;
       var y = window.scrollY;
       var f = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
       fill.style.strokeDashoffset = String(RING * (1 - f));
-      top.classList.toggle("show", y > window.innerHeight * 0.8);
+      if (y < lastY - 4) goingUp = true; else if (y > lastY + 4) goingUp = false;
+      if (Math.abs(y - lastY) > 4) lastY = y;
+      top.classList.toggle("show", y > window.innerHeight * 0.8 && (!phone.matches || goingUp));
     }
     function queue() { if (!queued) { queued = true; window.requestAnimationFrame(update); } }
     window.addEventListener("scroll", queue, { passive: true });

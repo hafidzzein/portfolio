@@ -79,6 +79,22 @@
         '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>' +
       "</div>";
 
+    var main = document.querySelector("main");
+    if (main && !document.querySelector(".skip-link")) {
+      if (!main.id) main.id = "main";
+      main.setAttribute("tabindex", "-1");
+      var skip = document.createElement("a");
+      skip.className = "skip-link";
+      skip.href = "#" + main.id;
+      skip.textContent = "Skip to content";
+      skip.addEventListener("click", function (e) {
+        e.preventDefault();
+        if (PF.lenis) PF.lenis.scrollTo(0, { immediate: true });
+        main.focus();
+      });
+      document.body.insertBefore(skip, document.body.firstChild);
+    }
+
     var clock = host.querySelector(".nav-clock");
     var tick = function () { clock.textContent = "Semarang · " + PF.lib.formatClock(new Date(), data.person.timeZone); };
     tick();
