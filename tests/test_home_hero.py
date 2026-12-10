@@ -78,29 +78,32 @@ def test_nickname_is_used_up_front(page, site):
     assert lead == "Accounting Student @ UNDIP", lead  # "Aspiring" is already on the line above
 
 
+STATE = "PF.lanyard.state()"
+TRANSFORM = "getComputedStyle(document.querySelector('#hero .hang')).transform"
+
+
 def test_photo_hangs_on_a_strap(page, site):
     page.goto(site("index.html"))
-    page.wait_for_function("document.documentElement.classList.contains('anim')")
+    page.wait_for_function("document.querySelector('#hero .strap-rope path').getAttribute('d')")
     hang = page.locator("#hero .hang")
-    for part in [".strap", ".clip", ".ring", ".photo-card .slot"]:
+    for part in [".clip", ".ring", ".photo-card .slot"]:
         assert hang.locator(part).count() == 1, part
-    strap = hang.locator(".strap").bounding_box()
+    assert page.locator("#hero .strap-rope").count() == 1 and page.locator("#hero .strap").count() == 0
+    strap = page.locator("#hero .strap-rope path").first.bounding_box()
     card = hang.locator(".photo-card").bounding_box()
     assert strap["y"] < card["y"] - 60, (strap, card)  # it comes down from above the card
-    assert page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") != "none"
+    assert strap["width"] >= 20, strap                  # a strap, not a thread
+    assert page.console_errors == []
 
 
 def test_strap_keeps_swinging_under_the_pointer(page, site):
     page.goto(site("index.html"))
-    page.wait_for_function("document.documentElement.classList.contains('anim')")
     page.wait_for_timeout(1200)
     x, y = centre(page)
     page.mouse.move(x, y)
-    state = page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationPlayState")
-    assert "paused" not in state, state
     seen = set()
     for _ in range(5):
-        seen.add(page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).transform"))
+        seen.add(page.evaluate(TRANSFORM))
         page.wait_for_timeout(250)
     assert len(seen) >= 4, seen
 
@@ -109,6 +112,50 @@ def test_strap_still_under_reduced_motion(reduced_page, site):
     reduced_page.goto(site("index.html"))
     reduced_page.wait_for_timeout(900)
     assert reduced_page.evaluate("getComputedStyle(document.querySelector('#hero .hang')).animationName") == "none"
+    assert reduced_page.locator("#hero .strap-rope").count() == 0
+    assert reduced_page.locator("#hero .hang .strap").count() == 1
+    assert reduced_page.evaluate(TRANSFORM) == "none"
+
+
+def test_pulling_the_card_stretches_the_strap_and_it_springs_back(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_timeout(2500)
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    for i in range(1, 11):
+        page.mouse.move(x - 18 * i, y + 16 * i)
+        page.wait_for_timeout(16)
+    s = page.evaluate(STATE)
+    assert s["x"] < -120 and s["y"] > 120, s           # the card followed the hand down and to the left
+    assert s["phi"] > 0.15, s                          # and turned to hang along the strap
+    rope = page.locator("#hero .strap-rope path").first.bounding_box()
+    assert rope["height"] > 380, rope                  # the strap stretched with it
+    assert page.locator("#hero .flip").evaluate("e => e.classList.contains('pulling')")
+    page.mouse.up()
+    assert not page.evaluate(FLIPPED), "letting go of a pull is not a tap"
+    page.wait_for_timeout(250)
+    moving = page.evaluate(STATE)
+    assert ((moving["x"] - s["x"]) ** 2 + (moving["y"] - s["y"]) ** 2) ** 0.5 > 40, (s, moving)  # it flies back, not snaps
+    assert abs(moving["x"]) > 20 or abs(moving["y"] - 72) > 20, moving  # and is still on its way
+    page.wait_for_timeout(5000)
+    rest = page.evaluate(STATE)
+    assert abs(rest["x"]) < 40 and abs(rest["y"] - 72) < 25, rest  # settled, with only a faint sway left
+    assert page.console_errors == []
+
+
+def test_the_strap_only_gives_so_far(page, site):
+    page.goto(site("index.html"))
+    page.wait_for_timeout(2500)
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    for i in range(1, 16):
+        page.mouse.move(x, y + 60 * i)
+        page.wait_for_timeout(16)
+    s = page.evaluate(STATE)
+    assert ((s["x"]) ** 2 + (s["y"] + 320) ** 2) ** 0.5 <= 392 * 1.3 + 1, s
+    page.mouse.up()
 
 
 FLIPPED = "document.querySelector('#hero .flip').classList.contains('is-flipped')"
@@ -135,15 +182,6 @@ def ready(page, site):
     page.wait_for_timeout(1200)  # entrance; the first automatic flip is still a few seconds away
 
 
-def swipe(page, dx):
-    x, y = centre(page)
-    page.mouse.move(x, y)
-    page.mouse.down()
-    page.mouse.move(x + dx / 2, y)
-    page.mouse.move(x + dx, y)
-    page.mouse.up()
-
-
 def test_card_flips_by_itself(page, site):
     ready(page, site)
     assert not page.evaluate(FLIPPED)
@@ -157,14 +195,14 @@ def test_no_automatic_flip_under_reduced_motion(reduced_page, site):
     assert not reduced_page.evaluate(FLIPPED)
 
 
-def test_a_short_swipe_finishes_the_flip(page, site):
+def test_a_tiny_wobble_is_still_a_tap(page, site):
     ready(page, site)
-    swipe(page, -45)
+    x, y = centre(page)
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 3, y + 2)
+    page.mouse.up()
     assert page.evaluate(FLIPPED)
-    swipe(page, 45)
-    assert not page.evaluate(FLIPPED)
-    swipe(page, -14)
-    assert not page.evaluate(FLIPPED), "a tiny wobble snaps back"
 
 
 def test_sideways_scroll_flips_once_per_gesture(page, site):

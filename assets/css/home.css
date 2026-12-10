@@ -45,7 +45,17 @@ html:not(.anim) .role-card::after { display: none; }
 }
 .clip { top: 68px; z-index: 3; width: 46px; height: 18px; border-radius: 4px; background: linear-gradient(#f1efe9, #a7a299 55%, #6f6b63); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
 .ring { top: 83px; z-index: 3; width: 18px; height: 38px; border-radius: 50%; border: 3px solid #c9c5bb; box-shadow: 0 2px 5px rgba(0,0,0,.35); }
-.anim .hang { will-change: transform; animation: strap-drop 2.6s ease-in-out both, strap-sway 3.2s cubic-bezier(.45, 0, .55, 1) 2.6s infinite alternate; }
+.anim .hero-visual:not(.lanyard) .hang { will-change: transform; animation: strap-drop 2.6s ease-in-out both, strap-sway 3.2s cubic-bezier(.45, 0, .55, 1) 2.6s infinite alternate; }
+/* The elastic lanyard (home.js wireLanyard): the strap is drawn as a bending rope, the card follows its end. */
+.hang-drift { position: relative; }
+.lanyard .hang { transform-origin: 50% 72px; will-change: transform; }
+.strap-rope { position: absolute; left: 50%; top: 0; width: 1px; height: 1px; overflow: visible; pointer-events: none; }
+.strap-rope path { fill: none; stroke-linecap: butt; stroke-linejoin: round; }
+.strap-rope .r-edge { stroke: #14120d; stroke-width: 32; }
+.strap-rope .r-stitch { stroke: rgba(231,207,124,.55); stroke-width: 24; }
+.strap-rope .r-body { stroke: #221e15; stroke-width: 22; }
+.lanyard .flip { cursor: grab; }
+.lanyard .flip.pulling { cursor: grabbing; }
 @keyframes strap-drop {
   0% { transform: rotate(9deg); } 22% { transform: rotate(-7deg); } 42% { transform: rotate(5deg); }
   62% { transform: rotate(-3.8deg); } 80% { transform: rotate(3deg); } 100% { transform: rotate(-2.2deg); }

@@ -42,7 +42,7 @@
               photo +
               '<span class="tag tag-tl">' + lib.esc(p.handle || p.shortName) + "</span>" +
               '<span class="tag tag-tr">01 · Portrait</span>' +
-              '<span class="tag tag-bottom">Swipe to flip ⇄</span>' +
+              '<span class="tag tag-bottom">Tap to flip · pull me ⇄</span>' +
             "</span>" +
           "</div>" +
           '<div class="card-back" aria-hidden="true">' +
@@ -58,6 +58,7 @@
       '<div class="container hero-foot" data-hero-in><span>Scroll to explore ↓</span></div>';
 
     wireFlip(host.querySelector(".flip"), !!(PF.animEnabled && PF.animEnabled()));
+    wireLanyard(host.querySelector(".hero-visual"), host.querySelector(".flip"));
 
     heroGlyphs(host.querySelector(".hero-glyphs"), !!(PF.animEnabled && PF.animEnabled()));
 
@@ -129,11 +130,11 @@
   var FLIP_EVERY = 5000; // ms between automatic turns
   var SWIPE = 30;        // px sideways that counts as a swipe
 
-  /* The pass turns around: by itself every few seconds, or with a short swipe, a sideways scroll,
-     a click or Enter. A swipe or scroll turns it the way the hand moved. */
+  /* The pass turns around: by itself every few seconds, or with a tap or click, a sideways scroll or Enter.
+     Dragging it pulls the lanyard instead (wireLanyard). */
   function wireFlip(flip, auto) {
     var inner = flip.querySelector(".flip-inner"), front = flip.querySelector(".photo-card"), back = flip.querySelector(".card-back");
-    var turn = 0, drag = null, justDragged = false, timer = null;
+    var turn = 0, timer = null;
     var wheelSum = 0, wheelDone = false, wheelRest = null;
 
     // Every turn restarts the countdown, so an automatic flip never lands right on top of a manual one.
@@ -141,7 +142,7 @@
       clearTimeout(timer);
       if (!auto) return; // reduced motion / no GSAP: the card only turns when asked
       timer = setTimeout(function () {
-        if (drag || document.hidden) schedule();
+        if (flip.classList.contains("pulling") || document.hidden) schedule();
         else settle(turn + 180);
       }, FLIP_EVERY);
     }
@@ -158,7 +159,7 @@
     }
 
     flip.addEventListener("click", function () {
-      if (justDragged) { justDragged = false; return; }
+      if (flip.pulled) return; // the end of a pull, not a tap
       settle(turn + 180);
     });
     flip.addEventListener("keydown", function (e) {
@@ -167,35 +168,6 @@
       if (!e.repeat) settle(turn + 180);
     });
 
-    flip.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0) return;
-      justDragged = false;
-      drag = { x: e.clientX, y: e.clientY, id: e.pointerId, dx: 0, moving: false };
-    });
-    flip.addEventListener("pointermove", function (e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      drag.dx = e.clientX - drag.x;
-      if (!drag.moving) {
-        if (Math.abs(drag.dx) < 8 || Math.abs(drag.dx) < Math.abs(e.clientY - drag.y)) return;
-        drag.moving = true;
-        flip.classList.add("dragging");
-        try { flip.setPointerCapture(e.pointerId); } catch (err) { /* not all pointers support capture */ }
-      }
-      inner.style.transform = "rotateY(" + (turn + drag.dx * 0.9) + "deg)";
-    });
-    function release(e) {
-      if (!drag || e.pointerId !== drag.id) return;
-      var d = drag;
-      drag = null;
-      if (!d.moving) return;
-      justDragged = true;
-      setTimeout(function () { justDragged = false; }, 300); // no click follows if released off the card
-      flip.classList.remove("dragging");
-      var faces = Math.abs(d.dx) < SWIPE ? 0 : Math.max(1, Math.round(Math.abs(d.dx) * 0.9 / 180));
-      settle(turn + (d.dx < 0 ? -1 : 1) * faces * 180);
-    }
-    flip.addEventListener("pointerup", release);
-    flip.addEventListener("pointercancel", release);
 
     // Trackpad or tilt wheel: one turn per gesture, however long its momentum lasts.
     flip.addEventListener("wheel", function (e) {
@@ -470,6 +442,164 @@
     if (document.readyState === "complete") window.ScrollTrigger.refresh();
     else window.addEventListener("load", function () { window.ScrollTrigger.refresh(); });
   };
+
+  /* The pass hangs on an elastic lanyard. Grab the card and pull it anywhere: the strap stretches and bends,
+     and on release the card springs back, swings and settles into a faint sway. The card's end is a spring
+     pendulum; the strap between it and the top is a rope of points (Verlet) that sags and lags behind.
+     Units are the hang's own px (the phone zooms the whole visual down; pointer moves are scaled back). */
+  function wireLanyard(visual, flip) {
+    if (!visual || !flip) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // stays still
+    var drift = visual.querySelector(".hang-drift"), hang = visual.querySelector(".hang");
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "strap-rope");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = '<path class="r-edge"/><path class="r-stitch"/><path class="r-body"/>';
+    drift.insertBefore(svg, hang);
+    var paths = svg.querySelectorAll("path");
+    var oldStrap = hang.querySelector(".strap");
+    if (oldStrap) oldStrap.remove();
+    visual.classList.add("lanyard");
+
+    var TOP = -320, REST = 72, L = REST - TOP, N = 16;       // strap from y = -320 down to the clip at y = 72
+    var G = 2400, K = 420, L0 = L - G / K;                   // spring: the card's weight stretches it to L at rest
+    var C = 0.9, CR = 26, MAXPULL = L * 1.3, VMAX = 2600;    // swing damping, bounce damping, how far it gives
+    var tilt = 9 * Math.PI / 180;                            // it drops in from the side and swings to rest
+    var end = { x: Math.sin(tilt) * L, y: TOP + Math.cos(tilt) * L, vx: 0, vy: 0 };
+    var rope = [], i;
+    for (i = 0; i < N; i++) {
+      var f = i / (N - 1), x = end.x * f, y = TOP + (end.y - TOP) * f;
+      rope.push({ x: x, y: y, px: x, py: y });
+    }
+    var phi = -tilt, phiV = 0, time = 0, grab = null, raf = 0, last = 0, inView = true;
+
+    function step(dt) {
+      time += dt;
+      var p0 = rope[0];
+      if (!grab) {
+        var dx = end.x - p0.x, dy = end.y - p0.y, d = Math.sqrt(dx * dx + dy * dy) || 1, ux = dx / d, uy = dy / d;
+        var ax = Math.sin(time * 2 * Math.PI / 6.2) * 34 - C * end.vx, ay = G - C * end.vy;  // a breath of wind
+        if (d > L0) {
+          var vr = end.vx * ux + end.vy * uy;
+          ax -= (K * (d - L0) + CR * vr) * ux;
+          ay -= (K * (d - L0) + CR * vr) * uy;
+        }
+        end.vx += ax * dt; end.vy += ay * dt;
+        var sp = Math.sqrt(end.vx * end.vx + end.vy * end.vy);
+        if (sp > VMAX) { end.vx *= VMAX / sp; end.vy *= VMAX / sp; }
+        end.x += end.vx * dt; end.y += end.vy * dt;
+      }
+      // The strap: both ends held, the points in between fall, lag and keep their spacing (stretching evenly if pulled).
+      var n = rope.length - 1, tip = rope[n];
+      tip.x = end.x; tip.y = end.y;
+      for (i = 1; i < n; i++) {
+        var p = rope[i], vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985;
+        p.px = p.x; p.py = p.y;
+        p.x += vx; p.y += vy + G * dt * dt;
+      }
+      var span = Math.sqrt((end.x - p0.x) * (end.x - p0.x) + (end.y - p0.y) * (end.y - p0.y));
+      var seg = Math.max(L, span) / n;
+      for (var k = 0; k < 12; k++) {
+        for (i = 0; i < n; i++) {
+          var a = rope[i], b = rope[i + 1], ex = b.x - a.x, ey = b.y - a.y, dd = Math.sqrt(ex * ex + ey * ey) || 0.001;
+          var wa = i === 0 ? 0 : 1, wb = i + 1 === n ? 0 : 1, w = wa + wb;
+          if (!w) continue;
+          var c = (dd - seg) / dd;
+          a.x += ex * c * wa / w; a.y += ey * c * wa / w;
+          b.x -= ex * c * wb / w; b.y -= ey * c * wb / w;
+        }
+      }
+      // The card turns to follow the last stretch of strap, with a little lag of its own.
+      var q = rope[n - 3], target = -Math.atan2(end.x - q.x, end.y - q.y);
+      phiV += (70 * (target - phi) - 9 * phiV) * dt;
+      phi += phiV * dt;
+    }
+
+    function smooth(pts) {
+      var d = "M" + pts[0].x.toFixed(1) + " " + pts[0].y.toFixed(1);
+      for (var j = 1; j < pts.length - 1; j++) {
+        var mx = (pts[j].x + pts[j + 1].x) / 2, my = (pts[j].y + pts[j + 1].y) / 2;
+        d += "Q" + pts[j].x.toFixed(1) + " " + pts[j].y.toFixed(1) + " " + mx.toFixed(1) + " " + my.toFixed(1);
+      }
+      var z = pts[pts.length - 1];
+      return d + "L" + z.x.toFixed(1) + " " + z.y.toFixed(1);
+    }
+
+    function draw() {
+      hang.style.transform = "translate(" + end.x.toFixed(2) + "px," + (end.y - REST).toFixed(2) + "px) rotate(" + phi.toFixed(4) + "rad)";
+      var d = smooth(rope);
+      for (var j = 0; j < paths.length; j++) paths[j].setAttribute("d", d);
+    }
+
+    function frame(now) {
+      raf = 0;
+      var dt = Math.min(0.05, (now - (last || now)) / 1000);
+      last = now;
+      var steps = Math.max(1, Math.ceil(dt / (1 / 240)));
+      for (var s = 0; s < steps; s++) step(dt / steps);
+      draw();
+      wake();
+    }
+    function wake() {
+      if (!raf && inView && !document.hidden) raf = requestAnimationFrame(frame);
+      else if (!inView || document.hidden) last = 0;
+    }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { inView = es[0].isIntersecting; wake(); }).observe(visual);
+    }
+    document.addEventListener("visibilitychange", wake);
+
+    // Pointer in the hang's own px: the phone zooms the visual down and scrolling scales the drift layer.
+    function local(e) {
+      var r = drift.getBoundingClientRect(), s = r.width / (drift.offsetWidth || r.width) || 1;
+      return { x: (e.clientX - (r.left + r.width / 2)) / s, y: (e.clientY - r.top) / s };
+    }
+
+    flip.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0) return;
+      var at = local(e);
+      grab = null;
+      flip.pulled = false;
+      flip.pending = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === "touch", ox: end.x - at.x, oy: end.y - at.y };
+    });
+    flip.addEventListener("pointermove", function (e) {
+      var pend = flip.pending;
+      if (!grab && pend && e.pointerId === pend.id) {
+        var mx = e.clientX - pend.x, my = e.clientY - pend.y;
+        if (Math.abs(mx) + Math.abs(my) < 6) return;
+        if (pend.touch && Math.abs(mx) < Math.abs(my)) { flip.pending = null; return; } // a phone scrolling past
+        grab = { id: pend.id, ox: pend.ox, oy: pend.oy, t: performance.now() };
+        flip.pending = null;
+        flip.classList.add("pulling");
+        try { flip.setPointerCapture(e.pointerId); } catch (err) { /* not all pointers support capture */ }
+      }
+      if (!grab || e.pointerId !== grab.id) return;
+      var at = local(e), tx = at.x + grab.ox, ty = at.y + grab.oy;
+      var dx = tx - rope[0].x, dy = ty - rope[0].y, d = Math.sqrt(dx * dx + dy * dy);
+      if (d > MAXPULL) { tx = rope[0].x + dx * MAXPULL / d; ty = rope[0].y + dy * MAXPULL / d; }  // the strap only gives so far
+      var now = performance.now(), dt = Math.max(0.008, (now - grab.t) / 1000);
+      end.vx = end.vx * 0.5 + (tx - end.x) / dt * 0.5;  // remember the throw
+      end.vy = end.vy * 0.5 + (ty - end.y) / dt * 0.5;
+      grab.t = now;
+      end.x = tx; end.y = ty;
+      wake();
+    });
+    function letGo(e) {
+      flip.pending = null;
+      if (!grab || e.pointerId !== grab.id) return;
+      grab = null;
+      flip.classList.remove("pulling");
+      flip.pulled = true;
+      setTimeout(function () { flip.pulled = false; }, 300); // no click follows if released off the card
+    }
+    flip.addEventListener("pointerup", letGo);
+    flip.addEventListener("pointercancel", letGo);
+
+    draw();
+    wake();
+    PF.lanyard = { state: function () { return { x: end.x, y: end.y, phi: phi, rest: { x: 0, y: REST } }; } };
+  }
 
   /* ---------- Timeline ---------- */
   PF.initTimeline = function (data) {
