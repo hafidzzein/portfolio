@@ -11,9 +11,10 @@
 }
 [data-theme="light"] .field-hero {
   background:
-    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 28%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--door) 9%, transparent), transparent);
+    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 52%, transparent), transparent 70%),
+    linear-gradient(180deg, color-mix(in srgb, var(--door) 24%, transparent), transparent);
 }
+[data-theme="light"] .field-glyphs span { opacity: .8; }
 .field-hero > .container { position: relative; z-index: 1; }
 .field-glyphs { /* a sparse, dim scatter tinted to this room's own door colour; mirrors the home hero's treatment */
   position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; overflow: clip;

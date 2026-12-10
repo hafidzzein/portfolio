@@ -11,6 +11,7 @@
   font: 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em;
 }
 .hero-glyphs span { position: absolute; color: color-mix(in srgb, var(--gold) 20%, transparent); transition: color 1.4s ease, text-shadow 1.4s ease; }
+[data-theme="light"] .hero-glyphs span:not(.lit) { color: color-mix(in srgb, var(--gold) 48%, transparent); }
 .hero-glyphs span.lit { color: var(--gold-2); text-shadow: 0 0 6px color-mix(in srgb, var(--gold-2) 55%, transparent); }
 .hero-copy, .hang-drift { will-change: transform; }
 .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
@@ -311,6 +312,7 @@ span.hero-photo { min-height: 320px; }
   -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent);
   mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent);
 }
+[data-theme="light"] .stars { --star: color-mix(in srgb, var(--gold) 85%, transparent); }
 .stars::after {
   content: "";
   background-image: radial-gradient(1px 1px at 60px 90px, var(--star), transparent 100%), radial-gradient(2px 2px at 150px 20px, var(--star), transparent 100%);

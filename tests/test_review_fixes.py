@@ -36,7 +36,7 @@ CONTRAST_JS = """sel => {
   const el = document.querySelector(sel); const cs = getComputedStyle(el);
   let bg = cs.backgroundColor, n = el;
   while ((bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') && n.parentElement) { n = n.parentElement; bg = getComputedStyle(n).backgroundColor; }
-  if (bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#f3ede2' ? 'rgb(243, 237, 226)' : 'rgb(14, 14, 16)';
+  if (bg === 'rgba(0, 0, 0, 0)') bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() === '#e3d8c1' ? 'rgb(227, 216, 193)' : 'rgb(14, 14, 16)';
   const a = lum(cs.color), b = lum(bg);
   return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }"""
