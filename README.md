@@ -53,7 +53,7 @@ Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit 
 | `"terminal"` | `certs` | Papan terminal, satu tombol per sertifikat (Finance) |
 | `"ticker"` | `roles` | Pengalaman jadi teks berjalan di dalam terminal; hanya bersama `certs: "terminal"` |
 | `"workpapers"` | `certs` | Kertas kerja bernomor yang bisa diklik; distempel **VERIFIED** kalau ada link verifikasi, **ON FILE** kalau tidak (Audit & AI) |
-| `"gantt"` | `roles` | Bagan Gantt per bulan (Leadership) |
+| `"folders"` | `roles` | Map arsip dengan kalender per bulan (Leadership) |
 
 Proyek SQL di bidang Data punya `lab`: daftar pertanyaan untuk **SQL Lab** di dalam kartu proyek. Tiap entri berisi `question` (tab), `sql`, `title`, `note`, `scale` (`"0-100"` atau `"-1..1"`), `rows` (`[label, keterangan, nilai]`), dan `takeaway`. Query dan angkanya harus sama dengan README repo proyek. Proyek tanpa `lab` menampilkan gambar dari isian `image` di bingkai monitor.
 

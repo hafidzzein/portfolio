@@ -88,7 +88,7 @@ main:focus { outline: none; }
   .compact .col-preview b, .carousel .col-preview b { font-size: 12px; }
   .compact .col-preview small, .carousel .col-preview small { font-size: 11px; }
   .gal-meta { font-size: 11px; letter-spacing: .04em; }
-  .gal-hint, .pill small, .sql-row .lbl small, .g-months, .wp-meta { font-size: 12px; }
+  .gal-hint, .pill small, .sql-row .lbl small, .wp-meta { font-size: 12px; }
   .item-card[data-kind="cert"] .meta, .item-card[data-kind="cert"] .date { font-size: 12px; }
   .site-footer { padding-bottom: 88px; } /* room for the back-to-top ring */
 }

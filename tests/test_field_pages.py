@@ -352,9 +352,9 @@ def test_theme_carries_to_field_page(page, site):
 def test_field_page_no_gsap(offline_page, site):
     p = offline_page
     p.goto(site("leadership.html"))
-    cards = p.locator(".g-bar, .project-card")
+    cards = p.locator(".fo-tab, .project-card")
     assert cards.count() == 5
-    assert p.evaluate("[...document.querySelectorAll('.g-bar, .project-card')].every(c => getComputedStyle(c).opacity === '1')")
+    assert p.evaluate("[...document.querySelectorAll('.fo-tab, .project-card')].every(c => getComputedStyle(c).opacity === '1')")
     for i in range(cards.count()):
         cards.nth(i).scroll_into_view_if_needed()
         assert cards.nth(i).is_visible()
@@ -538,107 +538,48 @@ def test_finance_terminal_escapes_data(page, site):
     assert injected == [True, 0]
 
 
-def test_leadership_gantt_counts_overlapping_roles(page, site):
+def open_cells(page):
+    return page.locator(".fo-sheet.is-open .fo-month.on").all_inner_texts()
+
+
+def test_leadership_folders_open_one_role_at_a_time(page, site):
     page.goto(site("leadership.html"))
-    assert page.locator(".gantt .g-bar").count() == 5
-    assert page.locator(".g-months span").all_inner_texts() == ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
-    scrub = page.locator("input.gantt-scrub")
-    for month, text in [(2, "Apr 2025 · 3 roles at once"), (7, "Sep 2025 · 3 roles at once"), (5, "Jul 2025 · 1 role")]:
-        scrub.evaluate("(el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }", month)
-        assert page.locator(".gantt-read").inner_text() == text
-    page.locator(".g-bar").nth(0).click()
-    assert "Feb 2025 – Nov 2025" in page.locator(".gantt-detail").inner_text()
+    tabs = page.locator(".folders [role=tab]")
+    assert page.locator(".folders .fo-name").all_inner_texts() == [
+        "Secretary", "Anjangsana Fakultas", "Company Visit", "EFEST & EFP", "Anjangsana Universitas"]
+    assert tabs.nth(0).get_attribute("aria-selected") == "true"
+    sheet = page.locator(".fo-sheet.is-open")
+    assert "Feb 2025 – Nov 2025" in sheet.inner_text()
+    assert sheet.locator(".fo-stamp").text_content().split() == ["10", "months"]
+    assert open_cells(page) == ["Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov"]
+    height = page.locator(".folders").bounding_box()["height"]
+    tabs.nth(1).click()
+    assert tabs.nth(1).get_attribute("aria-selected") == "true"
+    assert page.locator(".fo-sheet:visible").count() == 1
+    assert "Secretary · Anjangsana Fakultas" in page.locator(".fo-sheet.is-open").inner_text()
+    assert open_cells(page) == ["Apr", "May"]
+    assert page.locator(".folders").bounding_box()["height"] == height  # nothing below jumps
 
 
-GANTT_MONTH_IS = "v => document.querySelector('input.gantt-scrub').value === v"
-
-
-def open_gantt_with_animation(page, site):
+def test_leadership_folders_arrow_keys(page, site):
     page.goto(site("leadership.html"))
-    page.wait_for_function("document.documentElement.classList.contains('anim')")
-    return page.locator("input.gantt-scrub")
+    tabs = page.locator(".folders [role=tab]")
+    tabs.nth(0).focus()
+    for key, i in [("ArrowRight", 1), ("ArrowLeft", 0), ("ArrowLeft", 4), ("ArrowRight", 0)]:
+        page.keyboard.press(key)
+        assert tabs.nth(i).get_attribute("aria-selected") == "true"
+        assert tabs.nth(i).evaluate("el => el === document.activeElement")
 
 
-def jump_into_gantt_scroll(page, share):
-    """Scroll to the given share of the chart's scrub range."""
-    page.evaluate("""p => {
-      const st = ScrollTrigger.getAll().find(s => s.trigger && s.trigger.classList.contains('g-chart'));
-      PF.jumpTo(st.start + p * (st.end - st.start));
-    }""", share)
-
-
-def choose_month(scrub, month):
-    scrub.evaluate("(el, v) => { el.value = v; el.dispatchEvent(new Event('input')); }", month)
-
-
-def test_gantt_playhead_follows_scroll_on_desktop(page, site):
-    scrub = open_gantt_with_animation(page, site)
-    assert scrub.input_value() == "0"  # the top of the page is already the first month: no rewind on the first scroll
-    assert page.locator(".gantt-read").inner_text() == "Feb 2025 · 1 role"
-    for share, month, text in [(0.35, "3", "May 2025 · 2 roles at once"), (1, "9", "Nov 2025 · 2 roles at once"),
-                               (0, "0", "Feb 2025 · 1 role")]:
-        jump_into_gantt_scroll(page, share)
-        page.wait_for_function(GANTT_MONTH_IS, arg=month)
-        assert page.locator(".gantt-read").inner_text() == text
-    assert page.console_errors == []
-
-
-def test_gantt_shows_the_month_of_the_scroll_position_after_reload_and_refresh(page, site):
-    scrub = open_gantt_with_animation(page, site)
-    jump_into_gantt_scroll(page, 0.35)
-    page.wait_for_function(GANTT_MONTH_IS, arg="3")
-    page.wait_for_timeout(300)
-    page.reload()
-    page.wait_for_function("document.documentElement.classList.contains('anim') && scrollY > 100")  # position restored
-    page.wait_for_timeout(600)
-    assert scrub.input_value() == "3"
-    page.evaluate("ScrollTrigger.refresh()")
-    page.wait_for_timeout(300)
-    assert scrub.input_value() == "3"
-    choose_month(scrub, 7)
-    page.evaluate("ScrollTrigger.refresh()")  # a re-measure without scrolling leaves the visitor's choice alone
-    page.wait_for_timeout(300)
-    assert scrub.input_value() == "7"
-
-
-@pytest.mark.parametrize("width,height", [(1440, 1700), (2560, 1440)])  # no scroll at all; only about 17px of it
-def test_gantt_without_enough_scroll_distance_stays_on_the_last_month(page, site, width, height):
-    page.set_viewport_size({"width": width, "height": height})
-    scrub = open_gantt_with_animation(page, site)
-    page.wait_for_timeout(600)
-    assert scrub.input_value() == "9"
-    assert page.locator(".gantt-read").inner_text() == "Nov 2025 · 2 roles at once"
-    for y in (5000, 0):
-        page.evaluate("y => PF.jumpTo(y)", y)
-        page.wait_for_timeout(300)
-        assert scrub.input_value() == "9"
-    choose_month(scrub, 2)
-    for y in (5000, 0):
-        page.evaluate("y => PF.jumpTo(y)", y)
-        page.wait_for_timeout(300)
-        assert scrub.input_value() == "2"  # the slider works and scrolling does not take it back
-
-
-def test_gantt_scroll_scrub_turns_on_and_off_with_the_window(page, site):
-    page.set_viewport_size({"width": 1440, "height": 1700})
-    scrub = open_gantt_with_animation(page, site)
-    assert scrub.input_value() == "9"
-    for width, height, month in [(1440, 900, "0"), (1440, 1700, "9"), (1440, 900, "0"), (700, 900, "9")]:
-        page.set_viewport_size({"width": width, "height": height})
-        page.wait_for_function(GANTT_MONTH_IS, arg=month)
-    assert page.console_errors == []
-
-
-@pytest.mark.parametrize("fixture", ["reduced_page", "mobile_page", "offline_page"])
-def test_gantt_without_scroll_scrub_stays_on_the_last_month(request, site, fixture):
-    p = request.getfixturevalue(fixture)
-    p.goto(site("leadership.html"))
-    p.wait_for_timeout(1200)
-    p.evaluate("window.scrollTo({top: 200, behavior: 'instant'})")
-    p.wait_for_timeout(400)
-    assert p.locator("input.gantt-scrub").input_value() == "9"
-    assert p.locator(".gantt-read").inner_text() == "Nov 2025 · 2 roles at once"
-    assert p.locator(".g-bar.on").count() == 2
+def test_leadership_folders_are_comfortable_on_a_phone(mobile_page, site):
+    mobile_page.goto(site("leadership.html"))
+    mobile_page.locator(".folders [role=tab]").first.wait_for()
+    heights = mobile_page.evaluate("[...document.querySelectorAll('.fo-tab')].map(t => t.getBoundingClientRect().height)")
+    assert min(heights) >= 44, heights
+    sizes = mobile_page.evaluate("""[...document.querySelectorAll('.folders *')]
+        .filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+        .map(e => parseFloat(getComputedStyle(e).fontSize))""")
+    assert min(sizes) >= 12, min(sizes)
 
 
 @pytest.mark.parametrize("fid", ["finance", "data", "audit-ai", "leadership"])

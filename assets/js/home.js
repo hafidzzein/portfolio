@@ -690,7 +690,7 @@
       : '<a class="btn-ghost" data-contact="email" href="mailto:' + lib.esc(links.email) + '">' + lib.esc(links.email) + "</a>";
     var cv = lib.isPlaceholder(p.cv) ? "" : '<a class="btn-ghost" data-cv href="' + lib.esc(p.cv) + '" download>Download CV</a>';
     var out = ' target="_blank" rel="noopener"';
-    var phrase = "<span>" + new Array(4).join("ANALYZING THE FUTURE • ") + "</span>";
+    var phrase = "<span>" + new Array(6).join("ANALYZING THE FUTURE • ") + "</span>";
 
     host.innerHTML =
       '<div class="marquee punch" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +

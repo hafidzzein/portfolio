@@ -19,10 +19,11 @@
     return { kind: "cert", title: title, org: org, date: date, desc: desc, tags: tags || [], link: link || null,
              image: img ? { src: "assets/img/certs/" + img, alt: title + " certificate" } : null, code: code || null };
   };
-  /* start, end = bulan mulai dan selesai ("YYYY-MM") untuk bagan waktu; date tetap teks yang tampil. */
-  var role = function (title, org, date, desc, tags, start, end) {
+  /* start, end = bulan mulai dan selesai ("YYYY-MM") untuk kalender di map; date tetap teks yang tampil.
+     tab = nama pendek di tab map (boleh dikosongkan, nanti dipakai judulnya). */
+  var role = function (title, org, date, desc, tags, start, end, tab) {
     return { kind: "role", title: title, org: org, date: date, desc: desc, tags: tags || [], link: null, image: null,
-             start: start, end: end };
+             start: start, end: end, tab: tab || null };
   };
 
   var DC = "https://www.datacamp.com/completed/statement-of-accomplishment/course/";
@@ -230,7 +231,7 @@
       },
       {
         id: "leadership", label: "Leadership", page: "leadership.html", doorColor: "#804b33", plaque: "LEADERSHIP",
-        display: { certs: "grid", roles: "gantt" },
+        display: { certs: "grid", roles: "folders" },
         summary: "Organising people, paperwork and events: secretary roles and event committees at FEB UNDIP.",
         highlights: [
           "Secretary, EECC FEB UNDIP (Feb – Nov 2025)",
@@ -239,11 +240,11 @@
           "Minutes, archives, reports and stakeholder communication"
         ],
         items: [
-          role("Secretary", "EECC FEB UNDIP", "Feb 2025 – Nov 2025", "Administration, minute-taking, archives and activity reports; coordinated the management agenda and internal/external communication.", ["Organisation"], "2025-02", "2025-11"),
-          role("Equipment Staff · Anjangsana Universitas", "EECC FEB UNDIP", "Sep 2025 – Nov 2025", "Equipment and logistics for the university visit programme.", ["Events"], "2025-09", "2025-11"),
-          role("Secretary · English Festival (EFEST) & English For Public (EFP)", "EECC FEB UNDIP", "Aug 2025 – Sep 2025", "Event administration and documentation.", ["Events"], "2025-08", "2025-09"),
-          role("Secretary · Anjangsana Fakultas", "EECC FEB UNDIP", "Apr 2025 – May 2025", "Event administration and documentation.", ["Events"], "2025-04", "2025-05"),
-          role("Equipment Coordinator · Company Visit", "EECC FEB UNDIP", "Apr 2025", "Coordinated equipment and logistics for the company visit.", ["Events"], "2025-04", "2025-04")
+          role("Secretary", "EECC FEB UNDIP", "Feb 2025 – Nov 2025", "Administration, minute-taking, archives and activity reports; coordinated the management agenda and internal/external communication.", ["Organisation"], "2025-02", "2025-11", "Secretary"),
+          role("Equipment Staff · Anjangsana Universitas", "EECC FEB UNDIP", "Sep 2025 – Nov 2025", "Equipment and logistics for the university visit programme.", ["Events"], "2025-09", "2025-11", "Anjangsana Universitas"),
+          role("Secretary · English Festival (EFEST) & English For Public (EFP)", "EECC FEB UNDIP", "Aug 2025 – Sep 2025", "Event administration and documentation.", ["Events"], "2025-08", "2025-09", "EFEST & EFP"),
+          role("Secretary · Anjangsana Fakultas", "EECC FEB UNDIP", "Apr 2025 – May 2025", "Event administration and documentation.", ["Events"], "2025-04", "2025-05", "Anjangsana Fakultas"),
+          role("Equipment Coordinator · Company Visit", "EECC FEB UNDIP", "Apr 2025", "Coordinated equipment and logistics for the company visit.", ["Events"], "2025-04", "2025-04", "Company Visit")
         ]
       }
     ],

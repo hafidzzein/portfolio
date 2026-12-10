@@ -18,6 +18,9 @@ def test_about_copy(page, site):
     assert "Universitas Diponegoro" in page.locator("#about .about-text").inner_text()
 
 
+import pytest
+
+
 def _marquee_fits(p, site):
     p.goto(site("index.html"))
     p.wait_for_timeout(900)
@@ -32,6 +35,18 @@ def test_marquee_no_overflow_desktop(page, site):
 
 def test_marquee_no_overflow_mobile(mobile_page, site):
     _marquee_fits(mobile_page, site)
+
+
+@pytest.mark.parametrize("width,biggest", [(1440, 64), (390, 30)])
+def test_marquee_type_stays_modest(page, site, width, biggest):
+    page.set_viewport_size({"width": width, "height": 800})
+    page.goto(site("index.html"))
+    page.locator("#contact .marquee-track").wait_for(state="attached")
+    size = page.evaluate("parseFloat(getComputedStyle(document.querySelector('.marquee-track')).fontSize)")
+    assert size <= biggest, size
+    # one half of the track still covers a very wide screen, so the loop shows no gap
+    page.set_viewport_size({"width": 2560, "height": 1200})
+    assert page.evaluate("document.querySelector('.marquee-track').scrollWidth / 2") >= 2560
 
 
 def test_marquee_still_under_reduced_motion(reduced_page, site):

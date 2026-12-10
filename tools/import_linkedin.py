@@ -107,7 +107,7 @@ def known_items(root):
         m = re.search(r"\bcert\(" + STRING, line)
         if m:
             certs.add(norm(m.group(1)))
-        m = re.search(r"\brole\(" + STRING + r'.*"(\d{4}-\d{2})",\s*"\d{4}-\d{2}"\)', line)
+        m = re.search(r"\brole\(" + STRING + r'.*"(\d{4}-\d{2})",\s*"\d{4}-\d{2}"(?:,\s*"[^"]*")?\)', line)  # the last, optional string is the short tab name
         if m:
             roles.append((norm(m.group(1)), m.group(2)))
     skip = root / SKIP_FILE

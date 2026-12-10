@@ -391,12 +391,11 @@
   };
 })();
 
-/* ---------- Leadership room: the roles as a Gantt chart (kind "gantt") ---------- */
+/* ---------- Leadership room: the roles as a secretary's folders (kind "folders") ---------- */
 (function () {
   var PF = (window.PF = window.PF || {});
   var rooms = (PF.rooms = PF.rooms || {});
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  var SCRUB_STEP = 20; // px: with less scroll than this per step from one month to the next, nothing is scrubbed
 
   // "2025-02" -> months counted from year 0, so a span can run across a new year.
   function monthNo(ym) {
@@ -405,109 +404,86 @@
   }
 
   function monthName(no) { return MONTHS[no % 12]; }
+  function yearOf(no) { return Math.floor(no / 12); }
 
-  // From the earliest start to the latest end of the roles.
-  function span(items) {
-    var first = Math.min.apply(null, items.map(function (it) { return monthNo(it.start); }));
-    var last = Math.max.apply(null, items.map(function (it) { return monthNo(it.end); }));
-    return { first: first, count: last - first + 1 };
+  // The short period on a tab: "Feb – Nov 2025", "Apr 2025" or "Nov 2025 – Jan 2026".
+  function period(from, to) {
+    var end = monthName(to) + " " + yearOf(to);
+    if (from === to) return end;
+    return monthName(from) + (yearOf(from) === yearOf(to) ? "" : " " + yearOf(from)) + " – " + end;
   }
 
-  function html(field, items) {
-    var lib = PF.lib, s = span(items), months = "";
-    for (var m = 0; m < s.count; m++) months += "<span>" + monthName(s.first + m) + "</span>";
-    var rows = items.map(function (it, i) {
-      var from = monthNo(it.start) - s.first, to = monthNo(it.end) - s.first;
-      return '<li class="g-row">' +
-        '<div class="g-label"><span class="g-title">' + lib.textOrPh(it.title) + '</span><span class="g-org">' + lib.textOrPh(it.org) + "</span></div>" +
-        '<div class="g-track"><button type="button" class="g-bar" data-item="' + i + '" aria-pressed="false" aria-label="' +
-          lib.esc(it.title + ", " + it.date) + '" style="grid-column:' + (from + 1) + " / " + (to + 2) + '"></button></div>' +
-      "</li>";
-    }).join("");
-    var end = s.count - 1;
-    return '<div class="gantt" style="--door:' + lib.esc(field.doorColor) + ";--months:" + s.count + '">' +
-      '<div class="g-chart">' +
-        '<div class="g-months" aria-hidden="true">' + months + "</div>" +
-        '<ul class="g-rows">' + rows + "</ul>" +
-        '<span class="g-playhead" aria-hidden="true"></span>' +
+  // Twelve months for every year the role touches, with its own months filled in.
+  function calendarHTML(from, to) {
+    var out = "";
+    for (var y = yearOf(from); y <= yearOf(to); y++) {
+      out += '<div class="fo-cal-row"><span class="fo-year">' + y + "</span>";
+      for (var m = 0; m < 12; m++) {
+        var no = y * 12 + m;
+        out += '<span class="fo-month' + (no >= from && no <= to ? " on" : "") + '">' + MONTHS[m] + "</span>";
+      }
+      out += "</div>";
+    }
+    return '<div class="fo-cal" aria-hidden="true">' + out + "</div>"; // the date line says the same in words
+  }
+
+  function tabHTML(it, i) {
+    var lib = PF.lib;
+    return '<button type="button" role="tab" class="fo-tab" id="fo-tab-' + i + '" aria-controls="fo-sheet-' + i + '"' +
+      ' aria-selected="' + (i === 0) + '" tabindex="' + (i === 0 ? 0 : -1) + '" data-item>' +
+      '<span class="fo-name">' + lib.textOrPh(it.tab || it.title) + "</span> " +
+      '<span class="fo-date">' + lib.esc(period(monthNo(it.start), monthNo(it.end))) + "</span></button>";
+  }
+
+  function sheetHTML(it, i) {
+    var lib = PF.lib, from = monthNo(it.start), to = monthNo(it.end), n = to - from + 1;
+    return '<div class="fo-sheet' + (i === 0 ? " is-open" : "") + '" role="tabpanel" id="fo-sheet-' + i + '"' +
+      ' aria-labelledby="fo-tab-' + i + '" tabindex="0">' +
+      '<p class="fo-head">Minutes · ' + lib.textOrPh(it.org) + "</p>" +
+      '<div class="fo-body">' +
+        '<div class="fo-text"><h3>' + lib.textOrPh(it.title) + "</h3>" +
+          '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
+          '<p class="desc">' + lib.textOrPh(it.desc) + "</p></div>" +
+        '<p class="fo-stamp"><b>' + n + "</b> " + (n === 1 ? "month" : "months") + "</p>" +
+        rooms.imageHTML(it.image, "fo-photo") +
       "</div>" +
-      '<div class="g-controls">' +
-        '<input type="range" class="gantt-scrub" min="0" max="' + end + '" step="1" value="' + end + '" aria-label="Month">' +
-        '<p class="gantt-read" aria-live="polite"></p>' +
-      "</div>" +
-      '<div class="gantt-detail" aria-live="polite"></div>' +
+      calendarHTML(from, to) +
     "</div>";
   }
 
-  function detailHTML(it) {
+  function html(field, items) {
     var lib = PF.lib;
-    return "<h3>" + lib.textOrPh(it.title) + "</h3>" +
-      '<p class="meta">' + lib.textOrPh(it.org) + "</p>" +
-      '<p class="date">' + lib.textOrPh(it.date) + "</p>" +
-      '<p class="desc">' + lib.textOrPh(it.desc) + "</p>";
+    var list = items.slice().sort(function (a, b) { return monthNo(a.start) - monthNo(b.start); });
+    return '<div class="folders" style="--door:' + lib.esc(field.doorColor) + '">' +
+      '<div class="fo-tabs" role="tablist" aria-label="Roles">' + list.map(tabHTML).join("") + "</div>" +
+      '<div class="fo-sheets">' + list.map(sheetHTML).join("") + "</div>" +
+    "</div>";
   }
 
-  function wire(root, field, items) {
-    var s = span(items);
-    var gantt = root.querySelector(".gantt");
-    var scrub = gantt.querySelector(".gantt-scrub");
-    var read = gantt.querySelector(".gantt-read");
-    var detail = gantt.querySelector(".gantt-detail");
-    var bars = Array.prototype.slice.call(gantt.querySelectorAll(".g-bar"));
+  function wire(root) {
+    var tabs = Array.prototype.slice.call(root.querySelectorAll(".fo-tab"));
+    var sheets = root.querySelectorAll(".fo-sheet");
 
-    // m is counted from the first column of the chart.
-    function show(m) {
-      var no = s.first + m, active = 0;
-      items.forEach(function (it, i) {
-        var on = monthNo(it.start) <= no && no <= monthNo(it.end);
-        bars[i].classList.toggle("on", on);
-        if (on) active++;
+    function open(i) {
+      tabs.forEach(function (tab, j) {
+        tab.setAttribute("aria-selected", String(j === i));
+        tab.tabIndex = j === i ? 0 : -1;
+        sheets[j].classList.toggle("is-open", j === i);
       });
-      var month = monthName(no) + " " + Math.floor(no / 12);
-      var text = month + " · " + active + (active === 1 ? " role" : " roles at once");
-      scrub.value = m;
-      scrub.setAttribute("aria-valuetext", month);
-      gantt.style.setProperty("--at", m);
-      if (read.textContent !== text) read.textContent = text; // rewriting the same text would announce it again
     }
 
-    scrub.addEventListener("input", function () { show(Number(scrub.value)); });
-    gantt.addEventListener("click", function (e) {
-      var bar = e.target.closest(".g-bar");
-      if (!bar) return;
-      bars.forEach(function (b) { b.setAttribute("aria-pressed", b === bar ? "true" : "false"); });
-      detail.innerHTML = detailHTML(items[bars.indexOf(bar)]);
-    });
-    var last = s.count - 1;
-    show(last);
-
-    if (!(PF.animEnabled && PF.animEnabled() && window.ScrollTrigger)) return;
-    window.gsap.matchMedia().add("(min-width: 768px)", function () {
-      var asked = null; // the month the scroll position last asked for; null while there is no scrub
-
-      // The month always comes from where the page is, so a fresh load and a scroll to the same place agree.
-      function follow(st, scrolled) {
-        var distance = st.end - st.start; // clamped below, so this is scroll the page can really travel
-        if (distance < Math.max(last, 1) * SCRUB_STEP) { // too short to scrub: the last month and the slider
-          if (asked !== null) show(last);
-          asked = null;
-          return;
-        }
-        var m = Math.max(0, Math.min(last, Math.floor((st.scroll() - st.start) / distance * s.count)));
-        if (scrolled || m !== asked) show(m); // a mere re-measure leaves a month picked on the slider alone
-        asked = m;
-      }
-
-      follow(window.ScrollTrigger.create({
-        trigger: gantt.querySelector(".g-chart"),
-        // clamp(): on a short page the whole span still fits into the scroll distance that exists
-        start: "clamp(top 75%)", end: "clamp(bottom 40%)",
-        onRefresh: function (self) { follow(self, false); },
-        onUpdate: function (self) { follow(self, true); }
-      }), false);
-      return function () { if (asked !== null) show(last); }; // narrower than 768px: no scrub, last month
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { open(i); });
+      tab.addEventListener("keydown", function (e) {
+        var step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!step || e.altKey || e.ctrlKey || e.metaKey) return; // Alt+Left stays "back"
+        e.preventDefault();
+        var j = (i + step + tabs.length) % tabs.length;
+        tabs[j].focus();
+        open(j);
+      });
     });
   }
 
-  rooms.gantt = { html: html, wire: wire };
+  rooms.folders = { html: html, wire: wire };
 })();

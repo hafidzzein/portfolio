@@ -68,7 +68,7 @@ test("contact links exact", () => {
 test("every field declares how its sections display", () => {
   assertEqual(D().fields.map(f => f.display), [
     { certs: "terminal", roles: "ticker" }, { certs: "grid", roles: "grid" },
-    { certs: "workpapers", roles: "grid" }, { certs: "grid", roles: "gantt" }]);
+    { certs: "workpapers", roles: "grid" }, { certs: "grid", roles: "folders" }]);
 });
 test("SQL lab numbers equal the project README", () => {
   const lab = PF.lib.fieldById(D(), "data").items.find(i => i.kind === "project").lab;

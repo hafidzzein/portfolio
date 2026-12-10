@@ -133,22 +133,24 @@ test("SQL lab escapes data, on load and after switching tabs", () => {
   host.innerHTML = "";
 });
 
-test("gantt takes its months from the roles, across a new year, and escapes data", () => {
+test("folders sort roles by start, draw each year they touch, and escape data", () => {
   window.__xss = 0;
-  const role = (title, start, end) => ({ kind: "role", title: title, org: "O" + EVIL, date: "D" + EVIL, desc: "x" + EVIL,
-    tags: [], link: null, image: null, start: start, end: end });
+  const role = (title, start, end, tab) => ({ kind: "role", title: title, org: "O" + EVIL, date: "D" + EVIL, desc: "x" + EVIL,
+    tags: [], link: null, image: null, start: start, end: end, tab: tab });
   const host = mount("field");
-  const data = roomData({ roles: "gantt" });
-  data.fields[0].items = [role("R1" + EVIL, "2025-11", "2026-01"), role("R2", "2026-02", "2026-02")];
+  const data = roomData({ roles: "folders" });
+  data.fields[0].items = [role("R2", "2026-02", "2026-02", "Short"), role("R1" + EVIL, "2025-11", "2026-01")];
   PF.initFieldPage(data, "finance");
-  assertEqual([...host.querySelectorAll(".g-months span")].map(s => s.textContent), ["Nov", "Dec", "Jan", "Feb"]);
-  assertEqual(host.querySelector(".gantt-read").textContent, "Feb 2026 · 1 role");
-  const scrub = host.querySelector(".gantt-scrub");
-  assertEqual([scrub.min, scrub.max, scrub.value], ["0", "3", "3"]);
-  assertEqual(host.querySelector(".gantt-detail").textContent, "");
-  host.querySelector(".g-bar").click();
-  assert(host.querySelector(".gantt-detail").textContent.includes("R1"), "detail missing the clicked role");
-  assert(!window.__xss && !host.querySelector("img"), "data injected into the chart");
+  const all = (root, s) => [...root.querySelectorAll(s)].map(e => e.textContent);
+  assertEqual(all(host, ".fo-name"), ["R1" + EVIL, "Short"]);
+  assertEqual(all(host, ".fo-tab .fo-date"), ["Nov 2025 – Jan 2026", "Feb 2026"]);
+  const sheets = host.querySelectorAll(".fo-sheet");
+  assertEqual(all(sheets[0], ".fo-year"), ["2025", "2026"]);
+  assertEqual(all(sheets[0], ".fo-month.on"), ["Nov", "Dec", "Jan"]);
+  assertEqual([sheets[0], sheets[1]].map(s => s.querySelector(".fo-stamp").textContent), ["3 months", "1 month"]);
+  host.querySelectorAll(".fo-tab")[1].click();
+  assert(sheets[1].classList.contains("is-open") && !sheets[0].classList.contains("is-open"), "second folder did not open");
+  assert(!window.__xss && !host.querySelector("img"), "data injected into the folders");
 });
 
 test("mergeImported puts new items first and ignores broken ones", () => {

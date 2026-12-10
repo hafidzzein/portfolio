@@ -105,6 +105,6 @@ def test_imported_items_show_on_the_site(copy, _browser):
     page.goto((site_dir / "audit-ai.html").as_uri())
     assert page.locator(".paper").count() == 14
     page.goto((site_dir / "leadership.html").as_uri())
-    assert page.locator(".g-bar").count() == 6
+    assert page.locator(".fo-tab").count() == 6
     assert errors == []
     ctx.close()
