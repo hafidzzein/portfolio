@@ -28,7 +28,7 @@
     el.className = "nav-pill";
     el.setAttribute("aria-hidden", "true");
     nav.insertBefore(el, nav.firstChild);
-    var links = Array.prototype.slice.call(nav.querySelectorAll("a")), hovered = null;
+    var links = Array.prototype.slice.call(nav.querySelectorAll("a:not(.nav-menu-cta)")), hovered = null;
     function place() {
       var a = hovered || nav.querySelector('a[aria-current="page"]');
       links.forEach(function (l) { l.classList.toggle("lit", l === a); });
@@ -52,11 +52,49 @@
     return place;
   }
 
+  var ICONS = {
+    finance: "M3 17l6-6 4 4 8-8M15 7h6v6",
+    data: "M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3",
+    "audit-ai": "M9 11l3 3 8-8M20 12v6a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9",
+    leadership: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.2a4 4 0 0 1 0 7.6M21 21v-2a4 4 0 0 0-3-3.8"
+  };
+  function icon(id) {
+    return '<svg class="nav-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + ICONS[id] + '"/></svg>';
+  }
+
+  /* Phone menu: a panel under the capsule over a blurred page. Closes on a link, a tap outside or Escape. */
+  function phoneMenu(toggle, panel) {
+    var scrim = document.createElement("div");
+    scrim.className = "nav-scrim";
+    scrim.setAttribute("aria-hidden", "true");
+    document.body.appendChild(scrim);
+    function set(open) {
+      panel.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+      document.documentElement.classList.toggle("menu-open", open);
+      if (PF.lenis) { if (open) PF.lenis.stop(); else PF.lenis.start(); }
+    }
+    function isOpen() { return panel.classList.contains("open"); }
+    toggle.addEventListener("click", function () { set(!isOpen()); });
+    panel.addEventListener("click", function (e) { if (e.target.closest("a")) set(false); });
+    scrim.addEventListener("click", function () { set(false); });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && isOpen()) { set(false); toggle.focus(); }
+    });
+    window.addEventListener("pageshow", function () { if (isOpen()) set(false); });
+    var phone = window.matchMedia && window.matchMedia("(max-width: 767px)");
+    if (phone) {
+      var onChange = function () { if (!phone.matches && isOpen()) set(false); };
+      if (phone.addEventListener) phone.addEventListener("change", onChange);
+      else phone.addListener(onChange);
+    }
+  }
+
   PF.initNav = function (data, activeId) {
     var host = document.getElementById("nav");
     if (!host) return;
     var links = [{ id: "home", label: "Home", href: "index.html" }]
-      .concat(data.fields.map(function (f) { return { id: f.id, label: f.label, href: f.page }; }))
+      .concat(data.fields.map(function (f) { return { id: f.id, label: f.label, href: f.page, room: f.doorColor }; }))
       .concat([
         { id: "story", label: "My story", href: "index.html#story" },
         { id: "gallery", label: "Gallery", href: "index.html#gallery" },
@@ -69,14 +107,17 @@
       '<div class="container nav-inner">' +
         '<a class="nav-logo" href="index.html"><img class="nav-mark" src="assets/img/logo.svg" alt="" width="22" height="22">' + PF.lib.esc(data.person.shortName) + "</a>" +
         '<nav class="nav-links" id="nav-links" aria-label="Main">' +
-          links.map(function (l) {
-            return '<a href="' + PF.lib.esc(l.href) + '"' + (l.id === current ? ' aria-current="page"' : "") + ">" +
-              PF.lib.esc(l.label) + "</a>";
+          '<span class="nav-group" aria-hidden="true">Rooms</span>' +
+          links.map(function (l, i) {
+            return '<a href="' + PF.lib.esc(l.href) + '"' + (l.id === current ? ' aria-current="page"' : "") +
+              (l.room ? ' class="nav-room" style="--room:' + PF.lib.esc(l.room) + ";--i:" + i + '"' : ' style="--i:' + i + '"') + ">" +
+              (l.room && ICONS[l.id] ? icon(l.id) : "") + PF.lib.esc(l.label) + "</a>";
           }).join("") +
+          (linkedin ? '<a class="nav-menu-cta" style="--i:' + links.length + '" href="' + PF.lib.esc(linkedin) + '" target="_blank" rel="noopener">Say hi <span aria-hidden="true">↗</span></a>' : "") +
         "</nav>" +
         '<span class="nav-clock" aria-label="Local time in Semarang"></span>' +
         (linkedin ? '<a class="nav-cta" href="' + PF.lib.esc(linkedin) + '" target="_blank" rel="noopener">Say hi <span aria-hidden="true">↗</span></a>' : "") +
-        '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>' +
+        '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-links"><span class="burger" aria-hidden="true"><i></i><i></i></span><span class="visually-hidden">Menu</span></button>' +
       "</div>";
 
     var main = document.querySelector("main");
@@ -110,15 +151,8 @@
         '</span><span class="footer-links">' + social + "</span></div>";
     }
 
-    var toggle = host.querySelector(".nav-toggle");
     var nav = host.querySelector(".nav-links");
-    toggle.addEventListener("click", function () {
-      var open = nav.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    nav.addEventListener("click", function (e) {
-      if (e.target.tagName === "A") { nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false"); }
-    });
+    phoneMenu(host.querySelector(".nav-toggle"), nav);
 
     pill(nav);
     if (!activeId && document.getElementById("story")) spy(nav);

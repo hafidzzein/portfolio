@@ -4,7 +4,7 @@ import re
 
 def test_nav_links_and_clock(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#nav a").count() == 10  # logo + 8 links + Say hi
+    assert page.locator("#nav a").count() == 11  # logo + 8 links + Say hi, plus the phone menu's Say hi
     assert page.locator(".nav-cta").get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator(".nav-logo").get_attribute("href") == "index.html"
     assert page.locator(".nav-links a", has_text="Finance").get_attribute("href") == "finance.html"
@@ -100,3 +100,58 @@ def test_nav_pill_on_a_room_page_and_hidden_in_the_phone_menu(page, mobile_page,
     mobile_page.goto(site("index.html"))
     mobile_page.locator(".nav-toggle").tap()
     assert not mobile_page.locator(".nav-pill").is_visible()
+
+
+OPEN = "document.querySelector('.nav-links').classList.contains('open')"
+
+
+def menu(p, site, name="index.html"):
+    p.goto(site(name))
+    p.wait_for_timeout(900)
+    p.locator(".nav-toggle").tap()
+    p.wait_for_timeout(700)
+
+
+def test_phone_menu_shows_rooms_as_four_coloured_tiles(mobile_page, site):
+    p = mobile_page
+    menu(p, site, "finance.html")
+    tiles = p.locator(".nav-links a.nav-room")
+    assert tiles.count() == 4
+    boxes = [tiles.nth(i).bounding_box() for i in range(4)]
+    assert abs(boxes[0]["y"] - boxes[1]["y"]) < 1 and boxes[2]["y"] > boxes[0]["y"] + 40, boxes  # two by two
+    colours = tiles.evaluate_all("els => els.map(e => getComputedStyle(e).backgroundColor)")
+    assert len(set(colours)) == 4, colours
+    assert p.locator(".nav-links a[aria-current='page']").inner_text().strip() == "Finance"
+    cta = p.locator(".nav-menu-cta")
+    assert cta.is_visible() and "linkedin.com" in cta.get_attribute("href")
+    assert p.locator(".nav-toggle").inner_text().strip() in ("Menu", "")  # the name stays for screen readers
+    assert p.get_by_role("button", name="Menu").count() == 1
+    assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert p.console_errors == []
+
+
+def test_phone_menu_closes_on_outside_tap_and_escape(mobile_page, site):
+    p = mobile_page
+    menu(p, site)
+    assert p.evaluate(OPEN) and p.evaluate("getComputedStyle(document.documentElement).overflow") == "hidden"
+    p.touchscreen.tap(195, 800)  # the blurred page below the panel
+    assert not p.evaluate(OPEN) and p.url.endswith("index.html")
+    assert p.evaluate("getComputedStyle(document.documentElement).overflow") != "hidden"
+    p.locator(".nav-toggle").tap()
+    p.keyboard.press("Escape")
+    assert not p.evaluate(OPEN)
+    assert p.locator(".nav-toggle").get_attribute("aria-expanded") == "false"
+
+
+def test_phone_menu_link_closes_and_goes_there(mobile_page, site):
+    p = mobile_page
+    menu(p, site)
+    p.locator('.nav-links a[href="index.html#gallery"]').tap()
+    assert not p.evaluate(OPEN)
+    p.wait_for_function("(() => { const t = document.getElementById('gallery').getBoundingClientRect().top; return t > -20 && t < 120; })()", timeout=5000)
+
+
+def test_phone_menu_extras_stay_off_the_desktop(page, site):
+    page.goto(site("index.html"))
+    for sel in (".nav-group", ".nav-menu-cta", ".nav-scrim", ".nav-ico"):
+        assert not page.locator(sel).first.is_visible(), sel
