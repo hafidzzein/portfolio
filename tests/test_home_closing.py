@@ -41,6 +41,35 @@ def test_stars_still_under_reduced_motion(reduced_page, site):
     assert reduced_page.evaluate("getComputedStyle(document.querySelector('#story .rain i')).animationName") == "none"
 
 
+SKY = "document.querySelector('#contact canvas.stars')"
+
+
+def test_contact_has_a_full_starfield_that_twinkles(page, site):
+    ready(page, site)
+    page.evaluate(SKY + ".scrollIntoView()")
+    page.wait_for_timeout(900)
+    assert page.locator("#contact canvas.stars").get_attribute("aria-hidden") == "true"
+    assert int(page.evaluate(SKY + ".dataset.stars")) >= 250
+    a = page.evaluate(SKY + ".toDataURL()")
+    page.wait_for_timeout(500)
+    assert page.evaluate(SKY + ".toDataURL()") != a
+
+
+def test_starfield_holds_still_under_reduced_motion(reduced_page, site):
+    ready(reduced_page, site)
+    reduced_page.evaluate(SKY + ".scrollIntoView()")
+    reduced_page.wait_for_timeout(500)
+    a = reduced_page.evaluate(SKY + ".toDataURL()")
+    reduced_page.wait_for_timeout(400)
+    assert reduced_page.evaluate(SKY + ".toDataURL()") == a
+    assert int(reduced_page.evaluate(SKY + ".dataset.stars")) >= 250
+
+
+def test_hero_field_is_dense_and_many_characters_glint(page, site):
+    ready(page, site, 2500)
+    assert page.locator("#hero .hero-glyphs span").count() >= 300
+    assert page.locator("#hero .hero-glyphs span.lit").count() >= 8
+
 def test_dragging_the_stub_tears_it_and_opens_the_form(page, site):
     ready(page, site)
     to_pass(page)

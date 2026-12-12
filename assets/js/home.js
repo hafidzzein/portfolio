@@ -101,30 +101,48 @@
     setTimeout(step, HOLD);
   }
 
-  /* A sparse, dim scatter of monospace characters behind the hero copy. At rest they barely show;
-     with motion allowed, one glints gold every second or so. Deliberately kept thin, never a dense grid. */
+  /* A field of monospace characters behind the hero copy. At rest they barely show; with motion allowed,
+     a few catch the light several times a second, so about twenty glint at once. The timer stops while
+     the hero is off screen. */
+  var CELL_W = 30, CELL_H = 26, FILL = 0.7; // one character per cell, most cells taken
+  var BLINK_EVERY = 130, BLINK_COUNT = 3, LIT_FOR = 900; // ms, characters per tick, ms
   function heroGlyphs(el, anim) {
     if (!el) return;
-    var chars = "01ABXZ+-=#".split("");
-    var cols = 16, rows = 7, cells = [];
+    var chars = "01ABXZ+-=#$%<>/:".split("");
+    var any = function (list) { return list[Math.floor(Math.random() * list.length)]; };
+    var cols = Math.ceil((el.clientWidth || window.innerWidth) / CELL_W);
+    var rows = Math.ceil((el.clientHeight || window.innerHeight) / CELL_H);
+    var cells = [], frag = document.createDocumentFragment();
     for (var r = 0; r < rows; r++) {
       for (var c = 0; c < cols; c++) {
-        if (Math.random() > 0.3) continue;
+        if (Math.random() > FILL) continue;
         var span = document.createElement("span");
-        span.textContent = chars[Math.floor(Math.random() * chars.length)];
-        span.style.left = (c * (100 / cols) + Math.random() * 2) + "%";
-        span.style.top = (r * (100 / rows) + Math.random() * 2) + "%";
-        el.appendChild(span);
+        span.textContent = any(chars);
+        span.style.left = (c * (100 / cols)) + "%";
+        span.style.top = (r * (100 / rows)) + "%";
+        frag.appendChild(span);
         cells.push(span);
       }
     }
+    el.appendChild(frag);
     if (!anim || !cells.length) return;
+
+    function blink() {
+      var cell = any(cells);
+      if (cell.classList.contains("lit")) return;
+      cell.textContent = any(chars);
+      cell.classList.add("lit");
+      if (Math.random() < 0.3) cell.classList.add("white");
+      setTimeout(function () { cell.classList.remove("lit", "white"); }, LIT_FOR);
+    }
+    var seen = true;
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) { seen = entries[0].isIntersecting; }).observe(el.parentNode);
+    }
     setInterval(function () {
-      if (document.hidden) return;
-      var pick = cells[Math.floor(Math.random() * cells.length)];
-      pick.classList.add("lit");
-      setTimeout(function () { pick.classList.remove("lit"); }, 1400);
-    }, 700);
+      if (document.hidden || !seen) return;
+      for (var i = 0; i < BLINK_COUNT; i++) blink();
+    }, BLINK_EVERY);
   }
 
   var FLIP_EVERY = 5000; // ms between automatic turns
@@ -694,7 +712,7 @@
 
     host.innerHTML =
       '<div class="marquee punch" aria-hidden="true"><div class="marquee-track">' + phrase + phrase + "</div></div>" +
-      '<div class="closing"><span class="stars" aria-hidden="true"></span>' +
+      '<div class="closing"><canvas class="stars" aria-hidden="true"></canvas>' +
         '<div class="container closing-inner">' +
           '<p class="sec-label"><span>09</span> / Contact</p>' +
           '<h2 class="display">Let\'s build something <span class="punch">together</span>.</h2>' +

@@ -27,6 +27,102 @@
 
   PF.addRain = addRain;
 
+  /* ---------- The starfield behind Contact ---------- */
+  /* Hundreds of stars, mostly dust with a few soft halos, thicker towards the middle. The whole field turns
+     slowly and every star blinks to its own rhythm. Drawn on one canvas; it only runs while on screen. */
+  var PX_PER_STAR = 2900; // about 320 stars on a laptop screen
+  var SPIN = 0.011;       // radians a second
+  function starfield(canvas, anim) {
+    var ctx = canvas.getContext && canvas.getContext("2d");
+    if (!ctx) return;
+    var w = 0, h = 0, stars = [], sprites = [], raf = 0, last = 0, seen = false;
+    // Fixed pseudo-random spread: the same sky on every visit.
+    var r = function (i, k) { var x = Math.sin((i + 1) * k) * 10000; return x - Math.floor(x); };
+
+    /* One glow picture per colour (white, then gold), in the theme's own tokens. */
+    function paint() {
+      var css = getComputedStyle(canvas), light = document.documentElement.dataset.theme === "light";
+      var gold = css.getPropertyValue(light ? "--gold" : "--gold-2").trim();
+      sprites = [light ? gold : css.getPropertyValue("--text").trim(), gold].map(function (color) {
+        var s = document.createElement("canvas"), c, g;
+        s.width = s.height = 64;
+        c = s.getContext("2d");
+        g = c.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, color);
+        g.addColorStop(0.16, color);
+        g.addColorStop(0.3, color + "4d");
+        g.addColorStop(1, color + "00");
+        c.fillStyle = g;
+        c.fillRect(0, 0, 64, 64);
+        return s;
+      });
+    }
+
+    /* Stars live on a disc that covers the corners, so turning it never leaves a gap. */
+    function seed() {
+      var reach = Math.sqrt(w * w + h * h) / 2, n = Math.round(Math.PI * reach * reach / PX_PER_STAR);
+      stars = [];
+      for (var i = 0; i < n; i++) {
+        var u = r(i, 78.2), kind = r(i, 5.3);
+        var size = kind > 0.93 ? 2.2 + r(i, 9.1) * 1.3 : kind > 0.7 ? 1.3 + r(i, 9.1) * 0.8 : 0.5 + r(i, 9.1) * 0.7;
+        stars.push({
+          d: reach * (i % 3 === 0 ? u * 0.55 : Math.sqrt(u)), // every third one gathers near the middle
+          a: r(i, 43.7) * Math.PI * 2,
+          s: size, glow: size * (kind > 0.93 ? 11 : 7),
+          o: 0.45 + r(i, 93.9) * 0.55,
+          v: 0.6 + r(i, 27.1) * 0.8,                          // near and far stars turn at different speeds
+          f: 1.2 + r(i, 12.9) * 3, p: r(i, 37.7) * Math.PI * 2,
+          c: r(i, 61.3) > 0.8 ? 1 : 0
+        });
+      }
+    }
+
+    function draw(t) {
+      var shown = 0;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < stars.length; i++) {
+        var st = stars[i], a = st.a + t * SPIN * st.v;
+        var x = w / 2 + st.d * Math.cos(a), y = h / 2 + st.d * Math.sin(a);
+        if (x < -20 || y < -20 || x > w + 20 || y > h + 20) continue;
+        ctx.globalAlpha = st.o * (anim ? 0.2 + 0.8 * (0.5 + 0.5 * Math.sin(t * st.f + st.p)) : 0.85);
+        ctx.drawImage(sprites[st.c], x - st.glow / 2, y - st.glow / 2, st.glow, st.glow);
+        shown++;
+      }
+      ctx.globalAlpha = 1;
+      canvas.dataset.stars = shown;
+    }
+
+    function size() {
+      var ratio = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas.clientWidth; h = canvas.clientHeight;
+      if (!w || !h) return;
+      canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      seed();
+      draw(last / 1000);
+    }
+
+    function frame(now) {
+      raf = seen ? window.requestAnimationFrame(frame) : 0;
+      if (now - last < 32) return; // about 30 frames a second is plenty for a slow sky
+      last = now;
+      draw(now / 1000);
+    }
+
+    paint();
+    size();
+    if (window.ResizeObserver) new ResizeObserver(function () {
+      if (canvas.clientWidth !== w || canvas.clientHeight !== h) size();
+    }).observe(canvas);
+    new MutationObserver(function () { paint(); draw(last / 1000); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    if (!anim || !window.IntersectionObserver) return;
+    new IntersectionObserver(function (entries) {
+      seen = entries[0].isIntersecting;
+      if (seen && !raf) raf = window.requestAnimationFrame(frame);
+    }).observe(canvas);
+  }
+
   /* ---------- Collaboration note ---------- */
   function copy(text, area) {
     var manual = function () {
@@ -149,6 +245,8 @@
 
     var host = document.getElementById("contact");
     if (!host) return;
+    var sky = host.querySelector(".stars");
+    if (sky) starfield(sky, animated());
     var ticket = host.querySelector(".ticket"), stub = host.querySelector(".pass-stub");
     if (!ticket || !stub) return;
     var wrap = stub.parentNode; // the piece that moves; the button inside it is what you grab

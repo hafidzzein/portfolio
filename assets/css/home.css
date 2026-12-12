@@ -4,13 +4,16 @@
 /* ================= Hero ================= */
 #hero { min-height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding: 48px 0 32px; position: relative; overflow: clip; }
 #hero > .container { position: relative; z-index: 1; }
-.hero-glyphs { /* a sparse, dim scatter of characters behind the hero; a few glint gold now and then */
+.hero-glyphs { /* a dim field of characters behind the hero; many glint gold or white at once */
   position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; overflow: clip;
   font: 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em;
+  -webkit-mask-image: radial-gradient(ellipse 36% 48% at 22% 52%, rgba(0,0,0,.35) 60%, #000);
+  mask-image: radial-gradient(ellipse 36% 48% at 22% 52%, rgba(0,0,0,.35) 60%, #000);
 }
-.hero-glyphs span { position: absolute; color: color-mix(in srgb, var(--gold) 20%, transparent); transition: color 1.4s ease, text-shadow 1.4s ease; }
-[data-theme="light"] .hero-glyphs span:not(.lit) { color: color-mix(in srgb, var(--gold) 48%, transparent); }
-.hero-glyphs span.lit { color: var(--gold-2); text-shadow: 0 0 6px color-mix(in srgb, var(--gold-2) 55%, transparent); }
+.hero-glyphs span { position: absolute; color: color-mix(in srgb, var(--gold) 18%, transparent); transition: color .6s ease, text-shadow .6s ease; }
+[data-theme="light"] .hero-glyphs span:not(.lit) { color: color-mix(in srgb, var(--gold) 30%, transparent); }
+.hero-glyphs span.lit { color: var(--gold-2); text-shadow: 0 0 7px color-mix(in srgb, var(--gold-2) 70%, transparent); transition-duration: .18s; }
+.hero-glyphs span.lit.white { color: var(--text); text-shadow: 0 0 7px color-mix(in srgb, var(--text) 60%, transparent); }
 .hero-copy, .hang-drift { will-change: transform; }
 .hero-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(24px, 5vw, 72px); align-items: center; }
 #hero h1 { font-size: clamp(42px, 6vw, 88px); font-weight: 900; letter-spacing: -0.035em; line-height: 1; margin-bottom: 18px; }
@@ -306,25 +309,14 @@ span.hero-photo { min-height: 320px; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 
 .closing { position: relative; padding: clamp(80px, 12vw, 160px) 0 clamp(60px, 8vw, 110px); text-align: center; }
-.stars, .stars::after { position: absolute; inset: 0; pointer-events: none; }
-.stars {
-  --star: color-mix(in srgb, var(--text) 55%, transparent);
-  background-image:
-    radial-gradient(1.5px 1.5px at 20px 30px, var(--star), transparent 100%),
-    radial-gradient(1px 1px at 120px 150px, var(--star), transparent 100%),
-    radial-gradient(1.5px 1.5px at 210px 70px, var(--gold-2), transparent 100%);
-  background-size: 260px 230px, 190px 210px, 330px 290px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent);
-  mask-image: radial-gradient(ellipse 75% 70% at 50% 50%, #000 30%, transparent);
+/* The starfield behind Contact (closing.js draws it). The page keeps its own colour; a faint haze sits
+   where the stars gather. */
+.stars { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; color: var(--text);
+  -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 88%, transparent); }
+[data-theme="dark"] .closing::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 55% 38% at 50% 55%, color-mix(in srgb, var(--text) 8%, transparent), transparent 100%);
 }
-[data-theme="light"] .stars { --star: color-mix(in srgb, var(--gold) 85%, transparent); }
-.stars::after {
-  content: "";
-  background-image: radial-gradient(1px 1px at 60px 90px, var(--star), transparent 100%), radial-gradient(2px 2px at 150px 20px, var(--star), transparent 100%);
-  background-size: 170px 190px, 410px 350px;
-}
-.anim .stars::after { animation: twinkle 4.5s ease-in-out infinite alternate; }
-@keyframes twinkle { from { opacity: .2; } to { opacity: 1; } }
 
 .closing-inner { position: relative; display: flex; flex-direction: column; align-items: center; }
 #contact h2 { font-size: clamp(38px, 6vw, 76px); max-width: 13em; margin-bottom: 18px; }
