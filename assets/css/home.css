@@ -1,7 +1,5 @@
 /* ================= Shared bits ================= */
 .eyebrow { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gold); display: flex; align-items: center; gap: 8px; }
-.dot { width: 7px; height: 7px; border-radius: 50%; background: #3fbf7f; box-shadow: 0 0 10px #3fbf7f; display: inline-block; }
-.section-title { font-size: clamp(32px, 4.6vw, 56px); font-weight: 700; }
 
 /* ================= Hero ================= */
 #hero { min-height: calc(100vh - var(--nav-h)); display: flex; flex-direction: column; justify-content: center; padding: 48px 0 32px; position: relative; overflow: clip; }
@@ -70,8 +68,6 @@ html:not(.anim) .role-card::after { display: none; }
 .flip { perspective: 1200px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; border-radius: 22px; }
 .flip-inner { position: relative; transform-style: preserve-3d; }
 .anim .flip-inner { will-change: transform; transition: transform .9s cubic-bezier(.4, .1, .2, 1); }
-.anim .flip.dragging .flip-inner { transition: none; }
-.flip.dragging { cursor: grabbing; }
 .flip img { -webkit-user-drag: none; }
 .photo-card, .card-back { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .card-back {
@@ -265,7 +261,6 @@ span.hero-photo { min-height: 320px; }
 #story { padding: clamp(80px, 11vw, 150px) 0; }
 .story-grid { display: grid; grid-template-columns: .9fr 1.1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
 .story-side { position: sticky; top: calc(var(--nav-h) + 40px); }
-.story-side .section-title { margin-top: 14px; }
 .story-year {
   display: none; font-family: var(--font-head); font-weight: 800; line-height: 1;
   font-size: clamp(88px, 11vw, 160px); letter-spacing: -0.04em; margin-top: 28px;

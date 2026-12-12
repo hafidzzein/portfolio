@@ -2,15 +2,10 @@
 :root {
   --font-head: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --radius: 14px;
   --nav-h: 64px;
   --ink-panel: #13110d; /* the warm black behind passes, rooms and pictures, in both themes */
   --ease: cubic-bezier(.2, .7, .2, 1);
-  --c-finance: #3e5b87;
-  --c-data: #654f7f;
-  --c-audit: #316847;
-  --c-ai: #0f6f7a;
-  --c-leadership: #804b33;
+  --c-data: #654f7f; /* SQL Lab; each room's door colour lives in data.js */
 }
 [data-theme="dark"] {
   --bg: #0f0e0b;

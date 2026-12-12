@@ -12,8 +12,10 @@ Certifications.csv
 Positions.csv
 
 # Video promo (berkas besar, tidak ikut website)
-promo-video/
-promo-video-v2/
+promo-video*/
+
+# Music and other audio is someone else's work: never publish
+*.mp3
 
 # Personal LinkedIn data export, never publish
 Complete_LinkedInData*/

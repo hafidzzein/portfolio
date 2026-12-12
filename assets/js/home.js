@@ -698,7 +698,7 @@
         '<div class="container closing-inner">' +
           '<p class="sec-label"><span>09</span> / Contact</p>' +
           '<h2 class="display">Let\'s build something <span class="punch">together</span>.</h2>' +
-          '<p class="contact-lead">Finance, data or audit work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
+          '<p class="contact-lead">Finance, data, audit or AI work, internships, or just a question about something here: reach me on LinkedIn.</p>' +
           '<p class="tear-hint">Drag or click the stub to write a collab note</p>' +
           '<div class="ticket">' +
           '<div class="piece-card"><a class="pass-card" data-contact="pass" href="' + lib.esc(links.linkedin) + '"' + out + ' aria-label="Connect with ' + lib.esc(p.shortName) + ' on LinkedIn">' +
