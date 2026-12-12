@@ -37,7 +37,7 @@ HTML = """<!DOCTYPE html><meta charset="utf-8">
   <h1>Hi, I'm Zein.</h1>
   <p>Accounting student at<br>Universitas Diponegoro.<br>Aspiring financial and business analyst.</p>
 </div>
-<div class="rooms"><span>Finance</span><span>Data</span><span>Audit &amp; AI</span><span>Leadership</span></div>
+<div class="rooms"><span>Finance</span><span>Data</span><span>Audit</span><span>AI</span><span>Leadership</span></div>
 <div class="card"><img src="profile.jpg" alt=""></div>
 <div class="strap"></div>
 """

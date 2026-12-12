@@ -333,7 +333,75 @@
   rooms.ticker = { html: function () { return ""; } };
 })();
 
-/* PF.rooms.workpapers — Audit & AI: every certificate is a numbered workpaper, stamped as it scrolls into
+/* PF.rooms.chat — AI: every certificate is one turn of a conversation. The question names the course and
+   the reply, typed out as it scrolls into view, says what it covered. Without animation every reply is
+   simply there. A reply opens the shared detail dialog, where the Verify link is. */
+(function () {
+  var PF = (window.PF = window.PF || {});
+  var rooms = (PF.rooms = PF.rooms || {});
+  var TYPE_MS = 14, TYPE_MAX = 900, THINK_MS = 380;
+
+  function animated() { return !!(PF.animEnabled && PF.animEnabled()); }
+
+  function turnHTML(it, pending) {
+    var lib = PF.lib;
+    return '<li class="chat-turn">' +
+      '<p class="chat-ask"><span class="chat-who">You</span>What did <i>' + lib.textOrPh(it.title) + "</i> cover?</p>" +
+      '<button type="button" class="chat-reply' + (pending ? " is-pending" : "") + '" data-item aria-label="' +
+        lib.esc(it.title + ": " + it.desc + ". Open certificate") + '">' +
+        '<span class="chat-who">Zein · ' + lib.textOrPh(it.org) + " · " + lib.textOrPh(it.date) + "</span>" +
+        '<span class="chat-dots" aria-hidden="true"><i></i><i></i><i></i></span>' +
+        '<span class="chat-text">' + lib.textOrPh(it.desc) + "</span>" +
+        (it.tags && it.tags.length ? '<span class="chat-tags">' + it.tags.map(function (t) {
+          return "<span>" + lib.esc(t) + "</span>";
+        }).join("") + "</span>" : "") +
+        '<span class="chat-open">' + (it.link ? "Open and verify" : "Open") + ' <span aria-hidden="true">→</span></span>' +
+      "</button>" +
+    "</li>";
+  }
+
+  // The bubble keeps its final height, then the text types into it, so nothing under it moves.
+  function answer(reply) {
+    var text = reply.querySelector(".chat-text"), full = text.textContent;
+    reply.style.minHeight = reply.offsetHeight + "px";
+    setTimeout(function () {
+      reply.classList.remove("is-pending");
+      text.textContent = "";
+      var duration = Math.min(TYPE_MAX, full.length * TYPE_MS), start = null;
+      requestAnimationFrame(function type(now) {
+        if (start === null) start = now;
+        var done = Math.min(1, (now - start) / duration);
+        text.textContent = full.slice(0, Math.ceil(done * full.length));
+        if (done < 1) { requestAnimationFrame(type); return; }
+        reply.style.minHeight = "";
+      });
+    }, THINK_MS);
+  }
+
+  rooms.chat = {
+    html: function (field, items) {
+      var lib = PF.lib, pending = animated();
+      return '<div class="chat" style="--door:' + lib.esc(field.doorColor) + '">' +
+        '<p class="chat-top"><span>Session · ' + lib.esc(field.label) + "</span>" +
+          "<span>" + items.length + " " + (items.length === 1 ? "reply" : "replies") + "</span></p>" +
+        '<ol class="chat-log">' + items.map(function (it) { return turnHTML(it, pending); }).join("") + "</ol>" +
+      "</div>";
+    },
+
+    wire: function (root, field, items) {
+      root.querySelectorAll(".chat-reply").forEach(function (reply, i) {
+        reply.addEventListener("click", function () { rooms.openDetail(items[i], reply); });
+        if (!animated() || !window.ScrollTrigger) { reply.classList.remove("is-pending"); return; }
+        window.ScrollTrigger.create({
+          trigger: reply, start: "top 88%", once: true,
+          onEnter: function () { answer(reply); }
+        });
+      });
+    }
+  };
+})();
+
+/* PF.rooms.workpapers — Audit: every certificate is a numbered workpaper, stamped as it scrolls into
    view. Without animation the papers are drawn already stamped and the counter starts full. */
 (function () {
   var PF = (window.PF = window.PF || {});

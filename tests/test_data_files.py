@@ -1,7 +1,7 @@
 """File-level checks on the site."""
 from conftest import ROOT
 
-FIELD_PAGES = ["finance.html", "data.html", "audit-ai.html", "leadership.html"]
+FIELD_PAGES = ["finance.html", "data.html", "audit.html", "ai.html", "leadership.html"]
 
 
 def test_readme_lists_all_placeholders(page, site):

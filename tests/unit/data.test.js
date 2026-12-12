@@ -1,11 +1,11 @@
 const D = () => window.PORTFOLIO;
 
 test("fields: ids in order, pages match ids", () => {
-  assertEqual(D().fields.map(f => f.id), ["finance", "data", "audit-ai", "leadership"]);
+  assertEqual(D().fields.map(f => f.id), ["finance", "data", "audit", "ai", "leadership"]);
   D().fields.forEach(f => assertEqual(f.page, f.id + ".html", f.id));
 });
 test("fields: door colors", () => {
-  assertEqual(D().fields.map(f => f.doorColor), ["#3e5b87", "#654f7f", "#316847", "#804b33"]);
+  assertEqual(D().fields.map(f => f.doorColor), ["#3e5b87", "#654f7f", "#316847", "#0f6f7a", "#804b33"]);
 });
 test("roles", () => {
   assertEqual(D().person.roles, ["Financial Analyst", "Business Analyst", "Data Analyst", "Auditor"]);
@@ -68,7 +68,8 @@ test("contact links exact", () => {
 test("every field declares how its sections display", () => {
   assertEqual(D().fields.map(f => f.display), [
     { certs: "terminal", roles: "ticker" }, { certs: "grid", roles: "grid" },
-    { certs: "workpapers", roles: "grid" }, { certs: "grid", roles: "folders" }]);
+    { certs: "workpapers", roles: "grid" }, { certs: "chat", roles: "grid" },
+    { certs: "grid", roles: "folders" }]);
 });
 test("SQL lab numbers equal the project README", () => {
   const lab = PF.lib.fieldById(D(), "data").items.find(i => i.kind === "project").lab;

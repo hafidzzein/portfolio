@@ -3,7 +3,7 @@
   var PF = (window.PF = window.PF || {});
   var STARS = 34;
   var TEAR = 80; // px of drag that tears the stub off
-  var TOPICS = ["Internship", "Finance or data work", "Audit & AI", "Event collaboration", "Just saying hi"];
+  var TOPICS = ["Internship", "Finance or data work", "Audit or AI", "Event collaboration", "Just saying hi"];
 
   var animated = function () { return !!(PF.animEnabled && PF.animEnabled()); };
 

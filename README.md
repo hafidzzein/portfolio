@@ -1,6 +1,6 @@
 # Portfolio · Ahmad Hafidz Zein
 
-Website portfolio pribadi bertema **Midnight Gold**. Isinya 4 "ruangan" (Finance, Data, Audit & AI, Leadership) dalam kolom yang melebar, kartu sertifikat terbaru (ringkas, dua kolom zig-zag juga di HP), pita dan kartu tools (daftarnya di `tools` pada `data.js`), tiket penutup yang bisa disobek untuk menulis pesan kolaborasi lewat LinkedIn, saklar matahari-bulan di header buat ganti tema gelap/terang dengan warna baru yang melebar dari saklar, dan timeline "How I got here".
+Website portfolio pribadi bertema **Midnight Gold**. Isinya 5 "ruangan" (Finance, Data, Audit, AI, Leadership) dalam kolom yang melebar, masing-masing dengan hero bertema sendiri, kartu sertifikat terbaru (ringkas, dua kolom zig-zag juga di HP), pita dan kartu tools (daftarnya di `tools` pada `data.js`), tiket penutup yang bisa disobek untuk menulis pesan kolaborasi lewat LinkedIn, saklar matahari-bulan di header buat ganti tema gelap/terang dengan warna baru yang melebar dari saklar, dan timeline "How I got here".
 
 Dibuat pakai HTML, CSS, dan JavaScript biasa, plus [GSAP](https://gsap.com) untuk animasi dan [Lenis](https://lenis.darkroom.engineering) untuk scroll halus di desktop. Tidak perlu install apa pun untuk menjalankannya.
 
@@ -35,7 +35,7 @@ Tombol **Download CV** baru muncul setelah `person.cv` diisi, misalnya `cv: "ass
 |---|---|
 | `person.cv` | File CV (PDF) |
 
-Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit & AI, `3` = Leadership. `items[N]` adalah urutan item di bidang itu.
+Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit, `3` = AI, `4` = Leadership. `items[N]` adalah urutan item di bidang itu.
 
 **Mau menambah sertifikat atau pengalaman?** Salin satu baris `cert(...)` atau `role(...)` di bidang yang sesuai, lalu ubah isinya. Untuk menambah peristiwa di timeline, salin satu baris di bagian `timeline`.
 
@@ -52,8 +52,11 @@ Angka dalam `fields[N]` dihitung dari 0: `0` = Finance, `1` = Data, `2` = Audit 
 | `"grid"` | `certs` atau `roles` | Kartu biasa |
 | `"terminal"` | `certs` | Papan terminal, satu tombol per sertifikat (Finance) |
 | `"ticker"` | `roles` | Pengalaman jadi teks berjalan di dalam terminal; hanya bersama `certs: "terminal"` |
-| `"workpapers"` | `certs` | Kertas kerja bernomor yang bisa diklik; distempel **VERIFIED** kalau ada link verifikasi, **ON FILE** kalau tidak (Audit & AI) |
+| `"workpapers"` | `certs` | Kertas kerja bernomor yang bisa diklik; distempel **VERIFIED** kalau ada link verifikasi, **ON FILE** kalau tidak (Audit) |
+| `"chat"` | `certs` | Percakapan: tiap sertifikat jadi pertanyaan dan jawaban yang diketik saat di-scroll; jawaban bisa diklik untuk membuka detail dan link verifikasi (AI) |
 | `"folders"` | `roles` | Map arsip dengan kalender per bulan (Leadership) |
+
+Hero tiap ruangan (warna latar, gambar di kanan, strip di bawah) diatur di `field.js` (`motifHTML`, `stripHTML`) dan `field.css` (`.field-hero[data-room="..."]`), berdasarkan `id` bidang. Gambar Data dan strip Leadership dihitung dari isi `data.js`, jadi ikut berubah sendiri. Bidang dengan `id` baru tetap tampil dengan warna pintunya, hanya tanpa gambar dan strip.
 
 Proyek SQL di bidang Data punya `lab`: daftar pertanyaan untuk **SQL Lab** di dalam kartu proyek. Tiap entri berisi `question` (tab), `sql`, `title`, `note`, `scale` (`"0-100"` atau `"-1..1"`), `rows` (`[label, keterangan, nilai]`), dan `takeaway`. Query dan angkanya harus sama dengan README repo proyek. Proyek tanpa `lab` menampilkan gambar dari isian `image` di bingkai monitor.
 
@@ -101,7 +104,7 @@ Kalau kamu mengubah file apa pun di `assets/js/` atau `assets/css/` (termasuk `d
 python tools/bump_version.py
 ```
 
-Skrip ini menempelkan penanda versi (`?v=...`) ke semua link CSS/JS di kelima halaman. GitHub Pages membuat browser menyimpan file selama 10 menit. Tanpa penanda baru, pengunjung bisa mendapat campuran file lama dan baru, dan animasinya bisa mati. Kalau lupa, tes `tests/test_asset_version.py` akan gagal dan mengingatkanmu.
+Skrip ini menempelkan penanda versi (`?v=...`) ke semua link CSS/JS di keenam halaman. GitHub Pages membuat browser menyimpan file selama 10 menit. Tanpa penanda baru, pengunjung bisa mendapat campuran file lama dan baru, dan animasinya bisa mati. Kalau lupa, tes `tests/test_asset_version.py` akan gagal dan mengingatkanmu.
 
 Lalu commit dan push seperti biasa:
 
@@ -115,8 +118,9 @@ git push
 
 ```
 index.html                  halaman utama (hero, angka, about, ruangan, timeline, penutup)
-finance.html, data.html,
-audit-ai.html, leadership.html   halaman tiap ruangan
+finance.html, data.html, audit.html,
+ai.html, leadership.html    halaman tiap ruangan
+audit-ai.html               pengalih untuk link lama ruangan "Audit & AI" (ke audit.html)
 404.html, sitemap.xml         halaman "tidak ditemukan" (mandiri, tanpa path relatif) dan peta situs; robots.txt sengaja tidak ada karena situs proyek tidak bisa menaruhnya di root domain
 assets/js/data.js           SEMUA ISI WEBSITE (edit di sini)
 assets/js/*.js              logika (navbar, tema, transisi tema, bagian beranda, timeline, halaman bidang, atraksi ruangan di rooms.js)

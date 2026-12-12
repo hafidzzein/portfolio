@@ -26,7 +26,7 @@ def test_section_order_and_numbers(page, site):
 
 def test_certificate_filters_count_the_data(page, site):
     ready(page, site)
-    assert pills(page, "#certs") == ["All 32", "Finance 6", "Data 13", "Audit & AI 13"]
+    assert pills(page, "#certs") == ["All 32", "Finance 6", "Data 13", "Audit 7", "AI 6"]
 
 
 def test_six_newest_certificates_then_filtering(page, site):
@@ -45,7 +45,7 @@ def test_six_newest_certificates_then_filtering(page, site):
     assert more.count() == 1 and more.get_attribute("href") == "finance.html"
     assert "6" in more.inner_text()
     page.locator('#certs .pill[data-room="all"]').click()
-    assert page.locator("#certs .cert-more a").count() == 3
+    assert page.locator("#certs .cert-more a").count() == 4
 
 
 def test_certificate_columns_zigzag_on_desktop_and_mobile(page, mobile_page, site):
@@ -102,7 +102,7 @@ def test_tools_count_real_usage(page, site):
 def test_tool_filter_and_inspect(page, site):
     ready(page, site)
     show(page, "#tools .tool-grid")
-    page.locator('#tools .pill[data-room="audit-ai"]').click()
+    page.locator('#tools .pill[data-room="ai"]').click()
     visible = page.locator("#tools .tool-card:visible h3").all_inner_texts()
     assert "Claude Code" in visible and "PostgreSQL" not in visible
     page.locator('#tools .pill[data-room="all"]').click()

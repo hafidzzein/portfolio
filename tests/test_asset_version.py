@@ -7,7 +7,7 @@ from conftest import ROOT
 sys.path.insert(0, str(ROOT / "tools"))
 import bump_version  # noqa: E402
 
-PAGES = ["index.html", "finance.html", "data.html", "audit-ai.html", "leadership.html"]
+PAGES = ["index.html", "finance.html", "data.html", "audit.html", "ai.html", "leadership.html"]
 REF = re.compile(r'(?:src|href)="(assets/(?:js|css)/[^"]+)"')
 
 
@@ -39,5 +39,5 @@ def test_hash_ignores_line_endings(tmp_path):
 
 def test_versioned_page_still_runs(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#doors a.room-col").count() == 4
+    assert page.locator("#doors a.room-col").count() == 5
     assert page.console_errors == []

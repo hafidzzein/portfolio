@@ -22,10 +22,10 @@ def test_keyboard_reaches_all_rooms(page, site):
     page.wait_for_function(ANIM)
     page.locator('#doors a.room-col[data-field="finance"]').focus()
     seen = ["finance"]
-    for _ in range(3):
+    for _ in range(4):
         page.keyboard.press("Tab")
         seen.append(page.evaluate("document.activeElement.dataset.field || document.activeElement.textContent"))
-    assert seen == ["finance", "data", "audit-ai", "leadership"], seen
+    assert seen == ["finance", "data", "audit", "ai", "leadership"], seen
     assert page.evaluate("document.querySelector('.room-cols').dataset.active") == "leadership"
 
 

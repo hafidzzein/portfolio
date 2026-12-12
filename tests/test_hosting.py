@@ -3,7 +3,7 @@ import re
 
 from conftest import ROOT
 
-PAGES = ["index.html", "finance.html", "data.html", "audit-ai.html", "leadership.html"]
+PAGES = ["index.html", "finance.html", "data.html", "audit.html", "ai.html", "leadership.html"]
 
 
 def test_404_renders_and_links_home(page, site):

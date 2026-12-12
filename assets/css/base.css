@@ -8,7 +8,8 @@
   --ease: cubic-bezier(.2, .7, .2, 1);
   --c-finance: #3e5b87;
   --c-data: #654f7f;
-  --c-audit-ai: #316847;
+  --c-audit: #316847;
+  --c-ai: #0f6f7a;
   --c-leadership: #804b33;
 }
 [data-theme="dark"] {
@@ -110,7 +111,7 @@ html.lenis, html.lenis body { height: auto; }
   .nav-inner .theme-switch { margin-left: auto; }
   .nav-cta { display: none; }
 
-  /* The panel: rooms as four coloured tiles, then the other pages, then Say hi. */
+  /* The panel: rooms as coloured tiles, then the other pages, then Say hi. */
   .nav-scrim {
     display: block; position: fixed; inset: 0; z-index: 45; touch-action: none; background: rgba(8, 7, 5, .5);
     backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s;
@@ -135,6 +136,8 @@ html.lenis, html.lenis body { height: auto; }
     order: 1; grid-column: auto; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 12px 14px;
     border-radius: 16px; background: var(--room); color: #fff; font-size: 15px;
   }
+  /* Rooms are the links after Home (link 1), so with an odd number of rooms the last tile is an even link: it takes the row. */
+  .nav-links a.nav-room:nth-of-type(even):has(+ a:not(.nav-room)) { grid-column: 1 / -1; }
   .nav-links a.nav-room[aria-current="page"] { background: var(--room); color: #fff; box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--gold); }
   .nav-ico { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .nav-links a.nav-menu-cta { display: block; order: 3; margin-top: 4px; text-align: center; background: var(--gold); color: var(--on-gold); }

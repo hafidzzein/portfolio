@@ -11,7 +11,7 @@ import re
 import sys
 from pathlib import Path
 
-PAGES = ["index.html", "finance.html", "data.html", "audit-ai.html", "leadership.html"]
+PAGES = ["index.html", "finance.html", "data.html", "audit.html", "ai.html", "leadership.html"]
 REF = re.compile(r'((?:src|href)="assets/(?:js|css)/[^"?]+)(?:\?v=[^"]*)?"')
 
 

@@ -4,7 +4,7 @@ import re
 
 def test_nav_links_and_clock(page, site):
     page.goto(site("index.html"))
-    assert page.locator("#nav a").count() == 11  # logo + 8 links + Say hi, plus the phone menu's Say hi
+    assert page.locator("#nav a").count() == 12  # logo + 9 links + Say hi, plus the phone menu's Say hi
     assert page.locator(".nav-cta").get_attribute("href") == "https://www.linkedin.com/in/hafidzzeinn"
     assert page.locator(".nav-logo").get_attribute("href") == "index.html"
     assert page.locator(".nav-links a", has_text="Finance").get_attribute("href") == "finance.html"
@@ -112,15 +112,16 @@ def menu(p, site, name="index.html"):
     p.wait_for_timeout(700)
 
 
-def test_phone_menu_shows_rooms_as_four_coloured_tiles(mobile_page, site):
+def test_phone_menu_shows_rooms_as_coloured_tiles(mobile_page, site):
     p = mobile_page
     menu(p, site, "finance.html")
     tiles = p.locator(".nav-links a.nav-room")
-    assert tiles.count() == 4
-    boxes = [tiles.nth(i).bounding_box() for i in range(4)]
+    assert tiles.count() == 5
+    boxes = [tiles.nth(i).bounding_box() for i in range(5)]
     assert abs(boxes[0]["y"] - boxes[1]["y"]) < 1 and boxes[2]["y"] > boxes[0]["y"] + 40, boxes  # two by two
+    assert boxes[4]["y"] > boxes[2]["y"] + 40 and boxes[4]["width"] > 1.8 * boxes[0]["width"], boxes  # the odd one out spans the row
     colours = tiles.evaluate_all("els => els.map(e => getComputedStyle(e).backgroundColor)")
-    assert len(set(colours)) == 4, colours
+    assert len(set(colours)) == 5, colours
     assert p.locator(".nav-links a[aria-current='page']").inner_text().strip() == "Finance"
     cta = p.locator(".nav-menu-cta")
     assert cta.is_visible() and "linkedin.com" in cta.get_attribute("href")

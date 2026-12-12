@@ -178,7 +178,7 @@ span.hero-photo { min-height: 320px; }
   #doors .col-counts { margin-bottom: 10px; }
 }
 
-/* Compact (phones, tablets, narrow windows): the same four tall columns as the desktop. One room is open;
+/* Compact (phones, tablets, narrow windows): the same tall columns as the desktop. One room is open;
    a tap opens another, the next tap enters it. */
 .room-cols.compact { flex-direction: row; gap: 10px; height: 480px; }
 .compact .room-col, .compact .room-col:not(.is-open) { display: block; flex: 1 1 0; min-width: 0; min-height: 0; padding: 0; transition: flex-grow .5s var(--ease), border-color .3s; -webkit-tap-highlight-color: transparent; }

@@ -17,7 +17,7 @@ import bump_version
 ROOT = Path(__file__).resolve().parent.parent
 DATA_FILE = "assets/js/data.linkedin.js"
 SKIP_FILE = ".linkedin-skip.json"
-ROOMS = {"1": "finance", "2": "data", "3": "audit-ai", "4": "leadership"}
+ROOMS = {"1": "finance", "2": "data", "3": "audit", "4": "ai", "5": "leadership"}
 BLOCKED_LINKS = ("klc2.kemenkeu.go.id",)  # shows identity data without a login
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.\w+")
 PHONE = re.compile(r"\+?\d[\d\s().-]{7,}\d")
@@ -189,7 +189,7 @@ def main(argv=None, root=ROOT, ask=input, say=print, today=None):
         say("\n[%s] %s · %s · %s" % ("sertifikat" if c["kind"] == "cert" else "posisi", c["title"], c["org"], c["date"]))
         choice = ""
         while choice not in ROOMS and choice not in ("s", "q"):
-            choice = ask("  1 Finance, 2 Data, 3 Audit & AI, 4 Leadership, s lewati, q berhenti: ").strip().lower()
+            choice = ask("  1 Finance, 2 Data, 3 Audit, 4 AI, 5 Leadership, s lewati, q berhenti: ").strip().lower()
         if choice == "q":
             break
         if choice == "s":

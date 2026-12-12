@@ -56,7 +56,7 @@
       about: {
         title: "Turning numbers into",
         titleEm: "clear decisions",
-        text: "I'm Zein, an accounting student at Universitas Diponegoro in Semarang. I work across four areas: market and company analysis with Bloomberg training, data work in SQL, Python, R and Excel VBA, accounting and auditing with practical AI skills, and organising events as a secretary at EECC FEB UNDIP."
+        text: "I'm Zein, an accounting student at Universitas Diponegoro in Semarang. I work across five areas: market and company analysis with Bloomberg training, data work in SQL, Python, R and Excel VBA, accounting and auditing, practical AI for business, and organising events as a secretary at EECC FEB UNDIP."
       },
       headline: "Accounting Student @ UNDIP · Aspiring Financial & Business Analyst",
       lead: "Accounting Student @ UNDIP",
@@ -204,13 +204,13 @@
         ]
       },
       {
-        id: "audit-ai", label: "Audit & AI", page: "audit-ai.html", doorColor: "#316847", plaque: "AUDIT & AI",
+        id: "audit", label: "Audit", page: "audit.html", doorColor: "#316847", plaque: "AUDIT",
         display: { certs: "workpapers", roles: "grid" },
-        summary: "Accounting and auditing foundations, combined with practical AI skills for business.",
+        summary: "Accounting and auditing foundations: how an audit is planned and carried out, how fraud is examined, and how accounting data is read.",
         highlights: [
-          "Accounting, auditing & forensic credentials (Wharton, UIUC, WVU)",
-          "AI Strategy, LLMs and Generative AI for Business (DataCamp)",
-          "Software development with Claude Code",
+          "Auditing I & II: concepts and practice (UIUC)",
+          "Forensic accounting and fraud examination (WVU)",
+          "Financial accounting (Wharton) and accounting analysis (UIUC)",
           "Accounting data analytics and visualisation (UIUC)"
         ],
         items: [
@@ -220,7 +220,20 @@
           cert("Auditing II: The Practice of Auditing", "University of Illinois Urbana-Champaign · Coursera", "Jul 2025", "How an audit is carried out in practice.", ["Auditing"], CR + "KUT702I2D2JI", "coursera-auditing-2.webp"),
           cert("Auditing I: Conceptual Foundations of Auditing", "University of Illinois Urbana-Champaign · Coursera", "Jul 2025", "The concepts and standards behind auditing.", ["Auditing"], CR + "MDCX7AYYM8DC", "coursera-auditing-1.webp"),
           cert("Introduction to Financial Accounting", "The Wharton School · Coursera", "Jul 2025", "Financial statements, accrual accounting and cash flows.", ["Accounting"], CR + "EOB0P9RS8HCZ", "coursera-financial-accounting.webp"),
-          cert("Taxation Basics for the General Public (E-Learning)", "Kementerian Keuangan RI", "May 2025", "Basic Indonesian taxation.", ["Tax"]),
+          cert("Taxation Basics for the General Public (E-Learning)", "Kementerian Keuangan RI", "May 2025", "Basic Indonesian taxation.", ["Tax"])
+        ]
+      },
+      {
+        id: "ai", label: "AI", page: "ai.html", doorColor: "#0f6f7a", plaque: "AI",
+        display: { certs: "chat", roles: "grid" },
+        summary: "Practical AI for business work: planning AI adoption, using language models and generative AI, and building software with an AI coding agent.",
+        highlights: [
+          "AI Strategy, LLMs and Generative AI for Business (DataCamp)",
+          "Software development with Claude Code",
+          "Cleaning data with generative AI",
+          "AI fundamentals for everyday work"
+        ],
+        items: [
           cert("Artificial Intelligence (AI) Strategy", "DataCamp", "Nov 2026", "Planning and governing AI adoption in a business.", ["AI"], DC + "096b6b3096d20153d4f3028f72eb533733d5bb18", "datacamp-ai-strategy.webp"),
           cert("Large Language Models for Business", "DataCamp", "Nov 2026", "Where LLMs create value in business processes.", ["AI", "LLM"], DC + "67bffe6638f41007965f9e0eb318d7fbc9871752", "datacamp-llm-for-business.webp"),
           cert("Generative AI for Business", "DataCamp", "Nov 2026", "Using generative AI responsibly at work.", ["AI"], DC + "333babcc416056a1b543cc1c2c1c4ee0bb6eb3d8", "datacamp-generative-ai-for-business.webp"),
@@ -252,7 +265,7 @@
     /* year = tahun MULAI kegiatan. Urutan dalam satu tahun: terbaru dulu. */
     timeline: [
       { year: 2026, month: "Nov", title: "Student Mental Health Analysis (SQL project)", org: "DataCamp Workspace", fieldId: "data" },
-      { year: 2026, month: "Nov", title: "AI Strategy, LLMs & Generative AI for Business", org: "DataCamp", fieldId: "audit-ai" },
+      { year: 2026, month: "Nov", title: "AI Strategy, LLMs & Generative AI for Business", org: "DataCamp", fieldId: "ai" },
       { year: 2026, month: "Nov", title: "Microsoft Excel VBA Training Program", org: "DSS Laboratory, UNDIP", fieldId: "data" },
       { year: 2026, month: "Sep", title: "Bloomberg Market Concepts · Intermediate & Joining Data in SQL", org: "Bloomberg · DataCamp", fieldId: "finance" },
       { year: 2026, month: "Aug", title: "Bloomberg Spreadsheet Analysis", org: "Bloomberg", fieldId: "finance" },
@@ -262,9 +275,9 @@
       { year: 2025, month: "Nov", title: "Technical Analysis Bootcamp · Bloomberg ESG", org: "Bloomberg Lab, FEB UNDIP · Bloomberg", fieldId: "finance" },
       { year: 2025, month: "Sep", title: "Bloomberg Lab Workshop · Anjangsana Universitas", org: "FEB UNDIP · EECC", fieldId: "finance" },
       { year: 2025, month: "Sep", title: "Bloomberg Finance Fundamentals · Accounting Data Analytics", org: "Bloomberg · UIUC", fieldId: "finance" },
-      { year: 2025, month: "Aug", title: "Corporate Finance · Accounting Analysis · Forensic Accounting", org: "UPenn · UIUC · West Virginia University", fieldId: "audit-ai" },
+      { year: 2025, month: "Aug", title: "Corporate Finance · Accounting Analysis · Forensic Accounting", org: "UPenn · UIUC · West Virginia University", fieldId: "audit" },
       { year: 2025, month: "Aug", title: "Secretary, EFEST & EFP", org: "EECC FEB UNDIP", fieldId: "leadership" },
-      { year: 2025, month: "Jul", title: "Financial Accounting · Auditing I & II", org: "Wharton · UIUC", fieldId: "audit-ai" },
+      { year: 2025, month: "Jul", title: "Financial Accounting · Auditing I & II", org: "Wharton · UIUC", fieldId: "audit" },
       { year: 2025, month: "Apr", title: "Python, R & SQL foundations", org: "DataCamp", fieldId: "data" },
       { year: 2025, month: "Apr", title: "Secretary, Anjangsana Fakultas · Company Visit", org: "EECC FEB UNDIP", fieldId: "leadership" },
       { year: 2025, month: "Feb", title: "Secretary, EECC FEB UNDIP", org: "EECC FEB UNDIP", fieldId: "leadership" },

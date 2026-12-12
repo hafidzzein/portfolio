@@ -41,7 +41,7 @@ test("itemTime reads the last month of a date, a role's end, or -1", () => {
 });
 test("homeStats counts the site data", () => {
   const s = PF.lib.homeStats(window.PORTFOLIO);
-  assertEqual(s.map(x => x.value), [32, 4, 9, 4]);
+  assertEqual(s.map(x => x.value), [32, 4, 9, 5]);
   assertEqual(s.map(x => x.label), ["Certificates", "Bloomberg certifications", "Roles & committees", "Fields of work"]);
 });
 test("roomPreview: newest certificate images, else newest roles", () => {

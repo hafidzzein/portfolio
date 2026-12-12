@@ -7,7 +7,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 SITE = "https://hafidzzein.github.io/portfolio/"
-PAGES = ["index.html", "finance.html", "data.html", "audit-ai.html", "leadership.html"]
+PAGES = ["index.html", "finance.html", "data.html", "audit.html", "ai.html", "leadership.html"]
 
 
 class Head(HTMLParser):

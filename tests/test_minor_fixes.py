@@ -25,7 +25,7 @@ def test_hanging_cdn_does_not_block_content(_browser, site):
         page.wait_for_selector("#hero h1", state="visible", timeout=3000)
         elapsed = time.monotonic() - t0
         assert elapsed < 3, elapsed
-        assert page.locator("#doors a.room-col").count() == 4
+        assert page.locator("#doors a.room-col").count() == 5
         assert not page.evaluate("document.documentElement.classList.contains('anim')")
     finally:
         ctx.close()

@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-FIELDS = [("finance", "Finance", 10), ("data", "Data", 14), ("audit-ai", "Audit & AI", 13), ("leadership", "Leadership", 5)]
+FIELDS = [("finance", "Finance", 10), ("data", "Data", 14), ("audit", "Audit", 7), ("ai", "AI", 6), ("leadership", "Leadership", 5)]
 
 
 @pytest.mark.parametrize("fid,label,n_items", FIELDS)
@@ -30,7 +30,7 @@ def test_data_page_sql_project(page, site):
 
 
 def test_audit_page_has_no_unproven_project(page, site):
-    page.goto(site("audit-ai.html"))
+    page.goto(site("audit.html"))
     assert page.locator(".project-card").count() == 0
     assert page.locator("main .ph").count() == 0
     assert "ClearAudit" not in page.locator("body").inner_text()
@@ -228,7 +228,7 @@ def test_certificate_images_load_uncropped(page, site, fid, n_images):
 
 # Opens the dialog while the opener does not hold focus, so only openDetail itself can send focus there.
 OPEN_DETAIL = """() => {
-  const item = PF.lib.fieldById(PORTFOLIO, 'audit-ai').items.find(i => i.kind === 'cert');
+  const item = PF.lib.fieldById(PORTFOLIO, 'audit').items.find(i => i.kind === 'cert');
   const opener = document.createElement('button');
   opener.id = 'opener';
   opener.textContent = 'open';
@@ -240,7 +240,7 @@ OPEN_DETAIL = """() => {
 
 @pytest.mark.parametrize("how", ["escape", "button", "outside"])
 def test_detail_dialog_closes_and_returns_focus(page, site, how):
-    page.goto(site("audit-ai.html"))
+    page.goto(site("audit.html"))
     page.evaluate(OPEN_DETAIL)
     dlg = page.locator("dialog.room-detail[open]")
     assert dlg.count() == 1
@@ -262,15 +262,15 @@ def test_detail_dialog_closes_and_returns_focus(page, site, how):
 
 
 def test_audit_workpapers_stamp_and_open(page, site):
-    page.goto(site("audit-ai.html"))
+    page.goto(site("audit.html"))
     papers = page.locator(".workpapers .paper")
-    assert papers.count() == 13
+    assert papers.count() == 7
     assert papers.first.locator(".ref").inner_text() == "WP-01"
     tax = papers.filter(has_text="Taxation Basics")
     assert tax.locator(".stamp").inner_text() == "ON FILE"
     page.keyboard.press("End")
-    page.wait_for_function("document.querySelector('.vouched-count').textContent === '13'", timeout=4000)
-    assert page.locator(".paper.stamped").count() == 13
+    page.wait_for_function("document.querySelector('.vouched-count').textContent === '7'", timeout=4000)
+    assert page.locator(".paper.stamped").count() == 7
     opener = papers.filter(has_text="Introduction to Financial Accounting")
     opener.click()
     dlg = page.locator("dialog.room-detail[open]")
@@ -281,18 +281,18 @@ def test_audit_workpapers_stamp_and_open(page, site):
 
 
 def test_audit_workpapers_without_gsap(offline_page, site):
-    offline_page.goto(site("audit-ai.html"))
-    assert offline_page.locator(".paper.stamped").count() == 13
-    assert offline_page.locator(".vouched-count").inner_text() == "13"
+    offline_page.goto(site("audit.html"))
+    assert offline_page.locator(".paper.stamped").count() == 7
+    assert offline_page.locator(".vouched-count").inner_text() == "7"
 
 
 def test_audit_workpaper_dialogs_show_certificate_images(page, site):
-    page.goto(site("audit-ai.html"))
+    page.goto(site("audit.html"))
     papers = page.locator(".workpapers .paper")
     papers.first.wait_for()
-    assert papers.count() == 13
+    assert papers.count() == 7
     shown = []
-    for i in range(13):
+    for i in range(7):
         title = papers.nth(i).locator(".wp-title").inner_text()
         papers.nth(i).click()
         dlg = page.locator("dialog.room-detail[open]")
@@ -307,7 +307,7 @@ def test_audit_workpaper_dialogs_show_certificate_images(page, site):
             shown.append(img.get_attribute("src"))
         dlg.locator("button.detail-close").click()
         assert dlg.count() == 0
-    assert len(shown) == 12 and len(set(shown)) == 12, shown
+    assert len(shown) == 6 and len(set(shown)) == 6, shown
 
 
 PAPER_COLOURS = """() => [...document.querySelectorAll('.workpapers .paper')].map(p => ({
@@ -323,7 +323,7 @@ def luminance(rgb):
 
 
 def test_audit_workpapers_stay_dark_on_paper_in_light_theme(page, site):
-    page.goto(site("audit-ai.html"))
+    page.goto(site("audit.html"))
     page.locator(".workpapers .paper").first.wait_for()
     in_dark_theme = page.evaluate(PAPER_COLOURS)
     page.evaluate("localStorage.setItem('pf-theme', 'light')")
@@ -331,7 +331,7 @@ def test_audit_workpapers_stay_dark_on_paper_in_light_theme(page, site):
     page.locator(".workpapers .paper").first.wait_for()
     assert page.evaluate("document.documentElement.dataset.theme") == "light"
     in_light_theme = page.evaluate(PAPER_COLOURS)
-    assert len(in_light_theme) == 13
+    assert len(in_light_theme) == 7
     assert in_light_theme == in_dark_theme  # paper and ink do not follow the theme
     for p in in_light_theme:
         paper = luminance(p["paper"])
@@ -582,9 +582,82 @@ def test_leadership_folders_are_comfortable_on_a_phone(mobile_page, site):
     assert min(sizes) >= 12, min(sizes)
 
 
-@pytest.mark.parametrize("fid", ["finance", "data", "audit-ai", "leadership"])
+@pytest.mark.parametrize("fid", ["finance", "data", "audit", "ai", "leadership"])
 def test_no_horizontal_scroll_on_small_phone(mobile_page, site, fid):
     mobile_page.set_viewport_size({"width": 375, "height": 812})
     mobile_page.goto(site(fid + ".html"))
     mobile_page.wait_for_timeout(400)
     assert mobile_page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth")
+
+
+def test_ai_room_is_a_conversation(page, site):
+    page.goto(site("ai.html"))
+    replies = page.locator(".chat .chat-reply")
+    assert replies.count() == 6
+    assert page.locator(".chat-ask").first.text_content().startswith("You")
+    page.keyboard.press("End")
+    page.wait_for_function("document.querySelectorAll('.chat-reply.is-pending').length === 0", timeout=5000)
+    page.wait_for_timeout(1200)  # the last reply finishes typing
+    texts = [t.strip() for t in page.locator(".chat-text").all_inner_texts()]
+    assert texts[0] == "Planning and governing AI adoption in a business."
+    opener = replies.filter(has_text="Building software with an AI coding agent.")
+    opener.click()
+    dlg = page.locator("dialog.room-detail[open]")
+    assert dlg.locator("h3").inner_text() == "Software Development with Claude Code"
+    assert "ac2bf64ce218244c63de0814d5ab791f39076cf0" in dlg.locator("a.cred-link").get_attribute("href")
+    page.keyboard.press("Escape")
+    assert opener.evaluate("el => el === document.activeElement")
+    assert page.console_errors == []
+
+
+def test_ai_room_without_gsap_shows_every_reply(offline_page, site):
+    offline_page.goto(site("ai.html"))
+    assert offline_page.locator(".chat-reply").count() == 6
+    assert offline_page.locator(".chat-reply.is-pending").count() == 0
+    assert offline_page.locator(".chat-text").first.inner_text().strip() == "Planning and governing AI adoption in a business."
+
+
+HERO = """() => {
+  const h = document.querySelector('.field-hero');
+  return { room: h.dataset.room, bg: getComputedStyle(h).backgroundColor,
+           eyebrow: document.querySelector('.field-hero .eyebrow').textContent,
+           motif: !!h.querySelector('.fh-motif > *'), strip: h.querySelector('.fh-strip') ? h.querySelector('.fh-strip').textContent : '' };
+}"""
+
+
+@pytest.mark.parametrize("theme", ["dark", "light"])
+def test_every_room_has_its_own_hero(page, site, theme):
+    page.goto(site("index.html"))
+    page.evaluate("t => localStorage.setItem('pf-theme', t)", theme)
+    seen = {}
+    for fid, word, strip in [("finance", "Markets", "BMC ▲ CERT"), ("data", "Queries", "GROUP BY tag"),
+                             ("audit", "Workpapers", "7 workpapers on file"), ("ai", "Models", 'ask("what can Zein build with AI?")'),
+                             ("leadership", "Minutes", "2025")]:
+        page.goto(site(fid + ".html"))
+        h = page.evaluate(HERO)
+        assert h["room"] == fid and h["motif"], h
+        assert h["eyebrow"].endswith("/ 05 · " + word), h
+        assert strip in h["strip"], h
+        seen[fid] = h["bg"]
+    assert len(set(seen.values())) == 5, seen  # five different bands
+    assert page.console_errors == []
+
+
+def test_hero_heading_does_not_run_into_the_picture(page, site):
+    for width in (900, 1280):
+        page.set_viewport_size({"width": width, "height": 800})
+        for fid in ("leadership", "finance"):
+            page.goto(site(fid + ".html"))
+            gap = page.evaluate("""() => {
+              const h = document.querySelector('.field-hero h1').getBoundingClientRect();
+              const m = document.querySelector('.fh-motif').getBoundingClientRect();
+              const r = document.createRange(); r.selectNodeContents(document.querySelector('.field-hero h1'));
+              return m.left - r.getBoundingClientRect().right;
+            }""")
+            assert gap > 0, (width, fid, gap)
+
+
+def test_old_audit_and_ai_address_lands_on_audit(page, site):
+    page.goto(site("audit-ai.html"))
+    page.wait_for_url("**/audit.html", timeout=4000)
+    assert page.locator("main h1").inner_text().strip() == "Audit"

@@ -1,6 +1,6 @@
 """Rooms on the home page: expanding columns on desktop and tablets, a card carousel on phones."""
 
-IDS = ["finance", "data", "audit-ai", "leadership"]
+IDS = ["finance", "data", "audit", "ai", "leadership"]
 PAGES = [i + ".html" for i in IDS]
 ANIM = "document.documentElement.classList.contains('anim')"
 COL = '#doors a.room-col[data-field="%s"]'
@@ -17,12 +17,12 @@ def is_open(page, field):
     return "is-open" in page.locator(COL % field).get_attribute("class")
 
 
-def test_four_rooms_in_order(page, site):
+def test_five_rooms_in_order(page, site):
     page.goto(site("index.html"))
     cols = page.locator("#doors a.room-col")
-    assert cols.count() == 4
-    assert [cols.nth(i).get_attribute("data-field") for i in range(4)] == IDS
-    assert [cols.nth(i).get_attribute("href") for i in range(4)] == PAGES
+    assert cols.count() == 5
+    assert [cols.nth(i).get_attribute("data-field") for i in range(5)] == IDS
+    assert [cols.nth(i).get_attribute("href") for i in range(5)] == PAGES
     assert cols.nth(0).get_attribute("aria-label") == "Finance: enter room"
     assert " ".join(page.locator("#doors h2").inner_text().split()) == "Pick a room"
 
@@ -104,11 +104,11 @@ def test_phone_rooms_are_a_card_carousel(mobile_page, site):
     compact(p, site)
     assert "carousel" in p.locator("#doors .room-cols").get_attribute("class")
     only_open(p, "finance")
-    assert offsets(p) == ["0", "1", "far", "-1"]  # neighbours on both sides, wrapping around
+    assert offsets(p) == ["0", "1", "far", "far", "-1"]  # neighbours on both sides, wrapping around
     front, right, left = (p.locator(COL % f).bounding_box() for f in ("finance", "data", "leadership"))
     assert right["width"] < front["width"] and left["width"] < front["width"]
     assert right["x"] + right["width"] > front["x"] + front["width"] and left["x"] < front["x"]
-    assert p.locator(COL % "audit-ai").evaluate("e => getComputedStyle(e).opacity") == "0"
+    assert p.locator(COL % "audit").evaluate("e => getComputedStyle(e).opacity") == "0"
     assert p.locator("#doors .room-nav").is_visible()
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
 
@@ -149,14 +149,14 @@ def _columns(p, site):
     b = boxes(p)
     assert all(abs(x["y"] - b[0]["y"]) < 6 for x in b), b  # side by side
     assert b[0]["width"] > 2.5 * b[1]["width"], b
-    p.locator(COL % "audit-ai").tap()
+    p.locator(COL % "audit").tap()
     p.wait_for_timeout(900)
     assert p.url.endswith("index.html")
-    only_open(p, "audit-ai")
-    assert p.locator(COL % "audit-ai").bounding_box()["width"] > 2.5 * p.locator(COL % "data").bounding_box()["width"]
+    only_open(p, "audit")
+    assert p.locator(COL % "audit").bounding_box()["width"] > 2.5 * p.locator(COL % "data").bounding_box()["width"]
     assert p.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    p.locator(COL % "audit-ai").tap()
-    p.wait_for_url("**/audit-ai.html", timeout=4000)
+    p.locator(COL % "audit").tap()
+    p.wait_for_url("**/audit.html", timeout=4000)
 
 
 def test_tablet_upright_columns(_browser, site):
@@ -227,11 +227,11 @@ def test_no_gsap_everything_visible(offline_page, site):
     assert p.locator("#hero h1").is_visible()
     for sel in ["#doors a.room-col", "#doors .col-body"]:
         loc = p.locator(sel)
-        assert loc.count() == 4
-        for i in range(4):
+        assert loc.count() == 5
+        for i in range(5):
             assert loc.nth(i).is_visible(), sel
             assert loc.nth(i).evaluate("e => getComputedStyle(e).opacity") == "1", sel
-    assert p.locator("#stats .stat-num").all_inner_texts() == ["32", "4", "9", "4"]
+    assert p.locator("#stats .stat-num").all_inner_texts() == ["32", "4", "9", "5"]
     groups = p.locator("#story .year-group")
     assert groups.count() >= 1
     for i in range(groups.count()):

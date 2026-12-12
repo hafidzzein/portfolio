@@ -6,7 +6,7 @@ def test_stats_match_data(page, site):
     page.wait_for_timeout(900)
     page.evaluate("document.getElementById('stats').scrollIntoView({block: 'center'})")
     page.wait_for_timeout(2200)
-    assert page.locator("#stats .stat-num").all_inner_texts() == ["32", "4", "9", "4"]
+    assert page.locator("#stats .stat-num").all_inner_texts() == ["32", "4", "9", "5"]
     assert [t.lower() for t in page.locator("#stats .stat-label").all_inner_texts()] == [
         "certificates", "bloomberg certifications", "roles & committees", "fields of work"]
 

@@ -54,11 +54,11 @@ def test_import_writes_chosen_items_and_leaves_data_js_alone(copy):
     site_dir, export = copy
     before = (site_dir / "assets/js/data.js").read_bytes()
     # New Course -> Finance, code, description, keep the link; Tax Course -> Audit, description; Intern -> Leadership
-    out = run(site_dir, export, ["1", "nc", "Learned things.", "y", "3", "", "4", ""])
+    out = run(site_dir, export, ["1", "nc", "Learned things.", "y", "3", "", "5", ""])
     cert, tax, job = li.read_entries(site_dir)
     assert cert == {"field": "finance", "item": {"kind": "cert", "title": "New Course", "org": "Some, School",
                     "date": "Dec 2026", "desc": "Learned things.", "tags": [], "link": "https://example.com/b", "code": "NC"}}
-    assert tax["field"] == "audit-ai" and tax["item"]["link"] is None
+    assert tax["field"] == "audit" and tax["item"]["link"] is None
     assert job["item"]["start"] == "2027-01" and job["item"]["end"] == "2027-03"
     assert job["item"]["date"] == "Jan 2027 – Present"
     assert job["item"]["desc"] == ""
@@ -95,15 +95,15 @@ def test_unknown_columns_are_reported(copy):
 
 def test_imported_items_show_on_the_site(copy, _browser):
     site_dir, export = copy
-    run(site_dir, export, ["1", "NC", "", "n", "3", "", "4", ""])
+    run(site_dir, export, ["1", "NC", "", "n", "3", "", "5", ""])
     ctx = _browser.new_context(reduced_motion="reduce")
     page = ctx.new_page()
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto((site_dir / "finance.html").as_uri())
     assert page.locator(".term-key").first.inner_text().split()[0] == "NC"
-    page.goto((site_dir / "audit-ai.html").as_uri())
-    assert page.locator(".paper").count() == 14
+    page.goto((site_dir / "audit.html").as_uri())
+    assert page.locator(".paper").count() == 8
     page.goto((site_dir / "leadership.html").as_uri())
     assert page.locator(".fo-tab").count() == 6
     assert errors == []

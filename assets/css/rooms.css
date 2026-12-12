@@ -128,7 +128,7 @@
   .term-keys { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); border-right: 0; border-bottom: 1px solid var(--line); }
 }
 
-/* ---------- Audit & AI: stamped workpapers ---------- */
+/* ---------- Audit: stamped workpapers ---------- */
 /* Paper and ink are fixed colours: a workpaper reads the same in the dark and the light theme. */
 .workpapers { --paper: #fbf6e6; --ink: #1f1b13; --ink-soft: #57503f; --ink-green: #2e5c40; --ink-rust: #8c3b1c; }
 .ledger-top {
@@ -186,6 +186,57 @@
   .wp-title { font-size: 12.5px; line-height: 1.3; }
   .wp-meta { font-size: 11px; line-height: 1.4; }
   .paper .stamp { font-size: 10.5px; letter-spacing: .1em; }
+}
+
+/* ---------- AI: the certificates as one conversation ---------- */
+.chat {
+  --chat-ink: #5eead4; --chat-bubble: #0f2527; --chat-line: #1c3e40;
+  padding: clamp(14px, 3vw, 28px); background: #081416; border: 1px solid var(--chat-line); border-radius: 22px;
+}
+[data-theme="light"] .chat { --chat-ink: #0b5f5a; --chat-bubble: #f3f6ef; --chat-line: #a9c4bd; background: #dfe6d8; }
+.chat-top {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 20px; margin: 0 0 18px; padding-bottom: 12px;
+  border-bottom: 1px solid var(--chat-line);
+  font: 500 12px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--chat-ink);
+}
+.chat-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 22px; }
+.chat-turn { display: grid; gap: 8px; }
+.chat-who {
+  display: block; margin-bottom: 4px;
+  font: 500 11px/1.4 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+}
+.chat-ask {
+  justify-self: end; max-width: min(560px, 86%); margin: 0; padding: 10px 14px; border-radius: 16px 16px 4px 16px;
+  background: var(--surface-2); border: 1px solid var(--line); font-size: 15px;
+}
+.chat-ask i { font-style: normal; font-weight: 600; }
+.chat-reply {
+  justify-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: min(640px, 92%);
+  padding: 12px 16px 14px; border-radius: 16px 16px 16px 4px; font: inherit; text-align: left; cursor: pointer; color: var(--text);
+  background: var(--chat-bubble); border: 1px solid var(--chat-line); border-left: 3px solid var(--chat-ink);
+  transition: border-color .2s, transform .2s var(--ease);
+}
+.chat-reply:hover { border-color: var(--chat-ink); transform: translateY(-2px); }
+.chat-reply .chat-who { margin: 0; color: var(--chat-ink); }
+.chat-text { font-size: 15px; line-height: 1.55; }
+.chat-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-tags span { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--chat-line); color: var(--muted); }
+.chat-open { font-size: 13px; font-weight: 700; color: var(--chat-ink); }
+.chat-dots { display: none; gap: 5px; padding: 6px 0; }
+.chat-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--chat-ink); animation: chat-dot 1s ease-in-out infinite; }
+.chat-dots i:nth-child(2) { animation-delay: .15s; }
+.chat-dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes chat-dot { 0%, 100% { opacity: .25; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-3px); } }
+/* Waiting for its turn: the dots stand in for the text, which keeps its place so nothing below moves. */
+.chat-reply.is-pending .chat-dots { display: flex; position: absolute; }
+.chat-reply.is-pending { position: relative; }
+.chat-reply.is-pending .chat-text, .chat-reply.is-pending .chat-tags, .chat-reply.is-pending .chat-open { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .chat-dots i { animation: none; opacity: .7; } }
+@media (max-width: 699px) {
+  .chat-log { gap: 16px; }
+  .chat-ask, .chat-text { font-size: 14px; }
+  .chat-ask { max-width: 92%; }
+  .chat-reply { max-width: 100%; }
 }
 
 /* ---------- Leadership room: the roles as folders ---------- */

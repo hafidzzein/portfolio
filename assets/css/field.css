@@ -2,26 +2,121 @@
 .eyebrow { font-size: 11px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 
 /* ---------- Header band ---------- */
+/* Every room shares this frame: back link, eyebrow, heading, summary and chips on the left, the room's own
+   picture on the right, its strip along the bottom. A room only changes the colours below and the picture.
+   --hero-bg the band; --hero-ink the eyebrow and the picture's accent (>= 4.5:1 on --hero-bg);
+   --hero-dim the picture's quiet lines; --strip-bg and --strip-ink the bottom strip. */
 .field-hero {
-  position: relative; padding: 40px 0 64px; overflow: hidden;
-  background:
-    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 55%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--door) 22%, transparent), transparent);
-  border-bottom: 1px solid var(--line);
+  --hero-bg: color-mix(in srgb, var(--door) 22%, var(--bg)); --hero-ink: var(--gold); --hero-dim: var(--line);
+  --strip-bg: color-mix(in srgb, var(--door) 30%, var(--bg)); --strip-ink: var(--text);
+  position: relative; overflow: hidden; background: var(--hero-bg); border-bottom: 1px solid var(--line);
 }
-[data-theme="light"] .field-hero {
-  background:
-    radial-gradient(ellipse 70% 90% at 85% 0%, color-mix(in srgb, var(--door) 52%, transparent), transparent 70%),
-    linear-gradient(180deg, color-mix(in srgb, var(--door) 24%, transparent), transparent);
+.field-hero[data-room="finance"] { --hero-bg: #0a1120; --hero-ink: #7aa3f2; --hero-dim: #1a263d; --strip-bg: #111b2f; --strip-ink: #f5a623; --up: #30a46c; --down: #e5484d; }
+.field-hero[data-room="ai"] { --hero-bg: #071618; --hero-ink: #2dd4bf; --hero-dim: #183a3b; --strip-bg: #0c2123; --strip-ink: #2dd4bf; }
+.field-hero[data-room="audit"] { --hero-bg: #0e1511; --hero-ink: #86c59b; --hero-dim: #223529; --strip-bg: #131e17; --strip-ink: #9fcfae; }
+.field-hero[data-room="data"] {
+  --hero-bg: #120f1b; --hero-ink: #bda4f2; --hero-dim: #2b2440; --strip-bg: #1a1527; --strip-ink: #a99cc4;
+  background-image: radial-gradient(var(--hero-dim) 1px, transparent 1.3px); background-size: 16px 16px;
 }
-[data-theme="light"] .field-glyphs span { opacity: .8; }
-.field-hero > .container { position: relative; z-index: 1; }
-.field-glyphs { /* a sparse, dim scatter tinted to this room's own door colour; mirrors the home hero's treatment */
-  position: absolute; inset: 0; z-index: 0; pointer-events: none; user-select: none; overflow: clip;
-  font: 11px/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .02em;
+.field-hero[data-room="leadership"] { --hero-bg: #1b120d; --hero-ink: #e8a073; --hero-dim: #3a281d; --strip-bg: #241812; --strip-ink: #e8a073; }
+/* Light theme: the same rooms in daylight, tinted parchment with darker inks. */
+[data-theme="light"] .field-hero[data-room="finance"] { --hero-bg: #d3d8dc; --hero-ink: #23426f; --hero-dim: #aeb9c6; --strip-bg: #c2cad3; --strip-ink: #6b4100; --up: #1d6b45; --down: #a3282c; }
+[data-theme="light"] .field-hero[data-room="ai"] { --hero-bg: #cfdcd2; --hero-ink: #0a5550; --hero-dim: #a5bfb7; --strip-bg: #bfd0c6; --strip-ink: #0a5550; }
+[data-theme="light"] .field-hero[data-room="audit"] { --hero-bg: #d6d9c2; --hero-ink: #26502f; --hero-dim: #b1bb9f; --strip-bg: #c7cdb2; --strip-ink: #26502f; }
+[data-theme="light"] .field-hero[data-room="data"] { --hero-bg: #d9d0d2; --hero-ink: #4f3684; --hero-dim: #bcaebb; --strip-bg: #cbc0c6; --strip-ink: #4f3684; }
+[data-theme="light"] .field-hero[data-room="leadership"] { --hero-bg: #e0ccb5; --hero-ink: #7c3818; --hero-dim: #c7a98c; --strip-bg: #d6bda2; --strip-ink: #7c3818; }
+.field-hero .eyebrow { color: var(--hero-ink); }
+.fh-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(420px, 38%)); gap: clamp(24px, 4vw, 56px); align-items: center; padding-block: 40px 56px; }
+.fh-text { position: relative; z-index: 1; min-width: 0; }
+.fh-motif { position: relative; z-index: 0; width: 100%; aspect-ratio: 2 / 1; pointer-events: none; user-select: none; }
+.fh-motif svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* Finance: candles on chart paper, the trend drawn over them. */
+.mo-grid line, .mo-edges line, .mo-axis { stroke: var(--hero-dim); stroke-width: 1; }
+.cdl line { stroke-width: 2; }
+.cdl.up line, .cdl.up rect { stroke: var(--up); fill: var(--up); }
+.cdl.down line, .cdl.down rect { stroke: var(--down); fill: var(--down); }
+.mo-trend { fill: none; stroke: var(--hero-ink); stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.anim .cdl { transform-box: fill-box; transform-origin: 50% 100%; animation: mo-rise .5s var(--ease) both; animation-delay: calc(var(--i) * 60ms + 200ms); }
+.anim .mo-trend { stroke-dasharray: 1; animation: mo-draw 1.4s ease-out .5s both; }
+
+/* AI: a small network, one path through it lit; a pulse keeps running along that path. */
+.mo-nodes circle { fill: var(--hero-dim); }
+.mo-nodes circle.on { fill: var(--hero-ink); }
+.mo-signal { stroke: var(--hero-ink); stroke-width: 2.2; stroke-linecap: round; }
+.anim .mo-signal { stroke-dasharray: .18 .82; animation: mo-pulse 2.4s linear infinite; animation-delay: calc(var(--i) * .8s); }
+.anim .mo-nodes circle.on { transform-box: fill-box; transform-origin: center; animation: mo-beat 2.4s ease-in-out infinite; animation-delay: calc(var(--i) * .8s); }
+
+/* Audit and Leadership: a sheet of paper, the same paper in both themes. */
+.mo-sheet, .mo-agenda {
+  position: absolute; inset: 6% 4%; padding: 14px 18px 14px 40px; border-radius: 6px; color: #1f2a22;
+  background-color: #efe7d0; box-shadow: 0 18px 40px rgba(0, 0, 0, .35); transform: rotate(-2deg);
+  font: 400 13px/26px ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
-.field-glyphs span { position: absolute; color: color-mix(in srgb, var(--door) 65%, var(--text) 45%); opacity: .55; transition: opacity 1.4s ease, color 1.4s ease, text-shadow 1.4s ease; }
-.field-glyphs span.lit { color: var(--gold-2); opacity: 1; text-shadow: 0 0 6px color-mix(in srgb, var(--gold-2) 55%, transparent); }
+.mo-sheet {
+  background-image:
+    linear-gradient(90deg, transparent 27px, rgba(176, 60, 48, .5) 27px, rgba(176, 60, 48, .5) 28.5px, transparent 28.5px),
+    repeating-linear-gradient(180deg, transparent 0 25px, #bfd0b8 25px 26px);
+}
+.mo-sheet-head { margin: 0; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 11px; color: #2d5a3d; }
+.mo-row { display: flex; gap: 10px; margin: 0; white-space: nowrap; }
+.mo-ref { color: #2d5a3d; }
+.mo-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.mo-tick { margin-left: auto; color: #b8322a; font-weight: 700; }
+.mo-stamp {
+  position: absolute; right: 14px; bottom: 16px; padding: 4px 10px; transform: rotate(-12deg);
+  font: 800 16px/1 var(--font-head); letter-spacing: .14em; text-transform: uppercase; color: #b8322a; border: 3px double #b8322a; border-radius: 6px;
+}
+.anim .mo-stamp { animation: mo-stamp .32s cubic-bezier(.5, 0, .75, 0) .7s both; }
+.mo-agenda { background-color: #f3e7d6; color: #3a2618; transform: rotate(2deg); font-family: var(--font-body); font-size: 14px; }
+.mo-agenda::before { /* binder holes down the left edge */
+  content: ""; position: absolute; left: 12px; top: 16px; bottom: 16px; width: 12px;
+  background: radial-gradient(circle, #1b120d 4px, transparent 4.5px) 0 0 / 12px 33.3% repeat-y;
+}
+.mo-agenda .mo-sheet-head { color: #7c3818; }
+.mo-agenda ol { margin: 4px 0 0; padding: 0; list-style-position: inside; }
+.mo-agenda li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.anim .mo-agenda, .anim .mo-sheet { animation: mo-drop .6s var(--ease) .15s both; }
+
+/* Data: how often each skill appears, as bars. */
+.bar rect { fill: var(--hero-ink); }
+.bar:nth-child(odd of .bar) rect { fill: color-mix(in srgb, var(--hero-ink) 62%, var(--hero-bg)); }
+.bar text { font: 500 12px ui-monospace, "Cascadia Mono", Consolas, monospace; text-anchor: middle; fill: var(--strip-ink); }
+.bar .val { fill: var(--hero-ink); }
+.anim .bar rect { transform-box: fill-box; transform-origin: 50% 100%; animation: mo-rise .6s var(--ease) both; animation-delay: calc(var(--i) * 90ms + 250ms); }
+
+/* The strip along the bottom of the band. */
+.fh-strip { position: relative; background: var(--strip-bg); border-top: 1px solid var(--hero-dim); color: var(--strip-ink); }
+.fh-strip .container {
+  display: flex; flex-wrap: wrap; gap: 4px 22px; padding-block: 10px;
+  font: 500 12px/1.6 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .06em;
+}
+.st-item b { color: var(--hero-ink); font-weight: 700; }
+.field-hero[data-room="finance"] .st-item b { color: var(--up); }
+.st-month { margin-right: 6px; opacity: .45; }
+.st-month.on { opacity: 1; font-weight: 700; color: var(--hero-ink); }
+.st-cursor { display: inline-block; width: .55em; height: 1.1em; margin-left: 3px; vertical-align: -.2em; background: currentColor; }
+.anim .st-cursor { animation: mo-blink 1.1s steps(1) infinite; }
+
+@keyframes mo-rise { from { transform: scaleY(0); opacity: 0; } }
+@keyframes mo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes mo-pulse { from { stroke-dashoffset: 1.18; } to { stroke-dashoffset: .18; } }
+@keyframes mo-beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.35); } 35% { transform: scale(1); } }
+@keyframes mo-stamp { from { transform: rotate(-12deg) scale(2.4); opacity: 0; } }
+@keyframes mo-drop { from { transform: translateY(-14px) rotate(0deg); opacity: 0; } }
+@keyframes mo-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .field-hero * { animation: none !important; } }
+
+/* Tablets: the picture sits faintly behind the heading, top right, below the back link.
+   Phones: no picture at all; the band's colour, the eyebrow and the strip still tell the rooms apart. */
+@media (max-width: 899px) {
+  .fh-grid { display: block; padding-block: 32px 40px; }
+  .fh-motif { position: absolute; right: -24px; top: 84px; width: min(300px, 40vw); opacity: .3; }
+  .mo-sheet, .mo-agenda { box-shadow: none; }
+}
+@media (max-width: 699px) {
+  .fh-motif { display: none; }
+}
 .back-to-doors {
   display: inline-flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; text-decoration: none;
   color: var(--muted); padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; margin-bottom: 40px;
